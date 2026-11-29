@@ -24,6 +24,7 @@
 - style: |Layout| Share one centered container (aligned with the app shell's 1680px max width) for the header, content cards and footer; the home mailbox card no longer caps at 900px and fills the container, and the shell's 80vh minimum height is removed so no large gap remains between the card and the footer
 - style: |Mobile| Show the address list as cards on phones (tables stay on desktop), add empty states to inbox, sent box and the address list, cap reading pages at 1200px (admin pages excluded), support iPhone safe areas, and unify the query-bar height
 - style: |Branding| ShotMail （闪邮箱） standalone version: repository renamed to shotmail, README now uses the ShotMail brand logo (envelope + lightning bolt with the 闪邮箱 / ShotMail wordmark), and the header logo and favicon switch to the new brand icon
+- fix: |E2E| Run the E2E entrypoint script explicitly via bash (the API import drops the executable bit, so using it directly as ENTRYPOINT would fail to start)
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection
 - refactor: |Address Expiry| Extract shared expiry checks, remove duplicate queries and fallback wrappers, validate the format and time zone of `expiresAt` (a valid future date before 2100 UTC), omit `expires_at` from creation responses, and add the expiry column only during version migration
 

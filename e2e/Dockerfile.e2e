@@ -14,4 +14,4 @@ COPY frontend/src/utils/filter.ts frontend/src/utils/local-address-cache.ts /app
 COPY frontend/src/i18n/locales/source/ /app/frontend/src/i18n/locales/source/
 RUN ln -s /app/e2e/node_modules /app/frontend/node_modules
 
-ENTRYPOINT ["/app/e2e/scripts/docker-entrypoint.sh"]
+ENTRYPOINT ["/bin/bash", "/app/e2e/scripts/docker-entrypoint.sh"]
