@@ -1,0 +1,487 @@
+/**
+ * Responsive layout and interaction refinements.
+ * This file is intentionally presentation-only: it does not change Vue state,
+ * routes, API requests, validation, or business actions.
+ */
+
+:root {
+  --nb-page-gutter: clamp(12px, 2vw, 28px);
+  --nb-mobile-gutter: 12px;
+  --nb-control-min-height: 40px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+  width: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+}
+
+#app,
+#app .n-layout,
+#app .n-layout-scroll-container,
+#app .n-layout-content,
+#app .n-tabs,
+#app .n-tab-pane {
+  min-width: 0;
+}
+
+#app img,
+#app video,
+#app iframe {
+  max-width: 100%;
+}
+
+#app pre,
+#app code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Long translated labels, addresses and mail headers should shrink/wrap rather
+   than force the complete page wider than the viewport. */
+#app .n-card,
+#app .n-card-header,
+#app .n-card-header__main,
+#app .n-card__content,
+#app .n-alert,
+#app .n-form,
+#app .n-form-item,
+#app .n-form-item-blank,
+#app .n-space,
+#app .n-space-item,
+#app .n-flex,
+#app .n-tabs-pane-wrapper,
+#app .n-tab-pane {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#app .n-input,
+#app .n-input-number,
+#app .n-base-selection,
+#app .n-auto-complete,
+#app .n-date-picker,
+#app .n-time-picker,
+#app .n-cascader,
+#app .n-tree-select {
+  max-width: 100%;
+}
+
+#app .n-input__input-el,
+#app .n-input__textarea-el,
+#app .n-base-selection-label,
+#app .n-card-header__main,
+#app .n-list-item__main {
+  min-width: 0;
+}
+
+/* Tables remain readable and scroll inside their own region instead of
+   creating horizontal scrolling on the whole page. */
+#app .n-data-table {
+  max-width: 100%;
+}
+
+#app .n-data-table-wrapper,
+#app .n-data-table-base-table {
+  max-width: 100%;
+}
+
+#app .n-data-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#app .n-pagination {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* Better keyboard feedback and a consistent minimum click target. */
+html.nb-light #app .n-button:not(.n-button--text-type) {
+  min-height: 38px;
+}
+
+html.nb-light #app .n-button--text-type {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+html.nb-light #app .n-button--text-type:focus-visible {
+  outline: 2px solid #2457d6 !important;
+  outline-offset: 2px;
+}
+
+html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):not(.n-button--text-type):active {
+  filter: brightness(0.96);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --nb-page-gutter: 16px;
+  }
+
+  #app .n-page-header {
+    gap: 8px;
+  }
+
+  #app .n-card {
+    max-width: 100%;
+  }
+}
+
+/* Tablet and mobile: tab navigation can be swiped, without allowing the page
+   itself to scroll sideways. */
+@media (max-width: 900px) {
+  html.nb-light #app .n-tabs-nav-scroll-wrapper {
+    min-width: 0;
+  }
+
+  html.nb-light #app .n-tabs-nav .v-x-scroll,
+  html.nb-light #app .n-tabs--segment-type .n-tabs-nav {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  html.nb-light #app .n-tabs-nav .v-x-scroll::-webkit-scrollbar,
+  html.nb-light #app .n-tabs--segment-type .n-tabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.nb-light #app .n-tabs--card-type > .n-tabs-nav .n-tabs-tab {
+    flex: 0 0 auto;
+  }
+
+  html.nb-light #app .n-tabs--segment-type .n-tabs-rail {
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --nb-page-gutter: var(--nb-mobile-gutter);
+    --nb-control-min-height: 42px;
+  }
+
+  html,
+  body,
+  #app {
+    min-height: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  #app .n-page-header {
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  #app .n-page-header__main,
+  #app .n-page-header__title,
+  #app .n-page-header__extra {
+    min-width: 0;
+  }
+
+  #app .n-page-header__title h3 {
+    max-width: min(58vw, 320px);
+    margin: 0;
+    font-size: clamp(16px, 4.8vw, 20px);
+    line-height: 1.25;
+  }
+
+  #app .n-card > .n-card__content {
+    padding: 14px !important;
+  }
+
+  #app .n-card-header {
+    padding: 14px 14px 0;
+  }
+
+  #app .n-input-group {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #app .n-input-group .n-input,
+  #app .n-input-group .n-button {
+    min-width: 0;
+  }
+
+  #app .n-button:not(.n-button--text-type) {
+    min-height: var(--nb-control-min-height);
+    padding-inline: 12px;
+  }
+
+  #app .n-button--icon-only:not(.n-button--text-type) {
+    width: var(--nb-control-min-height);
+    min-width: var(--nb-control-min-height);
+    padding-inline: 0;
+  }
+
+  /* Naive UI teleports dialogs and drawers to document.body, so these rules
+     must not be scoped beneath #app. */
+  html.nb-light .n-modal,
+  html.nb-light .n-dialog,
+  html.nb-light .n-modal .n-card {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  html.nb-light .n-drawer {
+    max-height: 100dvh;
+  }
+
+  html.nb-light .n-drawer-content {
+    min-width: 0;
+  }
+
+  #app .n-data-table th.n-data-table-th,
+  #app .n-data-table td.n-data-table-td {
+    padding: 8px !important;
+    font-size: 13px;
+  }
+
+  #app .n-pagination {
+    column-gap: 8px;
+  }
+
+  #app .mail-list-scroll {
+    min-height: 35vh;
+    max-height: calc(100dvh - 260px);
+  }
+
+  #app .mail-item {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #app .mail-mobile-reader {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html.nb-light .mobile-menu-utility-button {
+    min-height: 42px;
+    border: 2px solid var(--nb-line, #111);
+    border-radius: 10px;
+    background: var(--nb-surface, #fff);
+    box-shadow: 2px 2px 0 var(--nb-line, #111);
+    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+
+  html.nb-light .mobile-menu-utility-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+    background: var(--nb-soft-yellow, #ffe97a);
+  }
+}
+
+@media (max-width: 420px) {
+  #app .n-card > .n-card__content {
+    padding: 12px !important;
+  }
+
+  #app .n-page-header {
+    padding-inline: 10px;
+  }
+
+  #app .n-page-header__title h3 {
+    max-width: calc(100vw - 128px);
+    font-size: 16px;
+  }
+
+  #app .mobile-menu-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout fixes. Selectors are not scoped to #app where the element can also
+ * appear inside a modal (modals are teleported to document.body).
+ * ------------------------------------------------------------------------- */
+
+/* n-layout clips overflow, which cut off the right/bottom hard shadows. */
+#app .app-content-space .n-layout > .n-layout-scroll-container {
+  padding: 0 6px 6px 0;
+}
+
+/* Second-level (segment) tabs: two clear buttons instead of the sliding pill. */
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-rail {
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+}
+
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-capsule {
+  display: none;
+}
+
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab {
+  min-height: 44px;
+  border: 3px solid var(--nb-line);
+  border-radius: 12px;
+  background: var(--nb-surface);
+  color: var(--nb-text);
+  font-weight: 700;
+}
+
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab--active {
+  background: var(--nb-yellow);
+}
+
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab:focus-visible {
+  outline: 3px solid #2457d6;
+  outline-offset: 2px;
+}
+
+/* Search rows: field and button share one height. */
+html.nb-light .query-bar.n-input-group {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+}
+
+html.nb-light .query-bar.n-input-group > .n-input,
+html.nb-light .query-bar.n-input-group > .n-select {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+html.nb-light .query-bar.n-input-group > .n-input,
+html.nb-light .query-bar.n-input-group .n-base-selection {
+  --n-height: 40px !important;
+  min-height: 46px;
+}
+
+html.nb-light .query-bar.n-input-group > .n-button {
+  flex: 0 0 auto;
+  height: 46px;
+  margin: 0 !important;
+  border-radius: 12px !important;
+}
+
+/* Naive squares off inner corners in input groups; these rows have gaps. */
+html.nb-light .query-bar.n-input-group > .n-select .n-base-selection,
+html.nb-light .address-compose.n-input-group > .n-select .n-base-selection {
+  border-radius: 12px !important;
+}
+
+/* Prefix / name / @ / domain fields on the create-address form. */
+html.nb-light .n-input-group-label {
+  border: 3px solid var(--nb-line);
+  border-radius: 12px !important;
+  font-weight: 700;
+}
+
+html.nb-light .n-input-group-label > .n-input-group-label__border {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  html.nb-light .address-compose.n-input-group {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  html.nb-light .address-compose.n-input-group > * {
+    margin: 0 !important;
+  }
+
+  html.nb-light .address-compose.n-input-group > .n-input {
+    flex: 1 1 60%;
+    width: auto;
+    min-width: 0;
+  }
+
+  html.nb-light .address-compose.n-input-group > .n-select {
+    flex: 1 1 calc(100% - 64px);
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* Mail lists read as one framed block. */
+html.nb-light .mail-list-scroll > .n-list {
+  overflow: hidden;
+  border: 3px solid var(--nb-line);
+  border-radius: 14px;
+}
+
+html.nb-light .mail-list-scroll > .n-list:empty {
+  display: none;
+}
+
+/* Quieter footer separator. */
+html.nb-light #app .footer-divider.n-divider {
+  border-top: 2px solid var(--nb-divider) !important;
+}
+
+html.nb-light #app .footer-divider .n-divider__line {
+  background: transparent;
+}
+
+html.nb-light .n-data-table .n-data-table-tr:hover > .n-data-table-td {
+  background-color: var(--nb-surface-2) !important;
+}
+
+@media (max-width: 767px) {
+  /* Compact first-level tabs so more of them fit on one screen. */
+  html.nb-light #app .n-tabs.n-tabs--card-type {
+    --n-tab-gap: 6px !important;
+  }
+
+  html.nb-light #app .n-tabs--card-type > .n-tabs-nav .n-tabs-tab {
+    min-height: 44px;
+    padding: 8px 12px !important;
+    font-size: 14px;
+  }
+
+  html.nb-light .n-pagination .n-pagination-item {
+    min-width: 36px;
+    height: 36px;
+  }
+}

@@ -1,0 +1,571 @@
+/**
+ * Neo-brutalist theme for the 闪邮箱 / ShotMail frontend.
+ *
+ * Light-only: dark mode was removed, so the site always renders this
+ * look. App.vue always sets `nb-light` on <html>. Visual language:
+ * 3px borders, hard offset shadows, bright accents yellow / pink /
+ * mint / blue, bold text, chunky ~12-16px rounded corners. Palette
+ * (matches the 投单汇管 mini-program reference): cream page background,
+ * white surfaces, black "ink" borders and shadows.
+ *
+ * No functionality is changed here - this file only restyles Naive UI
+ * components. It is the single source of truth for the look; the
+ * NConfigProvider theme-overrides in App.vue only carry the palette
+ * (colors / radii) so Naive's own tinted variants stay consistent.
+ */
+
+/* ---- shared accent colors ---- */
+:root {
+  --nb-cream: #fff6db;
+  --nb-yellow: #ffd21f;
+  --nb-pink: #ff6fa5;
+  --nb-mint: #7fe7d2;
+  --nb-blue: #8fb8ff;
+}
+
+/* ---- light palette ---- */
+html.nb-light {
+  --nb-bg: #fff6db;
+  --nb-surface: #ffffff;
+  --nb-surface-2: #fffdf0;
+  --nb-line: #111111;
+  --nb-text: #111111;
+  --nb-shadow: 5px 5px 0 var(--nb-line);
+  --nb-shadow-sm: 4px 4px 0 var(--nb-line);
+  --nb-shadow-lg: 6px 6px 0 var(--nb-line);
+  --nb-soft-yellow: #ffe97a;
+  --nb-soft-pink: #ffe3ee;
+  --nb-soft-mint: #d9f7ec;
+  --nb-soft-blue: #dce9ff;
+  --nb-soft-cream: #fff0b3;
+  --nb-divider: #ece1bd;
+}
+
+/* ---- page background / base text ---- */
+html.nb-light,
+html.nb-light body{
+  background-color: var(--nb-bg) !important;
+}
+
+html.nb-light body{
+  color: var(--nb-text);
+}
+
+html.nb-light #app{
+  background-color: var(--nb-bg);
+}
+
+html.nb-light ::selection{
+  background: var(--nb-yellow);
+  color: #111111;
+}
+
+/* Naive UI layout containers are opaque by default - let the page background show through */
+html.nb-light .n-layout,
+html.nb-light .n-layout-scroll-container{
+  background-color: transparent !important;
+}
+
+html.nb-light .n-layout-sider{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--nb-shadow) !important;
+}
+
+/* ---- header: yellow title bar like the reference app's title pill ---- */
+html.nb-light .n-page-header{
+  background: var(--nb-yellow);
+  border: 3px solid var(--nb-line);
+  border-radius: 16px;
+  box-shadow: var(--nb-shadow);
+  padding: 10px 18px;
+  margin-bottom: 14px;
+}
+
+html.nb-light .n-page-header__title h3{
+  font-weight: 900 !important;
+  color: #111111 !important;
+  font-size: 24px;
+}
+
+/* ---- cards & panels ---- */
+html.nb-light .n-card{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--nb-shadow) !important;
+}
+
+html.nb-light .n-card-header{
+  font-weight: 800 !important;
+  color: var(--nb-text) !important;
+}
+
+/* ---- buttons: chunky, hard shadow, press-down effect ---- */
+html.nb-light .n-button{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nb-shadow-sm) !important;
+  font-weight: 700 !important;
+  background-color: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+/* Hover is reserved for real pointer devices so touch taps never leave a
+   button visually stuck in its hover state. */
+@media (hover: hover) and (pointer: fine) {
+  html.nb-light .n-button:not(.n-button--disabled):not(.n-button--loading):not(.n-button--text-type):hover{
+    transform: translate(1px, 1px);
+    box-shadow: 3px 3px 0 var(--nb-line) !important;
+  }
+}
+
+html.nb-light .n-button:not(.n-button--disabled):not(.n-button--loading):not(.n-button--text-type):active{
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--nb-line) !important;
+}
+
+html.nb-light .n-button:focus-visible{
+  outline: 3px solid #2457d6 !important;
+  outline-offset: 3px;
+}
+
+html.nb-light .n-button--disabled{
+  cursor: not-allowed !important;
+  opacity: 0.58;
+}
+
+/* bright accent fills keep black text */
+html.nb-light .n-button--primary-type{
+  background-color: var(--nb-yellow) !important;
+  color: #111111 !important;
+}
+
+html.nb-light .n-button--info-type{
+  background-color: var(--nb-blue) !important;
+  color: #111111 !important;
+}
+
+html.nb-light .n-button--success-type{
+  background-color: var(--nb-mint) !important;
+  color: #111111 !important;
+}
+
+html.nb-light .n-button--warning-type{
+  background-color: var(--nb-yellow) !important;
+  color: #111111 !important;
+}
+
+html.nb-light .n-button--error-type{
+  background-color: var(--nb-pink) !important;
+  color: #111111 !important;
+}
+
+/* text buttons (icon / inline actions) stay borderless */
+html.nb-light .n-button--text-type{
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+/* ---- inputs / selects / textareas ---- */
+html.nb-light .n-input,
+html.nb-light .n-base-selection{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+  background-color: var(--nb-surface) !important;
+  box-shadow: var(--nb-shadow-sm) !important;
+}
+
+html.nb-light .n-input--focus,
+html.nb-light .n-base-selection--focus,
+html.nb-light .n-base-selection--active{
+  box-shadow: 4px 4px 0 #2457d6 !important;
+  background-color: var(--nb-surface-2) !important;
+}
+
+html.nb-light .n-input__input-el,
+html.nb-light .n-base-selection-label,
+html.nb-light .n-input-number .n-input__input-el{
+  font-weight: 600;
+  color: var(--nb-text);
+}
+
+/* Naive draws its own 1px border inside each field; hide it so there is
+ * only one ink border. Focus and validation use the outer border/shadow. */
+html.nb-light .n-input > .n-input__border,
+html.nb-light .n-input > .n-input__state-border,
+html.nb-light .n-base-selection > .n-base-selection__border,
+html.nb-light .n-base-selection > .n-base-selection__state-border{
+  display: none;
+}
+
+html.nb-light .n-input--warning-status,
+html.nb-light .n-base-selection--warning-status{
+  border-color: #b8860b !important;
+}
+
+html.nb-light .n-input--error-status,
+html.nb-light .n-base-selection--error-status{
+  border-color: #e5487b !important;
+}
+
+/* dropdown / select / autocomplete menus and popovers */
+html.nb-light .n-base-select-menu,
+html.nb-light .n-auto-complete-menu,
+html.nb-light .n-dropdown-menu,
+html.nb-light .n-popover{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nb-shadow) !important;
+}
+
+html.nb-light .n-base-select-option--selected,
+html.nb-light .n-dropdown-option--selected{
+  background-color: var(--nb-soft-yellow) !important;
+  color: var(--nb-text) !important;
+  font-weight: 700;
+}
+
+/* ---- tabs (mailbox tab bar) ---- */
+html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px 12px 0 0 !important;
+  background-color: var(--nb-surface) !important;
+  font-weight: 700 !important;
+  color: var(--nb-text) !important;
+}
+
+html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab--active{
+  background-color: var(--nb-yellow) !important;
+  color: #111111 !important;
+}
+
+html.nb-light .n-tabs--line-type .n-tabs-tab--active{
+  color: var(--nb-text) !important;
+  font-weight: 800 !important;
+}
+
+/* ---- mail list rows ---- */
+html.nb-light .n-list-item:hover{
+  background-color: var(--nb-soft-cream) !important;
+}
+
+/* ---- data tables (admin pages) ---- */
+html.nb-light .n-data-table{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: var(--nb-shadow) !important;
+}
+
+html.nb-light .n-data-table th.n-data-table-th{
+  background-color: var(--nb-soft-yellow) !important;
+  color: var(--nb-text) !important;
+  font-weight: 800 !important;
+  border-bottom: 3px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-data-table td.n-data-table-td{
+  border-bottom: 2px solid var(--nb-divider) !important;
+}
+
+/* ---- alerts ---- */
+html.nb-light .n-alert{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--nb-shadow) !important;
+  font-weight: 600;
+}
+
+html.nb-light .n-alert--info-type{
+  background-color: var(--nb-soft-blue) !important;
+}
+
+html.nb-light .n-alert--warning-type{
+  background-color: var(--nb-soft-cream) !important;
+}
+
+html.nb-light .n-alert--success-type{
+  background-color: var(--nb-soft-mint) !important;
+}
+
+html.nb-light .n-alert--error-type{
+  background-color: var(--nb-soft-pink) !important;
+}
+
+/* ---- tags ---- */
+html.nb-light .n-tag{
+  border: 2px solid var(--nb-line) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  color: var(--nb-text) !important;
+}
+
+html.nb-light .n-tag--info-type{
+  background-color: var(--nb-soft-blue) !important;
+}
+
+html.nb-light .n-tag--success-type{
+  background-color: var(--nb-soft-mint) !important;
+}
+
+html.nb-light .n-tag--warning-type{
+  background-color: var(--nb-soft-cream) !important;
+}
+
+html.nb-light .n-tag--error-type{
+  background-color: var(--nb-soft-pink) !important;
+}
+
+/* ---- modal / dialog / drawer ---- */
+html.nb-light .n-modal,
+html.nb-light .n-dialog{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--nb-shadow-lg) !important;
+}
+
+html.nb-light .n-drawer{
+  background-color: var(--nb-bg) !important;
+  border-left: 3px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-drawer--top-placement{
+  border-left: none !important;
+  border-bottom: 3px solid var(--nb-line) !important;
+}
+
+/* ---- menu (header nav) ---- */
+html.nb-light .n-menu-item-content{
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+}
+
+html.nb-light .n-menu-item-content--selected{
+  /* black text on the yellow selected pill */
+  color: #111111 !important;
+}
+
+html.nb-light .n-menu-item-content--selected::before{
+  background-color: var(--nb-yellow) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+}
+
+/* ---- pagination ---- */
+html.nb-light .n-pagination-item{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  background-color: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+}
+
+html.nb-light .n-pagination-item--active{
+  background-color: var(--nb-yellow) !important;
+  color: #111111 !important;
+}
+
+/* ---- switch / checkbox / radio / slider ---- */
+html.nb-light .n-switch--active .n-switch__rail{
+  background-color: var(--nb-yellow) !important;
+}
+
+html.nb-light .n-switch__rail{
+  border: 3px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-switch__button{
+  border: 2px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-checkbox{
+  /* the check mark sits on a yellow box when checked */
+  --n-check-mark-color: #111111 !important;
+}
+
+html.nb-light .n-checkbox-box{
+  border: 2px solid var(--nb-line) !important;
+  border-radius: 6px !important;
+}
+
+html.nb-light .n-checkbox--checked .n-checkbox-box{
+  background-color: var(--nb-yellow) !important;
+}
+
+html.nb-light .n-checkbox--checked .n-checkbox-box__check{
+  border-color: #111111 !important;
+}
+
+html.nb-light .n-radio-box{
+  border: 2px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-radio--checked .n-radio-box{
+  background-color: var(--nb-yellow) !important;
+}
+
+html.nb-light .n-slider-rail{
+  border: 2px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-slider-rail__fill{
+  background-color: var(--nb-yellow) !important;
+}
+
+html.nb-light .n-slider-handle{
+  border: 3px solid var(--nb-line) !important;
+  background-color: var(--nb-surface) !important;
+}
+
+/* ---- form labels / collapse / misc ---- */
+html.nb-light .n-form-item-label{
+  font-weight: 700 !important;
+  color: var(--nb-text) !important;
+}
+
+html.nb-light .n-collapse-item__header{
+  font-weight: 700 !important;
+}
+
+html.nb-light .n-divider:not(.n-divider--vertical){
+  border-top: 3px solid var(--nb-line) !important;
+}
+
+html.nb-light .n-message{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nb-shadow-sm) !important;
+  font-weight: 700;
+}
+
+html.nb-light .n-notification{
+  background-color: var(--nb-surface) !important;
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--nb-shadow) !important;
+}
+
+html.nb-light .n-back-top{
+  border: 3px solid var(--nb-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nb-shadow-sm) !important;
+  background-color: var(--nb-yellow) !important;
+  color: #111111 !important;
+}
+
+/* ---- mobile layout ----
+ * Hard shadows and 3px borders eat horizontal space on narrow screens, so
+ * shrink the shadow offsets and paddings, keep modals inside the viewport,
+ * and never let the page scroll sideways. Desktop layout is untouched. */
+@media (max-width: 640px) {
+  html.nb-light{
+    --nb-shadow: 3px 3px 0 var(--nb-line);
+    --nb-shadow-sm: 2px 2px 0 var(--nb-line);
+    --nb-shadow-lg: 4px 4px 0 var(--nb-line);
+    overflow-x: clip;
+  }
+
+  html.nb-light body{
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* tighter header bar and title that fits narrow screens */
+  html.nb-light .n-page-header{
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  html.nb-light .n-page-header__title h3{
+    font-size: clamp(16px, 5vw, 20px) !important;
+  }
+
+  /* tighter card padding so content keeps room to breathe */
+  html.nb-light .n-card > .n-card__content{
+    padding: 14px !important;
+  }
+
+  /* centered flex wrappers (login card, address bar) keep side margins small */
+  html.nb-light .center{
+    margin: 12px 8px !important;
+  }
+
+  /* fixed-width modals (e.g. the 720px address manager) must fit the screen */
+  html.nb-light .n-modal{
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  /* tables already scroll inside their wrappers; compact cells on mobile */
+  html.nb-light .n-data-table th.n-data-table-th,
+  html.nb-light .n-data-table td.n-data-table-td{
+    padding: 8px !important;
+    font-size: 13px;
+  }
+
+  /* tappable buttons on touch screens */
+  html.nb-light .n-button:not(.n-button--text-type){
+    min-height: 40px;
+  }
+
+  /* ---- swipeable tab bars (user center, mailbox, admin) ----
+   * On narrow screens the tab rows are wider than the viewport, so the
+   * row itself becomes a horizontal touch scroller: swipe left/right
+   * to reach the clipped tabs. The page itself never scrolls sideways.
+   * Naive UI already scrolls the active tab into view when it changes;
+   * these rules only make sure the row is a real native scroller and
+   * that the tabs keep their full width instead of being squeezed.
+   * Desktop is untouched: everything here lives in this media query. */
+
+  /* card / line tabs: Naive renders the row inside vueuc VXScroll
+   * (.v-x-scroll, a native overflow scroller with hidden scrollbars).
+   * Make it an explicit touch scroller with momentum scrolling. */
+  html.nb-light .n-tabs-nav-scroll-wrapper{
+    min-width: 0;
+  }
+
+  html.nb-light .n-tabs-nav .v-x-scroll{
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  html.nb-light .n-tabs-nav .v-x-scroll::-webkit-scrollbar{
+    display: none;
+  }
+
+  /* tabs keep their full width so the row scrolls instead of squeezing */
+  html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab{
+    flex-shrink: 0;
+  }
+
+  /* segment tabs (mailbox list / add mailbox): Naive renders no scroll
+   * wrapper for type="segment", so the nav itself gets the scroller.
+   * min-width: max-content keeps the tabs at natural width when the
+   * rail would otherwise overflow; when it fits, nothing changes. */
+  html.nb-light .n-tabs--segment-type .n-tabs-nav{
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  html.nb-light .n-tabs--segment-type .n-tabs-nav::-webkit-scrollbar{
+    display: none;
+  }
+
+  html.nb-light .n-tabs--segment-type .n-tabs-rail{
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+}
