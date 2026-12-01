@@ -1109,6 +1109,15 @@ export const MESSAGE_REGISTRY = {
       "zh": "登录信息已过期或账号不存在，也可能是网络连接异常，请稍后再尝试。"
     }
   },
+  "views.user.QuickAddress": {
+    "generate": { "en": "Generate temporary address", "zh": "一键生成临时邮箱" },
+    "created": { "en": "Address created", "zh": "邮箱已生成" },
+    "copy": { "en": "Copy address", "zh": "复制邮箱" },
+    "copyPassword": { "en": "Copy password", "zh": "复制密码" },
+    "copied": { "en": "Copied", "zh": "已复制" },
+    "openInbox": { "en": "Open inbox", "zh": "打开收件箱" },
+    "password": { "en": "Address password (save it)", "zh": "邮箱密码（请保存）" },
+  },
   "views.user.AddressManagement": {
     "emptyAddress": {
       "en": "No linked addresses yet",

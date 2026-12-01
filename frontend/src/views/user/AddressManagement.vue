@@ -11,6 +11,7 @@ import { useIsMobile } from '../../utils/composables'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
 import Login from '../common/Login.vue';
+import QuickAddress from './QuickAddress.vue';
 
 const { jwt, openSettings, loading, useUTCDate } = useGlobalState()
 const message = useMessage()
@@ -209,6 +210,17 @@ const renderActions = (row) => {
 const AddressActions = (props) => renderActions(props.row)
 AddressActions.props = ['row']
 
+const onQuickCreated = async () => {
+    // show the new address at the top of the unfiltered first page
+    addressQuery.value = ''
+    activeQuery.value = ''
+    if (page.value === 1) {
+        await fetchData()
+    } else {
+        page.value = 1
+    }
+}
+
 const columns = computed(() => [
     {
         title: t('emailAddress'),
@@ -281,6 +293,8 @@ watch([page, pageSize], async () => {
         </n-modal>
         <n-tabs v-model:value="addressTab" type="segment">
             <n-tab-pane name="address" :tab="t('address')">
+                <QuickAddress v-if="openSettings.enableUserCreateEmail" @created="onQuickCreated"
+                    @open="changeMailAddress" />
                 <n-input-group class="query-bar" style="margin-top: 10px;">
                     <n-input v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
                         @keydown.enter="searchData" />
@@ -297,7 +311,7 @@ watch([page, pageSize], async () => {
                 <n-empty v-if="data.length === 0" class="address-empty" size="large"
                     :description="hasLoaded ? t(activeQuery ? 'emptySearch' : 'emptyAddress') : undefined">
                     <template v-if="hasLoaded && !activeQuery" #extra>
-                        <n-button type="primary" @click="addressTab = 'create_or_bind'">
+                        <n-button @click="addressTab = 'create_or_bind'">
                             {{ t('create_or_bind') }}
                         </n-button>
                     </template>

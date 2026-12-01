@@ -7,6 +7,7 @@ import passkey from './passkey';
 import oauth2 from './oauth2';
 import user_mail_api from './user_mail_api';
 import user_send_mail_api from './user_send_mail_api';
+import random_address from './random_address';
 
 export const api = new Hono<HonoCustomType>();
 
@@ -40,6 +41,9 @@ api.post('/user_api/bind_address', bind_address.bind);
 api.get('/user_api/bind_address_jwt/:address_id', bind_address.getBindedAddressJwt);
 api.post('/user_api/unbind_address', bind_address.unbind);
 api.post('/user_api/transfer_address', bind_address.transferAddress);
+
+// random address api
+api.post('/user_api/random_address', random_address.create);
 
 // passkey api
 api.get('/user_api/passkey', passkey.getPassKeys);

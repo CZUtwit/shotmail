@@ -145,3 +145,11 @@ def generate_and_save_emails(num_emails):
 generate_and_save_emails(10)
 
 ```
+
+## 登录用户生成随机邮箱
+
+`POST /user_api/random_address`，使用**用户 JWT**（`x-user-token`）。生成随机地址并绑定到当前用户。
+
+- 请求体：`{"domain": "<邮箱域名，可选>", "cf_token": "<配置了 Turnstile 时必填>"}`
+- 返回值：`{"address": "<邮箱地址>", "address_id": 123, "password": null}`
+- 需要 `ENABLE_USER_CREATE_EMAIL = true`；受用户地址数量上限、角色域名和前缀规则限制。

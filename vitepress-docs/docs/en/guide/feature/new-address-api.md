@@ -146,3 +146,11 @@ def generate_and_save_emails(num_emails):
 generate_and_save_emails(10)
 
 ```
+
+## Random address for a logged-in user
+
+`POST /user_api/random_address` with the **user JWT** (`x-user-token`). Creates a random address and binds it to the current user.
+
+- Body: `{"domain": "<mail domain, optional>", "cf_token": "<required when Turnstile is configured>"}`
+- Response: `{"address": "<address>", "address_id": 123, "password": null}`
+- Requires `ENABLE_USER_CREATE_EMAIL = true`; the user's address limit, role domains and prefix rules apply.
