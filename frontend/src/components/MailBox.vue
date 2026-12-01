@@ -492,7 +492,7 @@ onBeforeUnmount(() => {
               :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
           </n-card>
-          <n-card :bordered="false" embedded class="mail-item" v-else>
+          <n-card :bordered="false" embedded class="mail-item mail-empty-card" v-else>
             <n-result status="info" :title="count === 0 ? t('emptyInbox') : t('pleaseSelectMail')">
               <template #icon>
                 <n-icon :component="InboxRound" :size="100" />
@@ -615,6 +615,14 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 24px 0;
+}
+
+/* desktop split view: center the placeholder result in its card */
+.mail-empty-card :deep(.n-card__content) {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .left > .mail-list-scroll {

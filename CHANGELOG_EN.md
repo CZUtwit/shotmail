@@ -11,12 +11,15 @@
 ### Features
 
 - feat: |User System| Add a one-click temporary address button to the user center and `POST /user_api/random_address`, which creates a random address and binds it to the logged-in user in one request without exceeding the address limit under parallel requests
-- feat: |Telegram| Add group join human verification: when enabled, join requesters must answer a random math question in a private chat with the bot to be approved automatically, while wrong answers or timeouts decline the request; the admin Telegram settings gain webhook domain, verification toggle, timeout, max attempts, and welcome message options, and the webhook now verifies requests with a `secret_token`
 - feat: |Mailbox| Add `ENABLE_ADDRESS_EXPIRY` feature flag (default `false`); when enabled, support optional `expiresAt` expiration when creating addresses via API (`/api/new_address`, `/admin/new_address`) and Web UI (defaults to never expiring), enforce expiry in shared mailbox auth and single-address user checks, and clean up expired addresses in bounded cron batches; upgrade database schema to `v0.0.11` (migrate database before enabling; actual deletion depends on cron schedule and cleanup progress; disabling pauses enforcement and cleanup without erasing saved deadlines; existing deployments must run `Admin -> Quick Setup -> Database -> Migrate Database`, or `db/2026-11-18-address-expires-at.sql` if already on `v0.0.10`)
 
 ### Bug Fixes
 
 ### Improvements
+- style: |UI| Force the tabs and the Simple Mode button to the same height with aligned tops; center the desktop split-view empty state in its card
+- style: |UI| Make the tabs the same height as the Simple Mode button with even 10px spacing; center the inbox/outbox empty state in the white area
+- style: |UI| Restyle the mailbox tabs (Inbox / Mailbox Settings / Appearance, etc.) as chunky pill buttons matching the Simple Mode button: fully rounded, hard shadow, press effect, yellow when active
+- style: |Branding| Change the footer copyright name to dawn - shotmail while keeping the original author Dream Hunter attribution (frontend default and backend COPYRIGHT variable)
 - style: |Branding| Rename the header title to ShotMail (闪邮箱 in Chinese) and replace the header logo and favicon with the ShotMail brand icon
 - style: |Appearance| Restyle the frontend in neo-brutalist style (cream background, 3px black borders, hard shadows, yellow/pink/mint/blue accents), light mode only; dark mode is unchanged
 - style: |Appearance| Extend the neo-brutalist style to dark mode and improve the mobile page layout (smaller shadows and paddings, modals and cards fit narrow screens, no horizontal scrolling)
@@ -25,6 +28,8 @@
 - style: |Responsive| Improve multi-size adaptation: the app shell uses natural document flow with a 100svh minimum height, new tablet/mobile/narrow-phone breakpoints with fluid spacing, swipeable tabs, tables scrolling within their own region, dialogs and drawers bounded by the viewport, and button hover limited to fine-pointer devices
 - style: |Layout| Share one centered container (aligned with the app shell's 1680px max width) for the header, content cards and footer; the home mailbox card no longer caps at 900px and fills the container, and the shell's 80vh minimum height is removed so no large gap remains between the card and the footer
 - style: |Mobile| Show the address list as cards on phones (tables stay on desktop), add empty states to inbox, sent box and the address list, cap reading pages at 1200px (admin pages excluded), support iPhone safe areas, and unify the query-bar height
+- style: |Branding| ShotMail （闪邮箱） standalone version: repository renamed to shotmail, README now uses the ShotMail brand logo (envelope + lightning bolt with the 闪邮箱 / ShotMail wordmark), and the header logo and favicon switch to the new brand icon
+- fix: |E2E| Run the E2E entrypoint script explicitly via bash (the API import drops the executable bit, so using it directly as ENTRYPOINT would fail to start)
 - refactor: |Mail Parsing| Extract backend mail parsing into a shared module without changing parsing behavior or WASM selection
 - refactor: |Address Expiry| Extract shared expiry checks, remove duplicate queries and fallback wrappers, validate the format and time zone of `expiresAt` (a valid future date before 2100 UTC), omit `expires_at` from creation responses, and add the expiry column only during version migration
 
