@@ -16,6 +16,7 @@
 ### Bug Fixes
 
 ### Improvements
+- style: |UI| Correct the gap between the Simple Mode button and the first tab to 10px, matching the tab gaps
 - style: |UI| Force the tabs and the Simple Mode button to the same height with aligned tops; center the desktop split-view empty state in its card
 - style: |UI| Make the tabs the same height as the Simple Mode button with even 10px spacing; center the inbox/outbox empty state in the white area
 - style: |UI| Restyle the mailbox tabs (Inbox / Mailbox Settings / Appearance, etc.) as chunky pill buttons matching the Simple Mode button: fully rounded, hard shadow, press effect, yellow when active

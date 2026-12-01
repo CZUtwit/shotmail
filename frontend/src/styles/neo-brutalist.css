@@ -263,6 +263,10 @@ html.nb-light .n-tabs--card-type .n-tabs__prefix{
   /* top-aligned with the tab row (scroll content has 2px top padding) */
   align-items: flex-start;
   padding: 2px 8px 0 0 !important;
+  /* measured live: the prefix-to-first-tab span carries 8px beyond the
+   * declared paddings (Naive's own prefix padding wins in practice);
+   * absorb it so the first gap equals the 10px tab gaps */
+  margin-right: -8px;
 }
 
 /* the prefix button shares the tabs' exact height */
