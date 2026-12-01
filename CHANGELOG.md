@@ -17,7 +17,7 @@
 
 ### Improvements
 
-- style: |品牌| 站点 GitHub 链接（页眉版本号、关于页、Agent Skill 地址）改指独立仓库 CZUtwit/shotmail，关于页移除上游 Discord/Telegram 社区按钮
+- style: |品牌| 页脚版权署名改为 dawn - shotmail（前端默认值与后端 COPYRIGHT 变量）
 - style: |品牌| 页眉标题改为 闪邮箱（英文 ShotMail），页眉 Logo 与 favicon 更换为闪邮箱品牌图标
 - style: |外观| 前端改用新粗野主义风格（米黄底、3px 粗黑边、硬阴影、黄/粉/薄荷/蓝主色），仅浅色模式生效、深色模式保持原样
 - style: |外观| 新粗野主义风格扩展到深色模式，并优化移动端页面布局（缩小阴影与边距、弹窗与卡片适配窄屏、禁止横向滚动）
