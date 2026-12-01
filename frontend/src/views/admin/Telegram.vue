@@ -42,6 +42,11 @@ class TelegramSettings {
     miniAppUrl: string;
     enableGlobalMailPush: boolean;
     globalMailPushList: string[];
+    webhookDomain: string = '';
+    enableGroupVerify: boolean = false;
+    verifyTimeoutMinutes: number = 5;
+    verifyMaxAttempts: number = 3;
+    verifyWelcomeMessage: string = '';
 
     constructor(
         enableAllowList: boolean, allowList: string[], miniAppUrl: string,
@@ -137,6 +142,42 @@ onMounted(async () => {
                 <br />
                 <n-form-item-row :label="t('miniAppUrl')">
                     <n-input v-model:value="settings.miniAppUrl"></n-input>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('webhookDomain')">
+                    <n-input v-model:value="settings.webhookDomain"
+                        :placeholder="t('webhookDomainPlaceholder')"></n-input>
+                    <template #feedback>
+                        <n-text depth="3">
+                            {{ t('webhookDomainTip') }}
+                        </n-text>
+                    </template>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('enableGroupVerify')">
+                    <n-checkbox v-model:checked="settings.enableGroupVerify">
+                        {{ t('enable') }}
+                    </n-checkbox>
+                    <template #feedback>
+                        <n-text depth="3">
+                            {{ t('groupVerifyTip') }}
+                        </n-text>
+                    </template>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('verifyTimeoutMinutes')">
+                    <n-input-number v-model:value="settings.verifyTimeoutMinutes" :min="1" :max="60"
+                        style="width: 100%;"></n-input-number>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('verifyMaxAttempts')">
+                    <n-input-number v-model:value="settings.verifyMaxAttempts" :min="1" :max="10"
+                        style="width: 100%;"></n-input-number>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('verifyWelcomeMessage')">
+                    <n-input v-model:value="settings.verifyWelcomeMessage" type="textarea"
+                        :placeholder="t('verifyWelcomeMessagePlaceholder')"></n-input>
                 </n-form-item-row>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>

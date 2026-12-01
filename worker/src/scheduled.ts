@@ -4,6 +4,8 @@ import { CONSTANTS } from './constants'
 import { getBooleanValue, getJsonSetting } from './utils';
 import { CleanupSettings } from './models';
 import { executeCustomSqlCleanup } from './admin_api/cleanup_api';
+import { Telegram } from 'telegraf';
+import { sweepExpiredVerifications } from './telegram_api/verify';
 
 export async function scheduled(event: ScheduledEvent, env: Bindings, ctx: any) {
     console.log("Scheduled event: ", event);
@@ -19,6 +21,16 @@ export async function scheduled(event: ScheduledEvent, env: Bindings, ctx: any) 
             if (!message || !message.includes("expires_at")) {
                 console.error("Cleanup [expiredAddress] failed:", error);
             }
+        }
+    }
+    if (env.TELEGRAM_BOT_TOKEN && env.KV) {
+        try {
+            await sweepExpiredVerifications(
+                { env: env, } as Context<HonoCustomType>,
+                new Telegram(env.TELEGRAM_BOT_TOKEN)
+            );
+        } catch (error) {
+            console.error("Verify sweep failed:", error);
         }
     }
     const autoCleanupSetting = await getJsonSetting<CleanupSettings>(

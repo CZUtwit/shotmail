@@ -195,6 +195,13 @@ const messages: LocaleMessages = {
     TgAiExtractServiceLinkMsg: "Service link",
     TgAiExtractSubscriptionLinkMsg: "Subscription link",
     TgAiExtractOtherLinkMsg: "Other link",
+    TgVerifyQuestionMsg: "🛡️ Join verification\nYou requested to join \"{chat}\". Please answer the question below to prove you are human:\n\n{question} = ?\n\n⏰ Tap the correct answer within {minutes} minutes. {attempts} wrong answers will decline your request.",
+    TgVerifyWrongMsg: "❌ Wrong answer. {left} attempt(s) left, try again:",
+    TgVerifySuccessMsg: "✅ Verification passed. Welcome to \"{chat}\"!",
+    TgVerifyFailedMsg: "🚫 Too many wrong answers. Your join request has been declined. Please request again if you still want to join.",
+    TgVerifyExpiredMsg: "⌛ Verification timed out. Your join request has been declined. Please request again if you still want to join.",
+    TgVerifyNotForYouMsg: "This question is not for you.",
+    TgVerifyEnabledNoticeMsg: "🛡️ Human verification is on: new members must pass a quick check before their join request is approved.",
 }
 
 export default messages;

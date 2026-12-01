@@ -195,6 +195,13 @@ const messages: LocaleMessages = {
     TgAiExtractServiceLinkMsg: "服务链接",
     TgAiExtractSubscriptionLinkMsg: "订阅链接",
     TgAiExtractOtherLinkMsg: "其他链接",
+    TgVerifyQuestionMsg: "🛡️ 入群验证\n你申请加入「{chat}」，请回答下面的问题证明你是真人：\n\n{question} = ?\n\n⏰ 请在 {minutes} 分钟内点选正确答案，答错 {attempts} 次将被拒绝入群申请。",
+    TgVerifyWrongMsg: "❌ 回答错误，还剩 {left} 次机会，请再试一次：",
+    TgVerifySuccessMsg: "✅ 验证通过，欢迎加入「{chat}」！",
+    TgVerifyFailedMsg: "🚫 答错次数过多，你的入群申请已被拒绝。如需加入，请重新申请。",
+    TgVerifyExpiredMsg: "⌛ 验证已超时，你的入群申请已被拒绝。如需加入，请重新申请。",
+    TgVerifyNotForYouMsg: "这道题不是给你的哦",
+    TgVerifyEnabledNoticeMsg: "🛡️ 人机验证已开启：新成员申请入群时需先完成一道简单验证，答对后自动批准。",
 }
 
 export default messages;

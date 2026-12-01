@@ -5,7 +5,8 @@ import { callbackQuery } from "telegraf/filters";
 
 import { CONSTANTS } from "../constants";
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
-import { TelegramSettings } from "./settings";
+import { loadTelegramSettings } from "./settings";
+import { registerVerifyHandlers } from "./verify";
 import { sendTelegramAttachments } from "./tg_file_upload";
 import { bindTelegramAddress, deleteTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress } from "./common";
 import { commonParseMail } from "../utils/mail_parser";
@@ -138,6 +139,8 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
         bot.botInfo = botInfo;
     }
 
+    registerVerifyHandlers(c, bot);
+
     bot.use(async (ctx, next) => {
         // check if in private chat
         if (ctx.chat?.type !== "private") {
@@ -150,7 +153,7 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
             return await ctx.reply(msgs.TgUnableGetUserInfoMsg);
         }
 
-        const settings = await c.env.KV.get<TelegramSettings>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
+        const settings = await loadTelegramSettings(c);
         if (settings?.enableAllowList
             && !settings.allowList.includes(userId.toString())
         ) {
@@ -477,7 +480,7 @@ export async function sendMailToTelegram(
         return;
     }
     const userId = await c.env.KV.get(`${CONSTANTS.TG_KV_PREFIX}:${address}`);
-    const settings = await c.env.KV.get<TelegramSettings>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
+    const settings = await loadTelegramSettings(c);
     const globalPush = settings?.enableGlobalMailPush && settings?.globalMailPushList;
     if (!userId && !globalPush) {
         return;

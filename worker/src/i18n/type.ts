@@ -193,4 +193,11 @@ export type LocaleMessages = {
     TgAiExtractServiceLinkMsg: string
     TgAiExtractSubscriptionLinkMsg: string
     TgAiExtractOtherLinkMsg: string
+    TgVerifyQuestionMsg: string
+    TgVerifyWrongMsg: string
+    TgVerifySuccessMsg: string
+    TgVerifyFailedMsg: string
+    TgVerifyExpiredMsg: string
+    TgVerifyNotForYouMsg: string
+    TgVerifyEnabledNoticeMsg: string
 }

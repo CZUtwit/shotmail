@@ -2403,6 +2403,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Enable Global Mail Push(Manually input telegram Chat ID)",
       "zh": "启用全局邮件推送(手动输入邮箱管理员的 telegram Chat ID, 回车增加)"
     },
+    "enableGroupVerify": {
+      "en": "Enable Group Human Verification",
+      "zh": "启用群组人机验证"
+    },
     "enableTelegramAllowList": {
       "en": "Enable Telegram Allow List(Manually input Chat ID)",
       "zh": "启用 Telegram 白名单(手动输入 Chat ID, 回车增加)"
@@ -2414,6 +2418,10 @@ export const MESSAGE_REGISTRY = {
     "globalMailPushListTip": {
       "en": "Support chat_id of private chat/group/channel. You can send a message to your bot, then visit this link to see chat_id, https://api.telegram.org/bot<Replace with your BOT TOKEN>/getUpdates",
       "zh": "支持对话/群组/频道的 Chat ID, 您可以发送一条消息给您的机器人，然后访问此链接来查看 chat_id, https://api.telegram.org/bot<这里替换成您的 BOT TOKEN>/getUpdates"
+    },
+    "groupVerifyTip": {
+      "en": "When enabled, users requesting to join a group where the bot is an administrator must answer a math question in a private chat with the bot. Correct answers are approved automatically; wrong answers or timeouts decline the request. The group must enable \"Approve new members\" and the bot needs the invite-users permission.",
+      "zh": "开启后，用户申请加入机器人为管理员的群组时，需先在与机器人的私聊中答对一道算术题，答对自动批准入群，答错或超时将拒绝申请。群组需开启「新成员需管理员批准」，机器人需拥有邀请用户权限。"
     },
     "init": {
       "en": "Init",
@@ -2442,6 +2450,34 @@ export const MESSAGE_REGISTRY = {
     "telegramAllowList": {
       "en": "Telegram Allow List(Manually input telegram Chat ID)",
       "zh": "Telegram 白名单(手动输入 Chat ID, 回车增加)"
+    },
+    "verifyMaxAttempts": {
+      "en": "Max Verification Attempts",
+      "zh": "验证最多答错次数"
+    },
+    "verifyTimeoutMinutes": {
+      "en": "Verification Timeout (minutes)",
+      "zh": "验证超时时间（分钟）"
+    },
+    "verifyWelcomeMessage": {
+      "en": "Welcome Message After Verification",
+      "zh": "验证通过后的欢迎语"
+    },
+    "verifyWelcomeMessagePlaceholder": {
+      "en": "Optional, appended to the success message",
+      "zh": "可选，会附在验证通过的消息后面"
+    },
+    "webhookDomain": {
+      "en": "Webhook Domain",
+      "zh": "Webhook 域名"
+    },
+    "webhookDomainPlaceholder": {
+      "en": "e.g. api.example.com (leave empty to use current host)",
+      "zh": "例如 api.example.com（留空则使用当前访问域名）"
+    },
+    "webhookDomainTip": {
+      "en": "Telegram requires a custom domain for the webhook; workers.dev domains are not supported. Fill in the custom domain bound to this Worker, save, then click Init.",
+      "zh": "Telegram 要求 webhook 使用自定义域名，不支持 workers.dev 域名。请填写已绑定到本 Worker 的自定义域名，保存后点击初始化。"
     }
   },
   "views.admin.BatchExportModal": {

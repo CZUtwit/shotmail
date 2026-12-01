@@ -3,12 +3,25 @@ import { ServerResponse } from 'node:http'
 import { Writable } from 'node:stream'
 
 import { newTelegramBot, initTelegramBotCommands, sendMailToTelegram } from './telegram'
-import settings from './settings'
+import settings, { loadTelegramSettings } from './settings'
 import miniapp from './miniapp'
 import i18n from '../i18n'
 
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
+
+const ALLOWED_UPDATES = ["message", "callback_query", "chat_join_request", "chat_member", "my_chat_member"] as const;
+
+const getWebhookSecret = async (token: string): Promise<string> => {
+    const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(`shotmail-telegram-webhook:${token}`)
+    );
+    return Array.from(new Uint8Array(digest))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 32);
+};
 
 api.use("/telegram/*", async (c, next) => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -34,6 +47,9 @@ api.use("/admin/telegram/*", async (c, next) => {
 
 api.post("/telegram/webhook", async (c) => {
     const token = c.env.TELEGRAM_BOT_TOKEN;
+    if (c.req.header("x-telegram-bot-api-secret-token") !== await getWebhookSecret(token)) {
+        return c.text("Forbidden", 403);
+    }
     const bot = newTelegramBot(c, token);
     let body = null;
     const res = new Writable();
@@ -48,15 +64,20 @@ api.post("/telegram/webhook", async (c) => {
 });
 
 api.post("/admin/telegram/init", async (c) => {
-    const domain = new URL(c.req.url).host;
+    const tgSettings = await loadTelegramSettings(c);
+    const domain = tgSettings.webhookDomain || new URL(c.req.url).host;
     const token = c.env.TELEGRAM_BOT_TOKEN;
     const webhookUrl = `https://${domain}/telegram/webhook`;
     console.log(`setting webhook to ${webhookUrl}`);
     const bot = newTelegramBot(c, token);
-    await bot.telegram.setWebhook(webhookUrl)
+    await bot.telegram.setWebhook(webhookUrl, {
+        secret_token: await getWebhookSecret(token),
+        allowed_updates: [...ALLOWED_UPDATES],
+    });
     await initTelegramBotCommands(c, bot);
     return c.json({
         message: "webhook set successfully",
+        webhookUrl,
     });
 });
 

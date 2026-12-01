@@ -91,6 +91,25 @@ Set `ENABLE_TG_PUSH_ATTACHMENT = true` to enable sending email attachments via T
 - Multiple attachments are sent in batches via `sendMediaGroup`, up to 6 per batch
 - The first attachment includes the sender and subject as caption
 
+## Group Human Verification
+
+When enabled, users requesting to join a group where the bot is an administrator first receive a math question in a private chat with the bot. Correct answers approve the join request automatically; running out of attempts or timing out declines it. This effectively blocks advertising bots.
+
+### Setup Steps
+
+1. Create the bot and configure `TELEGRAM_BOT_TOKEN` as described above, and bind a custom domain to the Worker (webhooks do not support `workers.dev` domains).
+2. In the admin `Settings` -> `Telegram` page, fill in `Webhook Domain` (the bound custom domain), save, then click `Init`.
+3. Add the bot to the group as an administrator with at least the `Invite users` permission (`Restrict members` and `Delete messages` are also recommended).
+4. Enable `Approve new members` in the group settings (join request mode).
+5. Back in the admin Telegram page, enable `Group Human Verification` and adjust `Verification Timeout`, `Max Verification Attempts`, and the welcome message as needed. Changes take effect after saving.
+
+### Notes
+
+- Questions are random arithmetic problems (addition, subtraction, multiplication) answered with buttons; the language follows the requester's Telegram language (Chinese/English).
+- Timed-out requests are declined automatically on the next join request or by the scheduled task (every 30 minutes).
+- Members added manually by administrators do not go through join requests and are not affected.
+- Webhook requests are verified with a `secret_token` derived from the bot token; no extra configuration is needed.
+
 ## Mini App
 
 Can be deployed via command line or UI interface
