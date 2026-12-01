@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { GithubAlt } from '@vicons/fa'
+import { GithubAlt, Telegram } from '@vicons/fa'
 import { useGlobalState } from '../../store'
 import { sanitizeHtml } from '../../utils/sanitize-html'
 const { announcement } = useGlobalState()
@@ -11,6 +11,12 @@ const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
     <div class="center">
         <n-card :bordered="false" embedded>
             <div v-html="safeAnnouncement"></div>
+            <n-button tag="a" target="_blank" href="https://t.me/dawn_shotmail">
+                <template #icon>
+                    <n-icon :component="Telegram" />
+                </template>
+                Telegram
+            </n-button>
             <n-button tag="a" target="_blank" href="https://github.com/CZUtwit/shotmail">
                 <template #icon>
                     <n-icon :component="GithubAlt" />
