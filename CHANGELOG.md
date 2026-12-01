@@ -17,7 +17,7 @@
 
 ### Improvements
 
-- feat: |品牌| 关于页新增 Telegram 社区按钮（t.me/dawn_shotmail），位于 GitHub 按钮之前
+- style: |界面| 邮箱页标签（收件箱/邮箱设置/外观等）改为与极简模式按钮一致的胶囊按钮样式：全圆角、硬阴影、按压动效，选中为黄色
 - style: |品牌| 页脚版权署名改为 dawn - shotmail 并保留原作者 Dream Hunter 的开源署名（前端默认值与后端 COPYRIGHT 变量）
 - style: |品牌| 页眉标题改为 闪邮箱（英文 ShotMail），页眉 Logo 与 favicon 更换为闪邮箱品牌图标
 - style: |外观| 前端改用新粗野主义风格（米黄底、3px 粗黑边、硬阴影、黄/粉/薄荷/蓝主色），仅浅色模式生效、深色模式保持原样

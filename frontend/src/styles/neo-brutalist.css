@@ -231,13 +231,53 @@ html.nb-light .n-dropdown-option--selected{
   font-weight: 700;
 }
 
-/* ---- tabs (mailbox tab bar) ---- */
+/* ---- tabs (mailbox tab bar): same chunky pill-button look as .n-button,
+ * detached from the pane below instead of merged into it ---- */
+html.nb-light .n-tabs--card-type > .n-tabs-nav{
+  margin-bottom: 12px;
+}
+
+html.nb-light .n-tabs--card-type .n-tabs-scroll-padding,
+html.nb-light .n-tabs--card-type .n-tabs__prefix,
+html.nb-light .n-tabs--card-type .n-tabs__suffix,
+html.nb-light .n-tabs--card-type .n-tabs-tab-pad,
+html.nb-light .n-tabs--card-type .n-tabs-pad{
+  border-bottom: none !important;
+  border-right: none !important;
+}
+
+/* room inside the scroller so the hard shadows are not clipped */
+html.nb-light .n-tabs--card-type .n-tabs-nav-scroll-content{
+  padding: 2px 8px 10px 2px;
+}
+
+/* gap between the pill tabs */
+html.nb-light .n-tabs--card-type .n-tabs-tab-pad{
+  width: 10px;
+  height: 10px;
+}
+
 html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab{
   border: 3px solid var(--nb-line) !important;
-  border-radius: 12px 12px 0 0 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--nb-shadow-sm) !important;
   background-color: var(--nb-surface) !important;
   font-weight: 700 !important;
   color: var(--nb-text) !important;
+  padding: 5px 16px !important;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab:hover{
+    transform: translate(1px, 1px);
+    box-shadow: 3px 3px 0 var(--nb-line) !important;
+  }
+}
+
+html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab:active{
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--nb-line) !important;
 }
 
 html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab--active{
