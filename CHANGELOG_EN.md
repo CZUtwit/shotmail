@@ -16,6 +16,8 @@
 ### Bug Fixes
 
 ### Improvements
+
+- style: |Branding| Point the site GitHub links (header version button, About page, Agent Skill URL) to the standalone CZUtwit/shotmail repository and drop the upstream Discord/Telegram buttons from the About page
 - style: |Branding| Rename the header title to ShotMail (闪邮箱 in Chinese) and replace the header logo and favicon with the ShotMail brand icon
 - style: |Appearance| Restyle the frontend in neo-brutalist style (cream background, 3px black borders, hard shadows, yellow/pink/mint/blue accents), light mode only; dark mode is unchanged
 - style: |Appearance| Extend the neo-brutalist style to dark mode and improve the mobile page layout (smaller shadows and paddings, modals and cards fit narrow screens, no horizontal scrolling)
