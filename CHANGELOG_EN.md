@@ -16,6 +16,7 @@
 ### Bug Fixes
 
 ### Improvements
+- style: |UI| Make the tabs the same height as the Simple Mode button with even 10px spacing; center the inbox/outbox empty state in the white area
 - style: |UI| Restyle the mailbox tabs (Inbox / Mailbox Settings / Appearance, etc.) as chunky pill buttons matching the Simple Mode button: fully rounded, hard shadow, press effect, yellow when active
 - style: |Branding| Change the footer copyright name to dawn - shotmail while keeping the original author Dream Hunter attribution (frontend default and backend COPYRIGHT variable)
 - style: |Branding| Rename the header title to ShotMail (闪邮箱 in Chinese) and replace the header logo and favicon with the ShotMail brand icon

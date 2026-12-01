@@ -261,12 +261,12 @@ html.nb-light .n-tabs--card-type .n-tabs-tab-pad{
 html.nb-light .n-tabs--card-type .n-tabs__prefix{
   display: flex;
   align-items: center;
-  padding: 0 10px 0 0;
+  padding: 0 8px 0 0 !important;
 }
 
 html.nb-light .n-tabs--card-type .n-tabs-scroll-padding{
-  width: 0;
-  height: 0;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab{
@@ -276,7 +276,10 @@ html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab{
   background-color: var(--nb-surface) !important;
   font-weight: 700 !important;
   color: var(--nb-text) !important;
-  /* height matched to the small simple-mode button so the row stays level */
+  /* same height as the buttons (shared control-height variable) so the
+   * tab row and the simple-mode button stay level at every breakpoint */
+  min-height: var(--nb-control-min-height);
+  align-items: center;
   padding: 1px 14px !important;
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
 }

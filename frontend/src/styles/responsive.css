@@ -276,6 +276,10 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
     max-height: calc(100dvh - 260px);
   }
 
+  #app .mail-empty {
+    min-height: 35vh;
+  }
+
   #app .mail-item {
     min-width: 0;
     max-width: 100%;

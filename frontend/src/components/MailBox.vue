@@ -608,7 +608,13 @@ onBeforeUnmount(() => {
 }
 
 .mail-empty {
-  padding: 56px 0;
+  /* center the empty state in the same area the mail list would occupy */
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
 }
 
 .left > .mail-list-scroll {
