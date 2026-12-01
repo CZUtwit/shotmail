@@ -16,7 +16,7 @@
 ### Bug Fixes
 
 ### Improvements
-- style: |Branding| Change the footer copyright name to dawn - shotmail (frontend default and backend COPYRIGHT variable)
+- style: |Branding| Change the footer copyright name to dawn - shotmail while keeping the original author Dream Hunter attribution (frontend default and backend COPYRIGHT variable)
 - style: |Branding| Rename the header title to ShotMail (闪邮箱 in Chinese) and replace the header logo and favicon with the ShotMail brand icon
 - style: |Appearance| Restyle the frontend in neo-brutalist style (cream background, 3px black borders, hard shadows, yellow/pink/mint/blue accents), light mode only; dark mode is unchanged
 - style: |Appearance| Extend the neo-brutalist style to dark mode and improve the mobile page layout (smaller shadows and paddings, modals and cards fit narrow screens, no horizontal scrolling)

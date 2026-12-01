@@ -43,7 +43,7 @@ export const useGlobalState = createGlobalState(
             randomSubdomainDomains: [],
             /** @type {Array<{label: string, value: string}>} */
             domains: [],
-            copyright: 'dawn - shotmail',
+            copyright: 'dawn - shotmail（基于 Dream Hunter 开源项目）',
             cfTurnstileSiteKey: '',
             enableWebhook: false,
             isS3Enabled: false,
