@@ -371,6 +371,7 @@ html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-capsule {
 html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab {
   /* equal-width segments regardless of label content */
   flex: 1 1 0;
+  min-width: 0;
   height: var(--nb-control-height);
   border: 3px solid var(--nb-line);
   border-radius: 12px;
