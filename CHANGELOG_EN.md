@@ -16,6 +16,7 @@
 ### Bug Fixes
 
 ### Improvements
+- docs: |Branding| Point the README live-site and community links to the ShotMail site shotmail.pages.dev and its Telegram community, mark the old 4up domain as the dev/backup site, and switch the status badges to this repository's deployments
 - style: |UI| Correct the gap between the Simple Mode button and the first tab to 10px, matching the tab gaps
 - style: |UI| Force the tabs and the Simple Mode button to the same height with aligned tops; center the desktop split-view empty state in its card
 - style: |UI| Make the tabs the same height as the Simple Mode button with even 10px spacing; center the inbox/outbox empty state in the white area

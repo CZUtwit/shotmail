@@ -59,15 +59,17 @@
 
 ## ライブデモ
 
-今すぐ試す → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+今すぐ試す → [https://shotmail.pages.dev/](https://shotmail.pages.dev/)
+
+開発/予備サイト → [https://cloudflare-temp-email-4up.pages.dev/](https://cloudflare-temp-email-4up.pages.dev/)
 
 <details>
 <summary>サービス稼働状況（クリックして展開／折りたたみ）</summary>
 
 |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-mail.cyrusocean798.workers.dev/) | [![Deploy Backend](https://github.com/CZUtwit/shotmail/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/CZUtwit/shotmail/actions/workflows/backend_deploy.yaml) |
+| [Frontend](https://shotmail.pages.dev/) | Cloudflare Pages（本番サイト）；開発/予備サイト：[cloudflare-temp-email-4up.pages.dev](https://cloudflare-temp-email-4up.pages.dev/) |
 
 </details>
 
@@ -199,4 +201,5 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## コミュニティに参加
 
-- [Telegram](https://t.me/cloudflare_temp_email)
+- [Telegram コミュニティ](https://t.me/dawn_shotmail)
+- [上流プロジェクト](https://github.com/dreamhunter2333/cloudflare_temp_email)

@@ -59,15 +59,17 @@ See [CHANGELOG](CHANGELOG.md) for the latest updates.
 
 ## Live Demo
 
-Try it now → [https://mail.awsl.uk/](https://mail.awsl.uk/)
+Try it now → [https://shotmail.pages.dev/](https://shotmail.pages.dev/)
+
+Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloudflare-temp-email-4up.pages.dev/)
 
 <details>
 <summary>Service Status Monitoring (Click to expand/collapse)</summary>
 
 |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Backend](https://temp-email-api.awsl.uk/) | [![Deploy Backend Production](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/backend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/10/status) ![](https://uptime.aks.awsl.icu/api/badge/10/uptime) ![](https://uptime.aks.awsl.icu/api/badge/10/ping) ![](https://uptime.aks.awsl.icu/api/badge/10/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/10/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/10/response) |
-| [Frontend](https://mail.awsl.uk/)          | [![Deploy Frontend](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml/badge.svg)](https://github.com/dreamhunter2333/cloudflare_temp_email/actions/workflows/frontend_deploy.yaml) ![](https://uptime.aks.awsl.icu/api/badge/12/status) ![](https://uptime.aks.awsl.icu/api/badge/12/uptime) ![](https://uptime.aks.awsl.icu/api/badge/12/ping) ![](https://uptime.aks.awsl.icu/api/badge/12/avg-response) ![](https://uptime.aks.awsl.icu/api/badge/12/cert-exp) ![](https://uptime.aks.awsl.icu/api/badge/12/response)         |
+| [Backend](https://temp-mail.cyrusocean798.workers.dev/) | [![Deploy Backend](https://github.com/CZUtwit/shotmail/actions/workflows/backend_deploy.yaml/badge.svg)](https://github.com/CZUtwit/shotmail/actions/workflows/backend_deploy.yaml) |
+| [Frontend](https://shotmail.pages.dev/) | Cloudflare Pages (production site); dev/backup site: [cloudflare-temp-email-4up.pages.dev](https://cloudflare-temp-email-4up.pages.dev/) |
 
 </details>
 
@@ -199,4 +201,5 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 
 ## Join the Community
 
-- [Telegram](https://t.me/cloudflare_temp_email)
+- [Telegram Community](https://t.me/dawn_shotmail)
+- [Upstream Project](https://github.com/dreamhunter2333/cloudflare_temp_email)
