@@ -32,15 +32,15 @@ const deleteMail = async (curMailId) => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-input-group>
+    <div style="margin-top: 12px;">
+        <n-input-group class="query-bar">
             <n-input v-model:value="adminMailTabAddress" :placeholder="t('addressQueryTip')"
                 @keydown.enter="queryMail" clearable />
             <n-button @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="margin-top: 10px;"></div>
+        <div style="margin-top: 12px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="true" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>

@@ -411,7 +411,7 @@ onMounted(async () => {
                 </n-form-item>
             </n-form>
             <template #action>
-                <n-button :loading="loading" type="primary" @click="save">
+                <n-button :loading="loading" size="small" tertiary type="primary" @click="save">
                     {{ editorMode === 'create' ? t('generate') : t('save') }}
                 </n-button>
             </template>
@@ -424,7 +424,7 @@ onMounted(async () => {
                 </n-form-item>
             </n-form>
             <template #action>
-                <n-button :loading="loading" type="primary" @click="exportList">{{ t('downloadCsv') }}</n-button>
+                <n-button :loading="loading" size="small" tertiary type="primary" @click="exportList">{{ t('downloadCsv') }}</n-button>
             </template>
         </n-modal>
     </div>
@@ -434,7 +434,7 @@ onMounted(async () => {
 .redeem-admin {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 16px;
     padding-top: 10px;
 }
 

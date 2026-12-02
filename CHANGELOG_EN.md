@@ -16,6 +16,7 @@
 ### Bug Fixes
 
 ### Improvements
+- style: |UI| Unify the control-height scale (26/32/40/46px): buttons, inputs, selects, pagination and tabs now sit flush in a row; fix the empty-inbox vertical centering and show a full-width empty state for empty mailboxes; align the tab-bar prefix gap to the 12px tab gaps with flush tops; unify admin search rows into the separated search bar; restyle table action menus as small bordered dropdown buttons; normalize spacing, radii and font sizes to a 4px scale
 - docs: |Branding| Point the README live-site and community links to the ShotMail site shotmail.pages.dev and its Telegram community, mark the old 4up domain as the dev/backup site, and switch the status badges to this repository's deployments
 - feat: |Telegram| Group ad cleanup: automatically delete ad messages from regular members in groups where the bot is an administrator (external Telegram links, ad keywords, channel forwards with links, new-member link window), configurable in the admin Telegram settings
 - style: |UI| Correct the gap between the Simple Mode button and the first tab to 10px, matching the tab gaps

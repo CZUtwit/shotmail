@@ -99,8 +99,8 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-alert type="info" :bordered="false" style="margin-bottom: 20px;">
+    <div style="margin-top: 12px;">
+        <n-alert type="info" :bordered="false" style="margin-bottom: 24px;">
             {{ t('roleConfigDesc') }}
         </n-alert>
 

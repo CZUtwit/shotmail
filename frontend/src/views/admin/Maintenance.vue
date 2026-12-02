@@ -248,7 +248,7 @@ onMounted(async () => {
 }
 
 .n-alert {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .sql-input {

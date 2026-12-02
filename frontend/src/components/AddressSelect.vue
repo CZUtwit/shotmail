@@ -235,7 +235,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 <style scoped>
 .address-row {
     width: 100%;
-    gap: 10px;
+    gap: 12px;
 }
 
 .address-select {

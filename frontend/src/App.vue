@@ -49,6 +49,14 @@ const neoBrutalistThemeOverrides = {
     borderRadius: '12px',
     borderRadiusSmall: '10px',
     fontWeightStrong: '700',
+    // Unified control-height scale (mirrors --nb-control-height* in
+    // styles/responsive.css): every control derives its height from
+    // these, so buttons, inputs, selects and tabs stay level.
+    heightTiny: '26px',
+    heightSmall: '32px',
+    heightMedium: '40px',
+    heightLarge: '46px',
+    heightHuge: '52px',
   },
   Button: {
     borderRadiusMedium: '12px',
@@ -60,6 +68,17 @@ const neoBrutalistThemeOverrides = {
   },
   Input: {
     borderRadius: '12px',
+  },
+  Pagination: {
+    // Match the control scale so pagination items sit flush with
+    // neighbouring buttons instead of Naive's smaller defaults.
+    itemSizeSmall: '32px',
+    itemSizeMedium: '40px',
+    itemSizeLarge: '46px',
+  },
+  Menu: {
+    // Header menu items level with the 40px buttons beside them.
+    itemHeight: '40px',
   },
 }
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))

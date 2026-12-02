@@ -7,6 +7,13 @@
 :root {
   --nb-page-gutter: clamp(12px, 2vw, 28px);
   --nb-mobile-gutter: 12px;
+  /* Unified control-height scale. The px values mirror the Naive
+     common heights in App.vue themeOverrides (26/32/40/46); CSS rules
+     that size controls directly (tabs, query bars, icon buttons)
+     reference these tokens so everything stays level. */
+  --nb-control-height: 40px;
+  --nb-control-height-sm: 32px;
+  --nb-control-height-lg: 46px;
   --nb-control-min-height: 40px;
 }
 
@@ -116,10 +123,10 @@ body {
   row-gap: 8px;
 }
 
-/* Better keyboard feedback and a consistent minimum click target. */
-html.nb-light #app .n-button:not(.n-button--text-type) {
-  min-height: 38px;
-}
+/* Button heights come from the unified control-height scale in
+   App.vue themeOverrides (tiny 26 / small 32 / medium 40 / large 46),
+   so no blanket min-height floor here: it used to flatten the size
+   variants to one height while their fonts and paddings differed. */
 
 html.nb-light #app .n-button--text-type {
   transition: background-color 140ms ease, color 140ms ease;
@@ -183,7 +190,7 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
 @media (max-width: 767px) {
   :root {
     --nb-page-gutter: var(--nb-mobile-gutter);
-    --nb-control-min-height: 42px;
+    --nb-control-min-height: 44px;
   }
 
   html,
@@ -291,11 +298,11 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
   }
 
   html.nb-light .mobile-menu-utility-button {
-    min-height: 42px;
-    border: 2px solid var(--nb-line, #111);
-    border-radius: 10px;
+    min-height: var(--nb-control-min-height);
+    border: 3px solid var(--nb-line, #111);
+    border-radius: 12px;
     background: var(--nb-surface, #fff);
-    box-shadow: 2px 2px 0 var(--nb-line, #111);
+    box-shadow: var(--nb-shadow-sm);
     transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
   }
 
@@ -351,8 +358,9 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
 
 /* Second-level (segment) tabs: two clear buttons instead of the sliding pill. */
 html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-rail {
-  gap: 10px;
-  padding: 0;
+  gap: 12px;
+  /* room for the hard shadows so they are not clipped by the rail */
+  padding: 2px 6px 6px 2px;
   background: transparent;
 }
 
@@ -361,9 +369,10 @@ html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-capsule {
 }
 
 html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab {
-  min-height: 44px;
+  height: var(--nb-control-height);
   border: 3px solid var(--nb-line);
   border-radius: 12px;
+  box-shadow: var(--nb-shadow-sm);
   background: var(--nb-surface);
   color: var(--nb-text);
   font-weight: 700;
@@ -378,11 +387,13 @@ html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab:focus-visib
   outline-offset: 2px;
 }
 
-/* Search rows: field and button share one height. */
+/* Search rows: field and button share the control height. Inputs,
+   selects and buttons all derive 40px from the theme scale, and the
+   stretch alignment keeps the row flush. */
 html.nb-light .query-bar.n-input-group {
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   max-width: 640px;
 }
@@ -395,15 +406,9 @@ html.nb-light .query-bar.n-input-group > .n-select {
   margin: 0 !important;
 }
 
-html.nb-light .query-bar.n-input-group > .n-input,
-html.nb-light .query-bar.n-input-group .n-base-selection {
-  --n-height: 40px !important;
-  min-height: 46px;
-}
-
 html.nb-light .query-bar.n-input-group > .n-button {
   flex: 0 0 auto;
-  height: 46px;
+  height: var(--nb-control-height);
   margin: 0 !important;
   border-radius: 12px !important;
 }
@@ -479,13 +484,13 @@ html.nb-light .n-data-table .n-data-table-tr:hover > .n-data-table-td {
   }
 
   html.nb-light #app .n-tabs--card-type > .n-tabs-nav .n-tabs-tab {
-    min-height: 44px;
+    height: var(--nb-control-min-height);
     padding: 8px 12px !important;
     font-size: 14px;
   }
 
   html.nb-light .n-pagination .n-pagination-item {
-    min-width: 36px;
-    height: 36px;
+    min-width: var(--nb-control-min-height);
+    height: var(--nb-control-min-height);
   }
 }

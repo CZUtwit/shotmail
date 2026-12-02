@@ -6,7 +6,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { hashPassword, utcToLocalDate } from '../../utils'
-import { NButton, NMenu } from 'naive-ui';
+import { NButton, NDropdown } from 'naive-ui';
 import { MenuFilled } from '@vicons/material'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
@@ -325,11 +325,10 @@ const columns = computed(() => [
             return h(NButton,
                 {
                     text: true,
+                    disabled: row.mail_count <= 0,
                     onClick: () => {
-                        if (row.mail_count > 0) {
-                            adminMailTabAddress.value = row.name;
-                            adminTab.value = "mails";
-                        }
+                        adminMailTabAddress.value = row.name;
+                        adminTab.value = "mails";
                     }
                 },
                 {
@@ -339,7 +338,7 @@ const columns = computed(() => [
                         max: 99,
                         type: "success"
                     }),
-                    default: () => row.mail_count > 0 ? t('viewMails') : ""
+                    default: () => t('viewMails')
                 }
             )
         }
@@ -353,11 +352,10 @@ const columns = computed(() => [
             return h(NButton,
                 {
                     text: true,
+                    disabled: row.send_count <= 0,
                     onClick: () => {
-                        if (row.send_count > 0) {
-                            adminSendBoxTabAddress.value = row.name;
-                            adminTab.value = "sendBox";
-                        }
+                        adminSendBoxTabAddress.value = row.name;
+                        adminTab.value = "sendBox";
                     }
                 },
                 {
@@ -367,7 +365,7 @@ const columns = computed(() => [
                         max: 99,
                         type: "success"
                     }),
-                    default: () => row.send_count > 0 ? t('viewSendBox') : ""
+                    default: () => t('viewSendBox')
                 }
             )
         }
@@ -376,106 +374,88 @@ const columns = computed(() => [
         title: t('actions'),
         key: 'actions',
         render(row) {
-            return h('div', [
-                h(NMenu, {
-                    mode: "horizontal",
-                    options: [
-                        {
-                            label: t('actions'),
-                            icon: () => h(MenuFilled),
-                            key: "action",
-                            children: [
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => showCredential(row)
-                                        },
-                                        { default: () => t('showCredential') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminMailTabAddress.value = row.name;
-                                                adminTab.value = "mails";
-                                            }
-                                        },
-                                        { default: () => t('viewMails') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminSendBoxTabAddress.value = row.name;
-                                                adminTab.value = "sendBox";
-                                            }
-                                        },
-                                        { default: () => t('viewSendBox') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curClearInboxAddressId.value = row.id;
-                                                showClearInbox.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearInbox') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curClearSentItemsAddressId.value = row.id;
-                                                showClearSentItems.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearSentItems') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curResetPasswordAddressId.value = row.id;
-                                                showResetPassword.value = true;
-                                            }
-                                        },
-                                        { default: () => t('resetPassword') }
-                                    ),
-                                    show: openSettings.value?.enableAddressPassword
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curDeleteAddressId.value = row.id;
-                                                showDeleteAccount.value = true;
-                                            }
-                                        },
-                                        { default: () => t('delete') }
-                                    )
-                                }
-                            ]
+            return h(NDropdown, {
+                trigger: 'click',
+                options: [
+                    {
+                        label: t('showCredential'),
+                        key: 'credential',
+                        props: {
+                            onClick: () => showCredential(row)
                         }
-                    ]
+                    },
+                    {
+                        label: t('viewMails'),
+                        key: 'mails',
+                        show: row.mail_count > 0,
+                        props: {
+                            onClick: () => {
+                                adminMailTabAddress.value = row.name;
+                                adminTab.value = "mails";
+                            }
+                        }
+                    },
+                    {
+                        label: t('viewSendBox'),
+                        key: 'sendBox',
+                        show: row.send_count > 0,
+                        props: {
+                            onClick: () => {
+                                adminSendBoxTabAddress.value = row.name;
+                                adminTab.value = "sendBox";
+                            }
+                        }
+                    },
+                    {
+                        label: t('clearInbox'),
+                        key: 'clearInbox',
+                        show: row.mail_count > 0,
+                        props: {
+                            onClick: () => {
+                                curClearInboxAddressId.value = row.id;
+                                showClearInbox.value = true;
+                            }
+                        }
+                    },
+                    {
+                        label: t('clearSentItems'),
+                        key: 'clearSentItems',
+                        show: row.send_count > 0,
+                        props: {
+                            onClick: () => {
+                                curClearSentItemsAddressId.value = row.id;
+                                showClearSentItems.value = true;
+                            }
+                        }
+                    },
+                    {
+                        label: t('resetPassword'),
+                        key: 'resetPassword',
+                        show: openSettings.value?.enableAddressPassword,
+                        props: {
+                            onClick: () => {
+                                curResetPasswordAddressId.value = row.id;
+                                showResetPassword.value = true;
+                            }
+                        }
+                    },
+                    {
+                        label: t('delete'),
+                        key: 'delete',
+                        props: {
+                            onClick: () => {
+                                curDeleteAddressId.value = row.id;
+                                showDeleteAccount.value = true;
+                            }
+                        }
+                    }
+                ]
+            }, {
+                default: () => h(NButton, { size: 'small', secondary: true }, {
+                    icon: () => h(MenuFilled),
+                    default: () => t('actions')
                 })
-            ])
+            })
         }
     }
 ])
@@ -490,7 +470,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
+    <div style="margin-top: 12px;">
         <AddressCredentialModal v-model:show="showEmailCredential" :address="curEmailAddress"
             :jwt="curEmailCredential" />
         <n-modal v-model:show="showDeleteAccount" preset="dialog" :title="t('deleteMailbox')">
@@ -529,7 +509,7 @@ onMounted(async () => {
                 </n-button>
             </template>
         </n-modal>
-        <n-input-group style="margin-bottom: 10px;">
+        <n-input-group class="query-bar" style="margin-bottom: 12px;">
             <n-input v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
                 @keydown.enter="searchData" />
             <n-button @click="searchData" type="primary" tertiary>
@@ -537,7 +517,7 @@ onMounted(async () => {
             </n-button>
         </n-input-group>
 
-        <n-space v-if="showMultiActionBar" style="margin-bottom: 10px;">
+        <n-space v-if="showMultiActionBar" style="margin-bottom: 12px;">
             <n-button @click="multiActionSelectAll" tertiary>
                 {{ t('selectAll') }}
             </n-button>
@@ -595,8 +575,8 @@ onMounted(async () => {
 
 <style scoped>
 .n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 }
 
 .n-data-table {

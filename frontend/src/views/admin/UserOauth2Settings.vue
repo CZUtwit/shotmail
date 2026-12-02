@@ -143,7 +143,7 @@ onMounted(async () => {
             </template>
         </n-modal>
         <n-card :bordered="false" embedded style="max-width: 600px;">
-            <n-alert :show-icon="false" :bordered="false" type="warning" closable style="margin-bottom: 10px;">
+            <n-alert :show-icon="false" :bordered="false" type="warning" closable style="margin-bottom: 12px;">
                 {{ t("tip") }}
             </n-alert>
             <n-flex justify="end">
@@ -263,8 +263,8 @@ onMounted(async () => {
     justify-content: center;
     width: 32px;
     height: 32px;
-    border: 1px solid var(--n-border-color);
-    border-radius: 4px;
+    border: 3px solid var(--nb-line, #111);
+    border-radius: 8px;
     padding: 4px;
 }
 

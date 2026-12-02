@@ -136,15 +136,15 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
 
 <style scoped>
 .dashboard { color: var(--text); font-variant-numeric: tabular-nums; text-align: left; }
-.filters { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
-.toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.filters { padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
 .time-panel { max-width: calc(100vw - 24px); }
 .time-panel :deep(.n-scrollbar-container) { overscroll-behavior: contain; }
 .quick-ranges { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--n-divider-color); }
 .range-help { font-size: 12px; }
-.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
-.error { margin-bottom: 20px; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.error { margin-bottom: 24px; }
 @media (max-width: 1024px) {
     .dashboard { padding-inline: 16px; }
 }

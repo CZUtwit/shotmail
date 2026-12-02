@@ -125,7 +125,7 @@ onMounted(fetchAddresses)
 }
 
 .filter-spacing {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .address-empty {

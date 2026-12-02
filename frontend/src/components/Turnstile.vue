@@ -89,6 +89,6 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
 }
 
 .n-button {
-    margin-left: 10px;
+    margin-left: 12px;
 }
 </style>

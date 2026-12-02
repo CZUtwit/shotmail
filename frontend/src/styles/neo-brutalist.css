@@ -253,7 +253,7 @@ html.nb-light .n-tabs--card-type .n-tabs-nav-scroll-content{
 
 /* gap between the pill tabs */
 html.nb-light .n-tabs--card-type .n-tabs-tab-pad{
-  width: 10px;
+  width: 12px;
   height: 10px;
 }
 
@@ -263,10 +263,12 @@ html.nb-light .n-tabs--card-type .n-tabs__prefix{
   /* top-aligned with the tab row (scroll content has 2px top padding) */
   align-items: flex-start;
   padding: 2px 8px 0 0 !important;
-  /* measured live: the prefix-to-first-tab span carries 8px beyond the
-   * declared paddings (Naive's own prefix padding wins in practice);
-   * absorb it so the first gap equals the 10px tab gaps */
-  margin-right: -8px;
+  /* measured live (2026-12-02): the prefix button sat 2px below the
+   * tabs and its gap to the first tab was 24px against 14px between
+   * tabs; lift it 2px and absorb 10px more of Naive's own prefix
+   * padding so the first gap equals the 12px tab gaps */
+  margin-top: -2px;
+  margin-right: -16px;
 }
 
 /* the prefix button shares the tabs' exact height */
@@ -428,7 +430,7 @@ html.nb-light .n-menu-item-content--selected::before{
 /* ---- pagination ---- */
 html.nb-light .n-pagination-item{
   border: 3px solid var(--nb-line) !important;
-  border-radius: 10px !important;
+  border-radius: 12px !important;
   font-weight: 700 !important;
   background-color: var(--nb-surface) !important;
   color: var(--nb-text) !important;

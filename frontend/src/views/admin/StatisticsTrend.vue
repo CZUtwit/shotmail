@@ -46,12 +46,12 @@ onBeforeUnmount(() => disconnect(props.group))
 
 <style scoped>
 .trend-panel { min-width: 0; border-radius: 12px; }
-.trend-panel :deep(.n-card__content) { padding: 22px 24px 18px; }
+.trend-panel :deep(.n-card__content) { padding: 24px; }
 h3 { font-size: 14px; font-weight: 600; margin: 0; }
-.panel-total { display: flex; gap: 12px; align-items: baseline; margin: 12px 0 14px; }
+.panel-total { display: flex; gap: 12px; align-items: baseline; margin: 12px 0 16px; }
 .panel-total strong { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
 .trend-chart { height: 210px; }
 @media (max-width: 600px) {
-    .trend-panel :deep(.n-card__content) { padding: 18px 16px 14px; }
+    .trend-panel :deep(.n-card__content) { padding: 16px; }
 }
 </style>

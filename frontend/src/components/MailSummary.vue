@@ -63,10 +63,10 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 .mail-summary-sender {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .mail-summary :deep(.n-ellipsis) {
@@ -86,7 +86,7 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 }
 
 .mail-summary-subject {
-  font-size: 15px;
+  font-size: 14px;
   margin-top: 4px;
 }
 
@@ -95,7 +95,7 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 }
 
 .mail-summary-preview {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   margin-top: 8px;
 }

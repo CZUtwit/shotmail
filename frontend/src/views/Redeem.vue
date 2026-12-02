@@ -468,7 +468,7 @@ onMounted(loadContext)
 }
 
 .redeem-card {
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .heading-copy {
@@ -496,18 +496,18 @@ onMounted(loadContext)
 }
 
 .type-section {
-    margin-top: 22px;
+    margin-top: 24px;
 }
 
 .section-label {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     font-weight: 600;
 }
 
 .type-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
 }
 
 .type-card {
@@ -516,7 +516,7 @@ onMounted(loadContext)
     gap: 8px;
     min-width: 0;
     padding: 12px;
-    border: 1px solid rgba(128, 128, 128, 0.2);
+    border: 3px solid var(--nb-line, #111);
     border-radius: 8px;
 }
 
@@ -541,11 +541,11 @@ onMounted(loadContext)
 }
 
 .redeem-form > :deep(.n-form-item) {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .redeem-form > .n-button {
-    margin-top: 2px;
+    margin-top: 4px;
 }
 
 .redeem-form > .get-code-link {
@@ -555,14 +555,14 @@ onMounted(loadContext)
 
 .redemption-detail :deep(.n-button),
 .success-state > .n-button {
-    margin-top: 14px;
+    margin-top: 16px;
 }
 
 .detail-heading {
     display: flex;
-    gap: 14px;
+    gap: 16px;
     align-items: flex-start;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .detail-heading > .n-icon {
@@ -604,7 +604,7 @@ onMounted(loadContext)
 }
 
 .credential-result {
-    margin-top: 18px;
+    margin-top: 16px;
 }
 
 @media (max-width: 640px) {
@@ -613,13 +613,13 @@ onMounted(loadContext)
     }
 
     .heading-copy h1 {
-        font-size: 21px;
+        font-size: 20px;
     }
 
     .type-card {
         flex-direction: column;
         justify-content: center;
-        gap: 5px;
+        gap: 4px;
         padding: 10px 5px;
         text-align: center;
     }

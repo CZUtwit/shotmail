@@ -172,7 +172,7 @@ onMounted(async () => {
             <n-form-item-row :label="t(creationMode === 'single' ? 'address' : 'domain')">
                 <n-spin :show="generateNameLoading" style="width: 100%;">
                     <div>
-                        <n-button v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 10px;">
+                        <n-button v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 12px;">
                             {{ t('generateName') }}
                         </n-button>
                         <n-input-group>

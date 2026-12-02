@@ -356,12 +356,12 @@ const handleSaveToS3 = async (filename, blob) => {
 .mail-content-renderer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
 .mail-details {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 22px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--n-border-color);
@@ -375,14 +375,14 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-address-label {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .mail-details-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 12px;
 }
 
@@ -417,7 +417,7 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-content {
-  margin-top: 10px;
+  margin-top: 12px;
   flex: 1;
   min-width: 0;
   overflow-x: auto;

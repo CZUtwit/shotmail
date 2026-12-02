@@ -179,7 +179,7 @@ onMounted(async () => {
 <template>
   <div>
     <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
+      <div style="margin-bottom: 12px;">
         <n-space v-if="multiActionMode">
           <n-button @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
@@ -201,7 +201,7 @@ onMounted(async () => {
           <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <div style="display: inline-block; margin-right: 10px;">
+          <div style="display: inline-block; margin-right: 12px;">
             <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
               :page-sizes="[20, 50, 100]" show-size-picker />
           </div>
@@ -271,9 +271,9 @@ onMounted(async () => {
                 {{ t('deleteMailTip') }}
               </n-popconfirm>
             </n-space>
-            <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
-            <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <pre v-if="showCode" style="margin-top: 12px;">{{ curMail.raw }}</pre>
+            <pre v-else-if="!curMail.is_html" style="margin-top: 12px;">{{ curMail.content }}</pre>
+            <div v-else v-html="curMail.content" style="margin-top: 12px;"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
             <n-result status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
@@ -287,7 +287,7 @@ onMounted(async () => {
     </div>
     <div class="left" v-else>
       <div class="center">
-        <div style="display: inline-block; margin-right: 10px;">
+        <div style="display: inline-block; margin-right: 12px;">
           <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         </div>
         <n-button @click="refresh" size="small" type="primary">
@@ -345,9 +345,9 @@ onMounted(async () => {
                 {{ t('deleteMailTip') }}
               </n-popconfirm>
             </n-space>
-            <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
-            <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <pre v-if="showCode" style="margin-top: 12px;">{{ curMail.raw }}</pre>
+            <pre v-else-if="!curMail.is_html" style="margin-top: 12px;">{{ curMail.content }}</pre>
+            <div v-else v-html="curMail.content" style="margin-top: 12px;"></div>
           </n-card>
         </n-drawer-content>
       </n-drawer>
@@ -396,7 +396,7 @@ onMounted(async () => {
   overflow: auto;
   min-height: 35vh;
   max-height: 100vh;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 pre {
@@ -414,7 +414,7 @@ pre {
 .split-handle__grip {
   width: 4px;
   height: 32px;
-  border-radius: 2px;
+  border-radius: 8px;
   background-color: var(--n-resize-trigger-color);
   transition: background-color 0.2s;
 }

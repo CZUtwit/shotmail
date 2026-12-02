@@ -246,18 +246,18 @@ const copyText = async (text) => {
 
 <style scoped>
 .credential-collapse {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .credential-panel {
   display: grid;
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .credential-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -277,12 +277,12 @@ const copyText = async (text) => {
 .credential-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .credential-field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -296,7 +296,7 @@ const copyText = async (text) => {
   display: block;
   min-width: 0;
   overflow-wrap: anywhere;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 6px 8px;
   background: var(--n-color-embedded);
   font-size: 12px;

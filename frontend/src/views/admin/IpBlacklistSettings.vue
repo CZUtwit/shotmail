@@ -80,7 +80,7 @@ onMounted(async () => {
                 </n-button>
             </template>
 
-            <n-space vertical :size="20">
+            <n-space vertical :size="24">
                 <n-alert :show-icon="false" :bordered="false" type="info">
                     <div style="line-height: 1.8;">
                         <div><strong>{{ t("tip_scope") }}</strong></div>
@@ -94,7 +94,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_ip_whitelist')">
                     <n-switch v-model:value="enableWhitelist" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-left: 12px; font-size: 12px;">
                         {{ t('enable_whitelist_tip') }}
                     </n-text>
                 </n-form-item-row>
@@ -119,7 +119,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_ip_blacklist')">
                     <n-switch v-model:value="enabled" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-left: 12px; font-size: 12px;">
                         {{ t('enable_tip') }}
                     </n-text>
                 </n-form-item-row>
@@ -176,7 +176,7 @@ onMounted(async () => {
 
                 <n-form-item-row :label="t('enable_daily_limit')">
                     <n-switch v-model:value="enableDailyLimit" :round="false" />
-                    <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
+                    <n-text depth="3" style="margin-left: 12px; font-size: 12px;">
                         {{ t('enable_daily_limit_tip') }}
                     </n-text>
                 </n-form-item-row>

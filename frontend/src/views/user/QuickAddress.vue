@@ -67,7 +67,7 @@ const copy = async (text) => {
     <div class="quick-address">
         <div class="quick-address-row">
             <n-select v-if="domainOptions.length > 1" v-model:value="domain" class="quick-address-domain"
-                :options="domainOptions" :disabled="creating" />
+                size="large" :options="domainOptions" :disabled="creating" />
             <n-button class="quick-address-create" type="primary" size="large" :loading="creating"
                 :disabled="creating" data-testid="quick-address-create" @click="create">
                 {{ t('generate') }}
@@ -100,7 +100,7 @@ const copy = async (text) => {
 .quick-address-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
 
 .quick-address-domain {
@@ -115,17 +115,17 @@ const copy = async (text) => {
 
 .quick-address-suffix {
     margin-top: 8px;
-    font-size: 13px;
+    font-size: 12px;
     text-align: center;
     overflow-wrap: anywhere;
 }
 
 .quick-address-result {
-    margin-top: 14px;
+    margin-top: 16px;
     padding: 14px;
     background: var(--nb-soft-mint, #d9f7ec);
     border: 3px solid var(--nb-line, #111);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: 3px 3px 0 var(--nb-line, #111);
 }
 
@@ -148,7 +148,7 @@ const copy = async (text) => {
 .quick-address-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     margin-top: 12px;
 }
 </style>

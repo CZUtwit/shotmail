@@ -314,7 +314,7 @@ onMounted(async () => {
 
 <style scoped>
 .header-logo {
-    margin-left: 10px;
+    margin-left: 12px;
     /* neo-brutalist: chunky rounded-square logo with hard shadow. */
     border: 3px solid var(--nb-line, #111);
     border-radius: 12px;
@@ -392,7 +392,7 @@ onMounted(async () => {
 .mobile-menu-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid rgba(128, 128, 128, 0.16);
@@ -426,17 +426,17 @@ onMounted(async () => {
 
 .mobile-menu-action-arrow {
     flex: 0 0 auto;
-    margin-left: 2px;
+    margin-left: 4px;
 }
 
 .n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
     text-align: center;
 }
 
 .n-card {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .center {
@@ -448,7 +448,7 @@ onMounted(async () => {
 }
 
 .n-form .n-button {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 @media (width < 768px) {

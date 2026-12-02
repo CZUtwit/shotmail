@@ -1,7 +1,7 @@
 <script setup>
 import { ref, h, onMounted, watch, computed } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NMenu, NButton, NBadge, NTag } from 'naive-ui';
+import { NDropdown, NButton, NBadge, NTag } from 'naive-ui';
 import { MenuFilled } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
@@ -173,8 +173,8 @@ const columns = [
             return h(NButton,
                 {
                     text: true,
+                    disabled: row.address_count <= 0,
                     onClick: () => {
-                        if (row.address_count <= 0) return;
                         curUserId.value = row.id;
                         showUserAddressManagement.value = true;
                     }
@@ -186,7 +186,7 @@ const columns = [
                         max: 99,
                         type: "success"
                     }),
-                    default: () => row.address_count > 0 ? t('userAddressManagement') : ""
+                    default: () => t('userAddressManagement')
                 }
             )
         }
@@ -202,73 +202,61 @@ const columns = [
         title: t('actions'),
         key: 'actions',
         render(row) {
-            return h('div', [
-                h(NMenu, {
-                    mode: "horizontal",
-                    options: [
-                        {
-                            label: t('actions'),
-                            icon: () => h(MenuFilled),
-                            key: "action",
-                            children: [
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                showUserAddressManagement.value = true;
-                                            }
-                                        },
-                                        { default: () => t('userAddressManagement') }
-                                    ),
-                                    show: row.address_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                curUserRole.value = row.role_text;
-                                                showChangeRole.value = true;
-                                            }
-                                        },
-                                        { default: () => t('changeRole') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                newResetPassword.value = '';
-                                                showResetPassword.value = true;
-                                            }
-                                        },
-                                        { default: () => t('resetPassword') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                user.value.email = '';
-                                                user.value.password = '';
-                                                showDeleteUser.value = true;
-                                            }
-                                        },
-                                        { default: () => t('delete') }
-                                    )
-                                }
-                            ]
+            return h(NDropdown, {
+                trigger: 'click',
+                options: [
+                    {
+                        label: t('userAddressManagement'),
+                        key: 'addresses',
+                        show: row.address_count > 0,
+                        props: {
+                            onClick: () => {
+                                curUserId.value = row.id;
+                                showUserAddressManagement.value = true;
+                            }
                         }
-                    ]
+                    },
+                    {
+                        label: t('changeRole'),
+                        key: 'role',
+                        props: {
+                            onClick: () => {
+                                curUserId.value = row.id;
+                                curUserRole.value = row.role_text;
+                                showChangeRole.value = true;
+                            }
+                        }
+                    },
+                    {
+                        label: t('resetPassword'),
+                        key: 'reset',
+                        props: {
+                            onClick: () => {
+                                curUserId.value = row.id;
+                                newResetPassword.value = '';
+                                showResetPassword.value = true;
+                            }
+                        }
+                    },
+                    {
+                        label: t('delete'),
+                        key: 'delete',
+                        props: {
+                            onClick: () => {
+                                curUserId.value = row.id;
+                                user.value.email = '';
+                                user.value.password = '';
+                                showDeleteUser.value = true;
+                            }
+                        }
+                    }
+                ]
+            }, {
+                default: () => h(NButton, { size: 'small', secondary: true }, {
+                    icon: () => h(MenuFilled),
+                    default: () => t('actions')
                 })
-            ])
+            })
         }
     }
 ]
@@ -300,7 +288,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
+    <div style="margin-top: 12px;">
         <n-modal v-model:show="showCreateUser" preset="dialog" :title="t('createUser')">
             <n-form>
                 <n-form-item-row :label="t('email')" required>
@@ -353,7 +341,7 @@ onMounted(async () => {
             style="width: 720px;">
             <UserAddressManagement :user_id="curUserId" />
         </n-modal>
-        <n-input-group>
+        <n-input-group class="query-bar">
             <n-input v-model:value="userQuery" @keydown.enter="fetchData" />
             <n-button @click="fetchData" type="primary" tertiary>
                 {{ t('query') }}
@@ -367,8 +355,8 @@ onMounted(async () => {
                         {{ t('itemCount') }}: {{ itemCount }}
                     </template>
                     <template #suffix>
-                        <n-button @click="showCreateUser = true" size="small" tertiary type="primary"
-                            style="margin-left: 10px">
+                        <n-button @click="showCreateUser = true" tertiary type="primary"
+                            style="margin-left: 12px">
                             {{ t('createUser') }}
                         </n-button>
                     </template>
@@ -381,8 +369,8 @@ onMounted(async () => {
 
 <style scoped>
 .n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 }
 
 .n-data-table {

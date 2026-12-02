@@ -295,7 +295,7 @@ watch([page, pageSize], async () => {
             <n-tab-pane name="address" :tab="t('address')">
                 <QuickAddress v-if="openSettings.enableUserCreateEmail" @created="onQuickCreated"
                     @open="changeMailAddress" />
-                <n-input-group class="query-bar" style="margin-top: 10px;">
+                <n-input-group class="query-bar" style="margin-top: 12px;">
                     <n-input v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
                         @keydown.enter="searchData" />
                     <n-button @click="searchData" type="primary" tertiary>
@@ -342,8 +342,8 @@ watch([page, pageSize], async () => {
 
 <style scoped>
 .n-pagination {
-    margin-top: 14px;
-    margin-bottom: 14px;
+    margin-top: 16px;
+    margin-bottom: 16px;
 }
 
 .address-empty {
@@ -352,7 +352,7 @@ watch([page, pageSize], async () => {
 
 .address-cards {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     margin: 14px 0 0;
     padding: 0 4px 4px 0;
     list-style: none;
@@ -363,7 +363,7 @@ watch([page, pageSize], async () => {
     text-align: left;
     background: var(--nb-surface, #fff);
     border: 3px solid var(--nb-line, #111);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: 3px 3px 0 var(--nb-line, #111);
 }
 
@@ -378,13 +378,13 @@ watch([page, pageSize], async () => {
     flex-wrap: wrap;
     gap: 4px 16px;
     margin: 6px 0 12px;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .address-management :deep(.address-actions) {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
 
 .address-card :deep(.address-actions) {
@@ -394,7 +394,8 @@ watch([page, pageSize], async () => {
 
 .address-card :deep(.address-actions .n-button) {
     width: 100%;
-    height: auto;
+    /* keep the theme control height; height:auto used to stretch
+       these to ~52px, taller than every other button */
     white-space: normal;
 }
 </style>

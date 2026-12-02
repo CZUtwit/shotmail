@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
+      <div style="margin-bottom: 12px;">
         <n-space v-if="multiActionMode" align="center">
           <n-button @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
@@ -433,8 +433,16 @@ onBeforeUnmount(() => {
             clearable />
         </n-space>
       </div>
+      <!-- Empty mailbox: full-width empty state instead of an empty split -->
+      <n-card v-if="count === 0" :bordered="false" embedded class="mail-item mail-empty-card">
+        <n-result status="info" :title="t('emptyInbox')">
+          <template #icon>
+            <n-icon :component="InboxRound" :size="100" />
+          </template>
+        </n-result>
+      </n-card>
       <n-split class="left" direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
-        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange" v-if="!mailListView || curMail">
+        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange" v-else-if="!mailListView || curMail">
         <template #resize-trigger>
           <div class="split-handle">
             <div class="split-handle__grip" />
@@ -525,11 +533,11 @@ onBeforeUnmount(() => {
             {{ t('autoRefresh') }}
           </template>
         </n-switch>
-        <n-button @click="backFirstPageAndRefresh" tertiary size="small" type="primary">
+        <n-button @click="backFirstPageAndRefresh" tertiary type="primary">
           {{ t('refresh') }}
         </n-button>
       </n-space>
-      <div v-if="showFilterInput" style="margin-top: 10px;">
+      <div v-if="showFilterInput" style="margin-top: 12px;">
         <n-input v-model:value="localFilterKeyword"
           :placeholder="t('keywordQueryTip')" size="small" clearable />
       </div>
@@ -617,8 +625,18 @@ onBeforeUnmount(() => {
   padding: 24px 0;
 }
 
-/* desktop split view: center the placeholder result in its card */
+/* desktop split view: center the placeholder result in its card.
+   The card itself is a flex column filling the pane and the content
+   flexes to fill the card, so the result centers at any pane height
+   (the previous content-only rule left it stuck to the top). */
+.mail-empty-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .mail-empty-card :deep(.n-card__content) {
+  flex: 1 1 auto;
   min-height: 60vh;
   display: flex;
   align-items: center;
@@ -626,7 +644,7 @@ onBeforeUnmount(() => {
 }
 
 .left > .mail-list-scroll {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 :deep(.mail-item .n-card-header__main) {
@@ -672,7 +690,7 @@ pre {
 .split-handle__grip {
   width: 4px;
   height: 32px;
-  border-radius: 2px;
+  border-radius: 8px;
   background-color: var(--n-resize-trigger-color);
   transition: background-color 0.2s;
 }

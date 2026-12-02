@@ -210,7 +210,7 @@ onMounted(async () => {
 }
 
 .n-alert {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .center {
@@ -221,11 +221,11 @@ onMounted(async () => {
 }
 
 .n-button {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .storage-panel {
-    margin-top: 18px;
+    margin-top: 16px;
     padding-top: 18px;
     border-top: 1px solid var(--n-border-color);
     text-align: left;
@@ -255,7 +255,7 @@ onMounted(async () => {
 
 .plan-select > span {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     color: var(--n-text-color-2);
 }
 
@@ -266,7 +266,7 @@ onMounted(async () => {
     box-sizing: border-box;
     flex-direction: column;
     justify-content: space-between;
-    border: 1px solid var(--n-border-color);
+    border: 3px solid var(--nb-line, #111);
     border-radius: var(--n-border-radius);
 }
 
@@ -287,7 +287,7 @@ onMounted(async () => {
 .storage-progress-label {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     color: var(--n-text-color-2);
 }
 

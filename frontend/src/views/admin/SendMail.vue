@@ -276,13 +276,13 @@ const handleCreated = (editor) => {
 }
 
 .composer-title .n-text {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .editor-panel {
     overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
+    border: 3px solid var(--nb-line, #111);
+    border-radius: 8px;
 }
 
 .editor-panel-header {
@@ -353,7 +353,7 @@ const handleCreated = (editor) => {
 }
 
 .draft-status {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 @media (max-width: 640px) {

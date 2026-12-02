@@ -216,7 +216,7 @@ const renamePasskey = async () => {
 }
 
 .n-button {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 }
 </style>

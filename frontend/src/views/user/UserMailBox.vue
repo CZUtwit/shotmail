@@ -60,7 +60,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
+    <div style="margin-top: 12px;">
         <n-input-group class="query-bar">
             <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
                 :placeholder="t('addressQueryTip')" />
@@ -68,7 +68,7 @@ onMounted(() => {
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="margin-top: 10px;"></div>
+        <div style="margin-top: 12px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>

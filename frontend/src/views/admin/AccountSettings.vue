@@ -393,7 +393,7 @@ onMounted(async () => {
 <template>
     <div class="center">
         <n-card :bordered="false" embedded style="max-width: 600px;">
-            <n-alert :show-icon="false" :bordered="false" type="warning" style="margin-bottom: 10px;">
+            <n-alert :show-icon="false" :bordered="false" type="warning" style="margin-bottom: 12px;">
                 <span>{{ t("tip") }}</span>
             </n-alert>
             <n-flex justify="end">

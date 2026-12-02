@@ -182,7 +182,7 @@ const changePassword = async () => {
 }
 
 .n-button {
-    margin-top: 14px;
+    margin-top: 16px;
 }
 
 </style>

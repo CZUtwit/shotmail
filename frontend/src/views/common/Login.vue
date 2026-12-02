@@ -351,7 +351,7 @@ onMounted(async () => {
                             <p>{{ t("getNewEmailTip3") }}</p>
                         </span>
                         <n-button v-if="!openSettings.disableCustomAddressName" @click="generateName"
-                            style="margin-bottom: 10px;">
+                            style="margin-bottom: 12px;">
                             {{ t('generateName') }}
                         </n-button>
                         <n-input-group class="address-compose">
@@ -428,17 +428,17 @@ onMounted(async () => {
 
 <style scoped>
 .n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
     text-align: center;
 }
 
 .n-form .n-button {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .redeem-entry-section {
-    margin-top: 18px;
+    margin-top: 16px;
 }
 
 .redeem-entry-section :deep(.n-divider) {
@@ -447,7 +447,7 @@ onMounted(async () => {
 
 .redeem-entry-tip {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.6;
     text-align: center;
 }

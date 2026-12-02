@@ -61,8 +61,8 @@ const download = () => {
         </n-radio-group>
         <template #footer>
             <n-space justify="end">
-                <n-button @click="modalShow = false">{{ t('close') }}</n-button>
-                <n-button type="primary" :disabled="!rows.length" @click="download">
+                <n-button size="small" tertiary @click="modalShow = false">{{ t('close') }}</n-button>
+                <n-button size="small" tertiary type="primary" :disabled="!rows.length" @click="download">
                     {{ t('download') }}
                 </n-button>
             </n-space>

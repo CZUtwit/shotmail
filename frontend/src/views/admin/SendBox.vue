@@ -30,14 +30,14 @@ const deleteSenboxMail = async (curMailId) => {
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <SendBox style="margin-top: 10px;" :enableUserDeleteEmail="true" :deleteMail="deleteSenboxMail"
+        <SendBox style="margin-top: 12px;" :enableUserDeleteEmail="true" :deleteMail="deleteSenboxMail"
             :fetchMailData="fetchData" :showEMailFrom="true" />
     </div>
 </template>
 
 <style scoped>
 .n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 }
 </style>

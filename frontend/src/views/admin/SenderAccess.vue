@@ -96,6 +96,7 @@ const columns = [
       return h('div', [
         h(NButton,
           {
+            size: 'small',
             type: 'success',
             tertiary: true,
             onClick: () => {
@@ -117,6 +118,7 @@ const columns = [
           {
             trigger: () => h(NButton,
               {
+                size: 'small',
                 tertiary: true,
                 type: "error",
               },
@@ -181,8 +183,8 @@ onMounted(async () => {
 
 <style scoped>
 .n-pagination {
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin-top: 12px;
+  margin-bottom: 12px;
 }
 
 .n-data-table {

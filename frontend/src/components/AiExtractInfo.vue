@@ -148,6 +148,6 @@ const openLink = () => {
 
 <style scoped>
 .ai-extract-info {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 </style>

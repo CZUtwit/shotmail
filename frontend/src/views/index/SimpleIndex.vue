@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
 }
 
 .n-card {
-    margin-top: 20px;
+    margin-top: 24px;
     width: 100%;
 }
 

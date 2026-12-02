@@ -59,7 +59,7 @@ onMounted(async () => {
             <n-tag v-if="showEMailTo" type="info">
                 TO: {{ curMail.address }}
             </n-tag>
-            <iframe :srcdoc="curMail.message" style="margin-top: 10px;width: 100%; height: 100%;">
+            <iframe :srcdoc="curMail.message" style="margin-top: 12px;width: 100%; height: 100%;">
             </iframe>
         </n-card>
     </div>
