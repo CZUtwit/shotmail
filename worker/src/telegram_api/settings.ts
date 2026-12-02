@@ -1,6 +1,13 @@
 import { Context } from "hono";
 import { CONSTANTS } from "../constants";
 
+export const DEFAULT_ANTISPAM_KEYWORDS: string[] = [
+    "兼职", "刷单", "引流", "加微信", "加qq", "微信号", "日结", "躺赚",
+    "博彩", "赌场", "网赌", "办证", "代充", "推广赚钱", "赚钱项目",
+    "拉人头", "跑分", "洗钱", "裸聊", "约炮", "成人视频", "卖号", "收号",
+    "群发", "广告推广", "点我头像", "看我主页",
+];
+
 export class TelegramSettings {
     enableAllowList: boolean;
     allowList: string[];
@@ -12,6 +19,10 @@ export class TelegramSettings {
     verifyTimeoutMinutes: number;
     verifyMaxAttempts: number;
     verifyWelcomeMessage: string;
+    enableGroupAntiSpam: boolean;
+    antiSpamKeywords: string[];
+    antiSpamBlockExternalTgLinks: boolean;
+    antiSpamNewMemberLinkHours: number;
 
     constructor(
         enableAllowList: boolean, allowList: string[], miniAppUrl: string,
@@ -20,7 +31,11 @@ export class TelegramSettings {
         enableGroupVerify: boolean = false,
         verifyTimeoutMinutes: number = 5,
         verifyMaxAttempts: number = 3,
-        verifyWelcomeMessage: string = ""
+        verifyWelcomeMessage: string = "",
+        enableGroupAntiSpam: boolean = true,
+        antiSpamKeywords: string[] = [...DEFAULT_ANTISPAM_KEYWORDS],
+        antiSpamBlockExternalTgLinks: boolean = true,
+        antiSpamNewMemberLinkHours: number = 24
     ) {
         this.enableAllowList = enableAllowList;
         this.allowList = allowList;
@@ -32,6 +47,10 @@ export class TelegramSettings {
         this.verifyTimeoutMinutes = verifyTimeoutMinutes;
         this.verifyMaxAttempts = verifyMaxAttempts;
         this.verifyWelcomeMessage = verifyWelcomeMessage;
+        this.enableGroupAntiSpam = enableGroupAntiSpam;
+        this.antiSpamKeywords = antiSpamKeywords;
+        this.antiSpamBlockExternalTgLinks = antiSpamBlockExternalTgLinks;
+        this.antiSpamNewMemberLinkHours = antiSpamNewMemberLinkHours;
     }
 }
 
@@ -61,6 +80,16 @@ export const normalizeTelegramSettings = (raw: Partial<TelegramSettings> | null 
     settings.verifyWelcomeMessage = typeof raw.verifyWelcomeMessage === "string"
         ? raw.verifyWelcomeMessage.slice(0, 500)
         : "";
+    settings.enableGroupAntiSpam = raw.enableGroupAntiSpam === undefined
+        ? true
+        : !!raw.enableGroupAntiSpam;
+    settings.antiSpamKeywords = Array.isArray(raw.antiSpamKeywords)
+        ? [...new Set(raw.antiSpamKeywords.map(k => String(k).trim().slice(0, 50)).filter(Boolean))].slice(0, 200)
+        : [...DEFAULT_ANTISPAM_KEYWORDS];
+    settings.antiSpamBlockExternalTgLinks = raw.antiSpamBlockExternalTgLinks === undefined
+        ? true
+        : !!raw.antiSpamBlockExternalTgLinks;
+    settings.antiSpamNewMemberLinkHours = clampInt(raw.antiSpamNewMemberLinkHours, 24, 0, 720);
     return settings;
 };
 

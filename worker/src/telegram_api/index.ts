@@ -10,7 +10,7 @@ import i18n from '../i18n'
 export const api = new Hono<HonoCustomType>();
 export { sendMailToTelegram }
 
-const ALLOWED_UPDATES = ["message", "callback_query", "chat_join_request", "chat_member", "my_chat_member"] as const;
+const ALLOWED_UPDATES = ["message", "edited_message", "callback_query", "chat_join_request", "chat_member", "my_chat_member"] as const;
 
 const getWebhookSecret = async (token: string): Promise<string> => {
     const digest = await crypto.subtle.digest(

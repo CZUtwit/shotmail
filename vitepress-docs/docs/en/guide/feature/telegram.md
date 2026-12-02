@@ -110,6 +110,27 @@ When enabled, users requesting to join a group where the bot is an administrator
 - Members added manually by administrators do not go through join requests and are not affected.
 - Webhook requests are verified with a `secret_token` derived from the bot token; no extra configuration is needed.
 
+## Group Ad Cleanup
+
+When enabled, ad messages from regular members in groups where the bot is an administrator are deleted automatically. It pairs well with Group Human Verification: verification stops ad bots from joining, and ad cleanup removes any ads that still get through.
+
+### Setup Steps
+
+1. Make the bot a group administrator with the `Delete messages` permission.
+2. Turn off the bot's Group Privacy in BotFather (`/setprivacy`, pick the bot, then `Turn off`) so the bot can see every group message.
+3. In the admin Telegram page, enable `Group Ad Cleanup` (on by default) and adjust `Delete External Telegram Links`, `New-Member Link Restriction`, and `Ad Keywords` as needed. Changes take effect after saving.
+
+### Deletion Rules
+
+A regular member's message is deleted when it matches any rule (administrator and owner messages are never touched):
+
+- Contains an external Telegram group/channel link (links to this group and to the bot itself are allowed); this rule can be turned off.
+- Matches an ad keyword (defaults cover common Chinese ad phrases such as part-time-job and traffic-driving scams; edit the list freely — matching ignores whitespace and zero-width characters).
+- Is forwarded from a channel and contains a link.
+- Posts a link within the new-member restriction window (24 hours by default, 0 = off), based on the join time recorded by the bot.
+
+Edited messages are checked against the same rules.
+
 ## Mini App
 
 Can be deployed via command line or UI interface

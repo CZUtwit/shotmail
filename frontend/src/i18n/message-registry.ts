@@ -2395,6 +2395,18 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Telegram": {
+    "antiSpamBlockExternalTgLinks": {
+      "en": "Delete External Telegram Links",
+      "zh": "删除外部 Telegram 链接"
+    },
+    "antiSpamKeywords": {
+      "en": "Ad Keywords (type and press Enter to add)",
+      "zh": "广告关键词（手动输入，回车增加）"
+    },
+    "antiSpamNewMemberLinkHours": {
+      "en": "New-Member Link Restriction (hours, 0 = off)",
+      "zh": "新成员链接限制时长（小时，0 为关闭）"
+    },
     "enable": {
       "en": "Enable",
       "zh": "启用"
@@ -2402,6 +2414,10 @@ export const MESSAGE_REGISTRY = {
     "enableGlobalMailPush": {
       "en": "Enable Global Mail Push(Manually input telegram Chat ID)",
       "zh": "启用全局邮件推送(手动输入邮箱管理员的 telegram Chat ID, 回车增加)"
+    },
+    "enableGroupAntiSpam": {
+      "en": "Enable Group Ad Cleanup",
+      "zh": "启用群组广告清理"
     },
     "enableGroupVerify": {
       "en": "Enable Group Human Verification",
@@ -2418,6 +2434,10 @@ export const MESSAGE_REGISTRY = {
     "globalMailPushListTip": {
       "en": "Support chat_id of private chat/group/channel. You can send a message to your bot, then visit this link to see chat_id, https://api.telegram.org/bot<Replace with your BOT TOKEN>/getUpdates",
       "zh": "支持对话/群组/频道的 Chat ID, 您可以发送一条消息给您的机器人，然后访问此链接来查看 chat_id, https://api.telegram.org/bot<这里替换成您的 BOT TOKEN>/getUpdates"
+    },
+    "groupAntiSpamTip": {
+      "en": "When enabled, ad messages from regular members in groups where the bot is an administrator are deleted automatically: external Telegram group/channel links, messages matching ad keywords, channel forwards containing links, or links posted by new members within the restricted window. Administrator messages are never touched. Turn off the bot's Group Privacy in BotFather so the bot can see group messages.",
+      "zh": "开启后，机器人为管理员的群组中，普通成员发送的广告消息会被自动删除：含外部 Telegram 群/频道链接、命中广告关键词、转发自频道且带链接，或新成员在限制时长内发送链接。管理员消息不受影响。需在 BotFather 关闭机器人的 Group Privacy，机器人才能看到群内消息。"
     },
     "groupVerifyTip": {
       "en": "When enabled, users requesting to join a group where the bot is an administrator must answer a math question in a private chat with the bot. Correct answers are approved automatically; wrong answers or timeouts decline the request. The group must enable \"Approve new members\" and the bot needs the invite-users permission.",

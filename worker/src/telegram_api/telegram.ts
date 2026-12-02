@@ -7,6 +7,7 @@ import { CONSTANTS } from "../constants";
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
 import { loadTelegramSettings } from "./settings";
 import { registerVerifyHandlers } from "./verify";
+import { registerAntiSpamHandlers } from "./antispam";
 import { sendTelegramAttachments } from "./tg_file_upload";
 import { bindTelegramAddress, deleteTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, unbindTelegramByAddress } from "./common";
 import { commonParseMail } from "../utils/mail_parser";
@@ -140,6 +141,7 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
     }
 
     registerVerifyHandlers(c, bot);
+    registerAntiSpamHandlers(c, bot);
 
     bot.use(async (ctx, next) => {
         // check if in private chat

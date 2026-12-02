@@ -47,6 +47,10 @@ class TelegramSettings {
     verifyTimeoutMinutes: number = 5;
     verifyMaxAttempts: number = 3;
     verifyWelcomeMessage: string = '';
+    enableGroupAntiSpam: boolean = true;
+    antiSpamKeywords: string[] = [];
+    antiSpamBlockExternalTgLinks: boolean = true;
+    antiSpamNewMemberLinkHours: number = 24;
 
     constructor(
         enableAllowList: boolean, allowList: string[], miniAppUrl: string,
@@ -178,6 +182,39 @@ onMounted(async () => {
                 <n-form-item-row :label="t('verifyWelcomeMessage')">
                     <n-input v-model:value="settings.verifyWelcomeMessage" type="textarea"
                         :placeholder="t('verifyWelcomeMessagePlaceholder')"></n-input>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('enableGroupAntiSpam')">
+                    <n-checkbox v-model:checked="settings.enableGroupAntiSpam">
+                        {{ t('enable') }}
+                    </n-checkbox>
+                    <template #feedback>
+                        <n-text depth="3">
+                            {{ t('groupAntiSpamTip') }}
+                        </n-text>
+                    </template>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('antiSpamBlockExternalTgLinks')">
+                    <n-checkbox v-model:checked="settings.antiSpamBlockExternalTgLinks">
+                        {{ t('enable') }}
+                    </n-checkbox>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('antiSpamNewMemberLinkHours')">
+                    <n-input-number v-model:value="settings.antiSpamNewMemberLinkHours" :min="0" :max="720"
+                        style="width: 100%;"></n-input-number>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('antiSpamKeywords')">
+                    <n-select v-model:value="settings.antiSpamKeywords" filterable multiple tag
+                        :placeholder="t('antiSpamKeywords')">
+                        <template #empty>
+                            <n-text depth="3">
+                                {{ t('manualInputPrompt') }}
+                            </n-text>
+                        </template>
+                    </n-select>
                 </n-form-item-row>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>
