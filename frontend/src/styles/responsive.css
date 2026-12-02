@@ -368,10 +368,25 @@ html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-capsule {
   display: none;
 }
 
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab-pad {
+  /* Naive inserts a fixed-width pad inside every non-first tab's
+     wrapper (width: var(--n-tab-gap), flex-shrink: 0); the tab's
+     width: 100% then shrinks by that pad, so later segments render
+     narrower. The rail gap above already provides the spacing. */
+  display: none;
+}
+
+html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab-wrapper {
+  /* wrappers split the rail equally (flex-basis: 0; flex-grow: 1);
+     drop the automatic minimum size so unequal labels cannot
+     unbalance them */
+  min-width: 0;
+}
+
 html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab {
-  /* Naive equalizes the tab wrappers (flex-basis:0; flex-grow:1) but
-     centers each tab at its content width inside; fill the wrapper
-     so both segments render at the same width */
+  /* fill the (now pad-free) wrapper so both segments render at
+     the same width */
+  box-sizing: border-box;
   width: 100%;
   height: var(--nb-control-height);
   border: 3px solid var(--nb-line);
