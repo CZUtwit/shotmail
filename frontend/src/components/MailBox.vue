@@ -637,6 +637,9 @@ onBeforeUnmount(() => {
 
 .mail-empty-card :deep(.n-card__content) {
   flex: 1 1 auto;
+  /* fill the card even where flex sizing alone does not stretch it
+     (the split-pane placeholder), so centering always has room */
+  height: 100%;
   min-height: 60vh;
   display: flex;
   align-items: center;
