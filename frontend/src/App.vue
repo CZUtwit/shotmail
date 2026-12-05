@@ -52,19 +52,41 @@ const neoBrutalistThemeOverrides = {
     // Unified control-height scale (mirrors --nb-control-height* in
     // styles/responsive.css): every control derives its height from
     // these, so buttons, inputs, selects and tabs stay level.
-    heightTiny: '26px',
-    heightSmall: '32px',
+    // One height for every size variant: the size="tiny|small|large"
+    // props scattered across the pages no longer produce differently
+    // tall buttons / inputs / selects next to each other. Dense data
+    // tables are compacted separately in styles/responsive.css.
+    heightTiny: '40px',
+    heightSmall: '40px',
     heightMedium: '40px',
-    heightLarge: '46px',
-    heightHuge: '52px',
+    heightLarge: '40px',
+    heightHuge: '40px',
   },
   Button: {
+    borderRadiusTiny: '12px',
     borderRadiusMedium: '12px',
-    borderRadiusSmall: '10px',
+    borderRadiusSmall: '12px',
+    borderRadiusLarge: '12px',
     fontWeight: '700',
+    // Same text size, side padding and icon size at every size.
+    fontSizeTiny: '14px',
+    fontSizeSmall: '14px',
+    fontSizeMedium: '14px',
+    fontSizeLarge: '14px',
+    paddingTiny: '0 14px',
+    paddingSmall: '0 14px',
+    paddingMedium: '0 14px',
+    paddingLarge: '0 14px',
+    iconSizeTiny: '18px',
+    iconSizeSmall: '18px',
+    iconSizeMedium: '18px',
+    iconSizeLarge: '18px',
   },
   Card: {
     borderRadius: '16px',
+    // compact card padding (the 20px/24px defaults left wide margins)
+    paddingSmall: '12px',
+    paddingMedium: '16px',
   },
   Input: {
     borderRadius: '12px',
@@ -72,9 +94,9 @@ const neoBrutalistThemeOverrides = {
   Pagination: {
     // Match the control scale so pagination items sit flush with
     // neighbouring buttons instead of Naive's smaller defaults.
-    itemSizeSmall: '32px',
+    itemSizeSmall: '40px',
     itemSizeMedium: '40px',
-    itemSizeLarge: '46px',
+    itemSizeLarge: '40px',
   },
   Menu: {
     // Header menu items level with the 40px buttons beside them.
@@ -196,8 +218,10 @@ onMounted(async () => {
 
 <style>
 .n-switch {
-  margin-left: 10px;
-  margin-right: 10px;
+  /* toolbars already have a 12px gap between items */
+  margin-left: 4px;
+  margin-right: 4px;
+  vertical-align: middle;
 }
 
 @media (hover: none) and (pointer: coarse) and (max-width: 1024px) {

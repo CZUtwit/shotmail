@@ -180,7 +180,7 @@ onMounted(async () => {
   <div>
     <div v-if="!isMobile" class="left">
       <div style="margin-bottom: 12px;">
-        <n-space v-if="multiActionMode">
+        <n-space v-if="multiActionMode" align="center" :size="[12, 12]">
           <n-button @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
           </n-button>
@@ -197,11 +197,11 @@ onMounted(async () => {
             {{ t('deleteMailTip') }}
           </n-popconfirm>
         </n-space>
-        <n-space v-else>
+        <n-space v-else align="center" :size="[12, 12]">
           <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <div style="display: inline-block; margin-right: 12px;">
+          <div style="display: inline-block;">
             <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
               :page-sizes="[20, 50, 100]" show-size-picker />
           </div>
@@ -218,7 +218,7 @@ onMounted(async () => {
           </div>
         </template>
         <template #1>
-          <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
+          <div style="overflow: auto; min-height: clamp(280px, 45vh, 480px); max-height: 100vh;">
             <n-list hoverable clickable>
               <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
                 :class="mailItemClass(row)">

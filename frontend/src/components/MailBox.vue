@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
   <div>
     <div v-if="!isMobile" class="left">
       <div style="margin-bottom: 12px;">
-        <n-space v-if="multiActionMode" align="center">
+        <n-space v-if="multiActionMode" align="center" :size="[12, 12]">
           <n-button @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
           </n-button>
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
             {{ t('downloadMail') }}
           </n-button>
         </n-space>
-        <n-space v-else align="center">
+        <n-space v-else align="center" :size="[12, 12]">
           <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
             {{ t('refresh') }}
           </n-button>
           <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" style="width: 200px; display: flex; align-items: center;"
+            :placeholder="t('keywordQueryTip')" style="width: 200px;"
             clearable />
         </n-space>
       </div>
@@ -463,10 +463,10 @@ onBeforeUnmount(() => {
           </div>
         </template>
         <template #2>
-          <div v-if="curMail" style="margin: 8px;">
-            <n-flex justify="space-between" align="center">
-              <n-space :wrap="false" align="center">
-                <n-button v-if="mailListView" @click="curMail = null" text size="small">
+          <div v-if="curMail" style="margin: 0 0 12px;">
+            <n-flex justify="space-between" align="center" :size="12">
+              <n-space :wrap="false" align="center" :size="12">
+                <n-button v-if="mailListView" @click="curMail = null" tertiary>
                   <template #icon>
                     <n-icon>
                       <ArrowBackIosNewFilled />
@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
                   </template>
                   {{ t('backToList') }}
                 </n-button>
-                <n-button @click="prevMail" :disabled="!canGoPrevMail" text size="small">
+                <n-button @click="prevMail" :disabled="!canGoPrevMail" tertiary>
                   <template #icon>
                     <n-icon>
                       <ArrowBackIosNewFilled />
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
                   {{ t('prevMail') }}
                 </n-button>
               </n-space>
-              <n-button @click="nextMail" :disabled="!canGoNextMail" text size="small" icon-placement="right">
+              <n-button @click="nextMail" :disabled="!canGoNextMail" tertiary icon-placement="right">
                 <template #icon>
                   <n-icon>
                     <ArrowForwardIosFilled />
@@ -524,8 +524,8 @@ onBeforeUnmount(() => {
     </div>
     <div class="left" v-else>
       <n-space justify="space-between" align="center" :size="[8, 8]">
-        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-        <n-switch v-model:value="autoRefresh" size="small" :round="false">
+        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
+        <n-switch v-model:value="autoRefresh" :round="false">
           <template #checked>
             {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
           </template>
@@ -539,7 +539,7 @@ onBeforeUnmount(() => {
       </n-space>
       <div v-if="showFilterInput" style="margin-top: 12px;">
         <n-input v-model:value="localFilterKeyword"
-          :placeholder="t('keywordQueryTip')" size="small" clearable />
+          :placeholder="t('keywordQueryTip')" clearable />
       </div>
       <n-empty v-if="data.length === 0" class="mail-empty" size="large"
         :description="count === 0 ? t('emptyInbox') : undefined" />
@@ -617,12 +617,12 @@ onBeforeUnmount(() => {
 
 .mail-empty {
   /* center the empty state in the same area the mail list would occupy */
-  min-height: 60vh;
+  min-height: clamp(280px, 45vh, 480px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 0;
+  padding: 16px 0;
 }
 
 /* desktop split view: center the placeholder result in its card.
@@ -640,7 +640,7 @@ onBeforeUnmount(() => {
   /* fill the card even where flex sizing alone does not stretch it
      (the split-pane placeholder), so centering always has room */
   height: 100%;
-  min-height: 60vh;
+  min-height: clamp(280px, 45vh, 480px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -661,7 +661,7 @@ onBeforeUnmount(() => {
 .mail-list-scroll {
   overflow-y: auto;
   overflow-x: hidden;
-  min-height: 60vh;
+  min-height: clamp(280px, 45vh, 480px);
   max-height: 100vh;
 }
 

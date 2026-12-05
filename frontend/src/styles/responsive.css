@@ -7,14 +7,16 @@
 :root {
   --nb-page-gutter: clamp(12px, 2vw, 28px);
   --nb-mobile-gutter: 12px;
-  /* Unified control-height scale. The px values mirror the Naive
-     common heights in App.vue themeOverrides (26/32/40/46); CSS rules
+  /* One control height. The px value mirrors the Naive common heights
+     in App.vue themeOverrides (every size variant is 40px); CSS rules
      that size controls directly (tabs, query bars, icon buttons)
-     reference these tokens so everything stays level. */
+     reference these tokens so everything stays level. -sm is only used
+     inside dense data tables. */
   --nb-control-height: 40px;
   --nb-control-height-sm: 32px;
-  --nb-control-height-lg: 46px;
+  --nb-control-height-lg: var(--nb-control-height);
   --nb-control-min-height: 40px;
+  --nb-gap: 12px;
 }
 
 *,
@@ -511,5 +513,50 @@ html.nb-light .n-data-table .n-data-table-tr:hover > .n-data-table-td {
   html.nb-light .n-pagination .n-pagination-item {
     min-width: var(--nb-control-min-height);
     height: var(--nb-control-min-height);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Unified controls and compact, level layout (presentation only).
+ * Desktop: every button / input / select / pagination item is 40px.
+ * Touch (<768px): all of them are 44px. Data tables stay 32px so rows
+ * remain compact. Naive writes --n-height inline on each control, so the
+ * stylesheet needs !important to win.
+ * ------------------------------------------------------------------------- */
+
+/* Dense tables: smaller action buttons so rows stay compact. */
+html.nb-light .n-data-table .n-button:not(.n-button--text-type) {
+  --n-height: var(--nb-control-height-sm) !important;
+  --n-padding: 0 10px !important;
+  height: var(--nb-control-height-sm) !important;
+  min-height: var(--nb-control-height-sm) !important;
+}
+
+html.nb-light .n-data-table .n-button--icon-only:not(.n-button--text-type) {
+  width: var(--nb-control-height-sm) !important;
+  min-width: var(--nb-control-height-sm) !important;
+}
+
+@media (max-width: 767px) {
+  /* Touch targets: buttons, fields and selects share the 44px height. */
+  html.nb-light #app .n-button:not(.n-button--text-type),
+  html.nb-light #app .n-input:not(.n-input--textarea),
+  html.nb-light #app .n-base-selection,
+  html.nb-light .n-modal .n-button:not(.n-button--text-type),
+  html.nb-light .n-drawer .n-button:not(.n-button--text-type) {
+    --n-height: var(--nb-control-min-height) !important;
+  }
+
+  /* tables keep their compact buttons on touch screens too (the #app
+     prefix is needed to outrank the 44px rule above) */
+  html.nb-light #app .n-data-table .n-button:not(.n-button--text-type) {
+    --n-height: var(--nb-control-height-sm) !important;
+    min-height: var(--nb-control-height-sm) !important;
+    padding-inline: 10px;
+  }
+
+  html.nb-light #app .n-data-table .n-button--icon-only:not(.n-button--text-type) {
+    width: var(--nb-control-height-sm) !important;
+    min-width: var(--nb-control-height-sm) !important;
   }
 }
