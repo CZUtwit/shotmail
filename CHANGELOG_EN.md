@@ -6,7 +6,9 @@
   <a href="CHANGELOG_EN.md">English</a>
 </p>
 
-## v1.15.0(main)
+## v1.0.0 (2026-12-06)
+
+The first independent ShotMail release: a fork of Dream Hunter's open-source cloudflare_temp_email, evolved independently from the v1.15.0 baseline. This section records every feature and improvement since the fork.
 
 ### Features
 
