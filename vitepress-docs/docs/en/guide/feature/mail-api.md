@@ -48,7 +48,7 @@ querystring = {
     "limit":"20",
     "offset":"0",
     # address is optional parameter
-    "address":"xxxx@awsl.uk"
+    "address":"xxxx@example.com"
 }
 
 headers = {
@@ -289,7 +289,7 @@ querystring = {
     "limit":"20",
     "offset":"0",
     # address is optional parameter
-    "address":"xxxx@awsl.uk"
+    "address":"xxxx@example.com"
 }
 
 headers = {

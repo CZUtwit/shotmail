@@ -13,7 +13,7 @@
 
 | 变量名                     | 类型        | 是否必填 | 说明                                       | 默认值/未配置时 | 示例                                 |
 | -------------------------- | ----------- | -------- | ------------------------------------------ | --------------- | ------------------------------------ |
-| `DOMAINS`                  | JSON        | 是       | 用于临时邮箱的所有域名，支持多个域名       | 无              | `["awsl.uk", "dreamhunter2333.xyz"]` |
+| `DOMAINS`                  | JSON        | 是       | 用于临时邮箱的所有域名，支持多个域名       | 无              | `["example.com", "mail.example.com"]` |
 | `JWT_SECRET`               | 文本/Secret | 是       | 用于签名 JWT 的密钥，JWT 用于登录鉴权。请使用随机字符串，例如通过 `openssl rand -hex 32` 生成 | 无 | `a1b2c3d4...` |
 | `ADMIN_PASSWORDS`          | JSON        | 否       | 管理后台密码；不配置时禁用管理员密码登录   | `[]`            | `["123", "456"]`                     |
 | `DISABLE_USER_SYSTEM`      | 文本/JSON   | 否       | 拦截用户系统接口，隐藏前端用户界面         | `false`         | `true` |
@@ -49,12 +49,12 @@
 | `DISABLE_ADDRESS_UPDATED_AT`          | 文本/JSON | 否       | 设为 `true` 时停止单地址及用户批量的主动保活刷新，并禁用内置手动和定时不活跃地址清理。地址初始时间、密码操作及其他清理规则不变     | `false`         | `true` |
 | `ADDRESS_CHECK_REGEX`                 | 文本      | 否       | `邮箱名称` 的正则表达式，只用于检查                                                                                                | 空，不检查      | `^(?!.*admin).*`                          |
 | `ADDRESS_REGEX`                       | 文本      | 否       | `邮箱名称` 替换非法符号的正则表达式，不在其中的符号将被替换；需谨慎使用，有些符号可能导致无法收件                                 | `[^a-z0-9]`     | `[^a-z0-9]`                               |
-| `DEFAULT_DOMAINS`                     | JSON      | 否       | 默认用户可用的域名（未登录或未分配角色的用户）                                                                                    | 回退到 `DOMAINS` | `["awsl.uk", "dreamhunter2333.xyz"]`     |
+| `DEFAULT_DOMAINS`                     | JSON      | 否       | 默认用户可用的域名（未登录或未分配角色的用户）                                                                                    | 回退到 `DOMAINS` | `["example.com", "mail.example.com"]`     |
 | `CREATE_ADDRESS_DEFAULT_DOMAIN_FIRST` | 文本/JSON | 否       | 创建新地址时是否优先使用默认域名；开启后，未指定域名时使用第一个域名，主要用于 Telegram Bot 场景                                  | `false`         | `true`                                    |
 | `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` | 文本/JSON | 否     | 是否允许创建邮箱 API 使用“基础域名后缀匹配”。开启后，如果允许域名里有 `example.com`，则 `/api/new_address` 与 `/admin/new_address` 可以接受 `foo.example.com`、`a.b.example.com` 这类子域名 | `false`（后台也未设置时） | `true` |
 | `RANDOM_SUBDOMAIN_DOMAINS`            | JSON      | 否       | 允许使用随机或手动子域名的基础域名列表，随机模式可把 `name@abc.com` 创建成 `name@随机串.abc.com`                                  | `[]`，禁用      | `["abc.com"]`                            |
 | `RANDOM_SUBDOMAIN_LENGTH`             | 数字      | 否       | 随机子域名长度，范围 `1-63`                                                                                                       | `8`             | `8`                                       |
-| `DOMAIN_LABELS`                       | JSON      | 否       | 对于中文域名，可以使用 DOMAIN_LABELS 显示域名的中文展示名称                                                                       | `[]`，显示原域名 | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
+| `DOMAIN_LABELS`                       | JSON      | 否       | 对于中文域名，可以使用 DOMAIN_LABELS 显示域名的中文展示名称                                                                       | `[]`，显示原域名 | `["中文.example.com", "mail.example.com"]` |
 | `ENABLE_AUTO_REPLY`                   | 文本/JSON | 否       | 允许自动回复邮件。发件人过滤（`source_prefix`）支持三种模式：留空匹配所有发件人、填写前缀进行 `startsWith` 匹配、使用 `/regex/` 语法进行正则匹配（如 `/@example\.com$/`） | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | 数字/文本 | 否       | 默认发送邮件余额；当值大于 `0` 时，用户打开前端设置页或首次发送邮件时会自动初始化该额度                                            | `0`             | `1`                                       |
 | `ENABLE_ADDRESS_PASSWORD`             | 文本/JSON | 否       | 启用邮箱地址密码功能，启用后创建新地址时会自动生成密码，并支持密码登录和修改                                                      | `false`         | `true`                                    |
@@ -73,7 +73,7 @@
 > `*` 子域添加通配 MX 记录**：把基础域名上现有的每一条 MX 记录都复制到 `*` 主机名上，
 > 并保留 priority 与 target；Email Routing 子域不继承父域配置，详见 Cloudflare 的
 > [Email Routing — Subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/)
-> 文档、[#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035) 与
+> 文档、[#1035](https://github.com/CZUtwit/shotmail/issues/1035) 与
 > [配置子域名邮箱](/zh/guide/feature/subdomain)。
 >
 > 子域名地址通常更适合收件；如果要发件，仍建议优先使用主域名。
@@ -157,9 +157,9 @@
 > - 如果 `domains` 为空将使用 `DEFAULT_DOMAINS`；如果 `DEFAULT_DOMAINS` 也为空，则继续回退到 `DOMAINS`
 > - 如果 prefix 为 null 将使用默认前缀, 如果 prefix 为空字符串将不使用前缀
 >
-> 通过用户界面部署时 `USER_ROLES` 请配置为此格式 `[{"domains":["awsl.uk","dreamhunter2333.xyz"],"role":"vip","prefix":"vip"},{"domains":["awsl.uk","dreamhunter2333.xyz"],"role":"admin","prefix":""}]`
+> 通过用户界面部署时 `USER_ROLES` 请配置为此格式 `[{"domains":["example.com","mail.example.com"],"role":"vip","prefix":"vip"},{"domains":["example.com","mail.example.com"],"role":"admin","prefix":""}]`
 >
-> CLI 部署时 `USER_ROLES` 请参考 `worker/wrangler.toml.template` 配置为此格式 `[{ domains = ["awsl.uk", "dreamhunter2333.xyz"], role = "vip", prefix = "vip" }, { domains = ["awsl.uk", "dreamhunter2333.xyz"], role = "admin", prefix = "" }]`
+> CLI 部署时 `USER_ROLES` 请参考 `worker/wrangler.toml.template` 配置为此格式 `[{ domains = ["example.com", "mail.example.com"], role = "vip", prefix = "vip" }, { domains = ["example.com", "mail.example.com"], role = "admin", prefix = "" }]`
 
 ## 网页相关变量
 

@@ -18,7 +18,7 @@ export const en = defineConfig({
         },
 
         editLink: {
-            pattern: 'https://github.com/dreamhunter2333/cloudflare_temp_email/edit/main/vitepress-docs/docs/:path',
+            pattern: 'https://github.com/CZUtwit/shotmail/edit/main/vitepress-docs/docs/:path',
             text: 'Edit this page on GitHub'
         },
 
@@ -78,11 +78,11 @@ function nav(): DefaultTheme.NavItem[] {
             items: [
                 {
                     text: 'CHANGELOG',
-                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md'
+                    link: 'https://github.com/CZUtwit/shotmail/blob/main/CHANGELOG.md'
                 },
                 {
                     text: 'Contribute',
-                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email'
+                    link: 'https://github.com/CZUtwit/shotmail'
                 }
             ]
         }
@@ -96,7 +96,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             collapsed: false,
             items: [
                 { text: 'What is Temporary Email', link: 'what-is-temp-mail' },
-                { text: 'Star History', link: 'star-history' },
                 { text: 'Quick Start', link: 'quick-start' },
                 { text: 'Login Entry Points and Credentials', link: 'login' },
             ]

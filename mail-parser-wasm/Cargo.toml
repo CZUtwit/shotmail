@@ -4,7 +4,7 @@ version = "0.2.3"
 edition = "2021"
 description = "A simple mail parser for wasm"
 license = "MIT"
-repository = "https://github.com/dreamhunter2333/cloudflare_temp_email"
+repository = "https://github.com/CZUtwit/shotmail"
 
 [lib]
 crate-type = ["cdylib"]

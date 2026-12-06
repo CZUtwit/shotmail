@@ -1,24 +1,24 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
-# Cloudflare Temp Email - Free Temporary Email Service
+# ShotMail - Free Temporary Email Service
 
 <p align="center">
   <a href="https://temp-mail-docs.awsl.uk" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
-  <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest" target="_blank">
-    <img src="https://img.shields.io/github/v/release/dreamhunter2333/cloudflare_temp_email">
+  <a href="https://github.com/CZUtwit/shotmail/releases/latest" target="_blank">
+    <img src="https://img.shields.io/github/v/release/CZUtwit/shotmail">
   </a>
-  <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/LICENSE" target="_blank">
-    <img alt="MIT License" src="https://img.shields.io/github/license/dreamhunter2333/cloudflare_temp_email">
+  <a href="https://github.com/CZUtwit/shotmail/blob/main/LICENSE" target="_blank">
+    <img alt="MIT License" src="https://img.shields.io/github/license/CZUtwit/shotmail">
   </a>
-  <a href="https://github.com/dreamhunter2333/cloudflare_temp_email/graphs/contributors" target="_blank">
-   <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/dreamhunter2333/cloudflare_temp_email">
-  </a>
-  <a href="">
-    <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/dreamhunter2333/cloudflare_temp_email">
+  <a href="https://github.com/CZUtwit/shotmail/graphs/contributors" target="_blank">
+   <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/CZUtwit/shotmail">
   </a>
   <a href="">
-    <img src="https://img.shields.io/github/last-commit/dreamhunter2333/cloudflare_temp_email">
+    <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/CZUtwit/shotmail">
+  </a>
+  <a href="">
+    <img src="https://img.shields.io/github/last-commit/CZUtwit/shotmail">
   </a>
 </p>
 
@@ -77,9 +77,9 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 <summary>Star History (Click to expand/collapse)</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date" />
+  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date" />
 </picture>
 
 </details>
@@ -87,7 +87,7 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 <details open>
 <summary>Table of Contents (Click to expand/collapse)</summary>
 
-- [Cloudflare Temp Email - Free Temporary Email Service](#cloudflare-temp-email---free-temporary-email-service)
+- [ShotMail - Free Temporary Email Service](#shotmail---free-temporary-email-service)
   - [Deployment Documentation - Quick Start](#deployment-documentation---quick-start)
   - [Changelog](#changelog)
   - [Live Demo](#live-demo)
@@ -202,4 +202,3 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 ## Join the Community
 
 - [Telegram Community](https://t.me/dawn_shotmail)
-- [Upstream Project](https://github.com/dreamhunter2333/cloudflare_temp_email)

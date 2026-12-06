@@ -1,6 +1,6 @@
 # Configure Telegram Bot
 
-Try it here: [@cf_temp_mail_bot](https://t.me/cf_temp_mail_bot)
+Official group: [ShotMail](https://t.me/dawn_shotmail), verification bot [@ShotMailVerifyBot](https://t.me/ShotMailVerifyBot)
 
 ::: warning Note
 The default `worker.dev` domain certificate for worker is not supported by Telegram. Please use a custom domain when configuring Telegram Bot.
@@ -140,7 +140,7 @@ Can be deployed via command line or UI interface
 For other steps, refer to `Frontend and Backend Separation Deployment` in [UI Deployment](/en/guide/cli/pages)
 
 > [!NOTE]
-> Download the zip from here, [telegram-frontend.zip](https://github.com/dreamhunter2333/cloudflare_temp_email/releases/latest/download/telegram-frontend.zip)
+> Download the zip from here, [telegram-frontend.zip](https://github.com/CZUtwit/shotmail/releases/latest/download/telegram-frontend.zip)
 >
 > Modify the index-xxx.js file in the zip, where xx is a random string
 >

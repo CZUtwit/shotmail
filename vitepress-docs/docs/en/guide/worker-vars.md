@@ -13,7 +13,7 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 
 | Variable Name              | Type        | Required | Description                                                            | Default / When unset | Example                              |
 | -------------------------- | ----------- | -------- | ---------------------------------------------------------------------- | -------------------- | ------------------------------------ |
-| `DOMAINS`                  | JSON        | Yes      | All domains for temporary email, supports multiple domains             | None                 | `["awsl.uk", "dreamhunter2333.xyz"]` |
+| `DOMAINS`                  | JSON        | Yes      | All domains for temporary email, supports multiple domains             | None                 | `["example.com", "mail.example.com"]` |
 | `JWT_SECRET`               | Text/Secret | Yes      | Secret key for signing JWTs used in login and authentication. Use a random string, e.g. generated via `openssl rand -hex 32` | None | `a1b2c3d4...` |
 | `ADMIN_PASSWORDS`          | JSON        | No       | Admin console passwords; admin password login is disabled when unset   | `[]`                 | `["123", "456"]`                     |
 | `DISABLE_USER_SYSTEM`      | Text/JSON   | No       | Block user system APIs and hide user interfaces                        | `false`              | `true` |
@@ -49,12 +49,12 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 | `DISABLE_ADDRESS_UPDATED_AT`          | Text/JSON | No       | Stop individual and user-wide address activity keep-alive updates and disable built-in manual and scheduled inactive-address cleanup. Initial address timestamps, password operations, and other cleanup rules remain unchanged | `false` | `true` |
 | `ADDRESS_CHECK_REGEX`                 | Text      | No       | Regular expression for `email address` name, used for validation only                                                                                                                                             | Empty; no check      | `^(?!.*admin).*`                          |
 | `ADDRESS_REGEX`                       | Text      | No       | Regular expression used to replace illegal symbols in `email address` names. Use with caution because some symbols may prevent mail reception                                                                     | `[^a-z0-9]`          | `[^a-z0-9]`                               |
-| `DEFAULT_DOMAINS`                     | JSON      | No       | Default domains available to users (not logged in or users without assigned roles)                                                                                                                                | Falls back to `DOMAINS` | `["awsl.uk", "dreamhunter2333.xyz"]`   |
+| `DEFAULT_DOMAINS`                     | JSON      | No       | Default domains available to users (not logged in or users without assigned roles)                                                                                                                                | Falls back to `DOMAINS` | `["example.com", "mail.example.com"]`   |
 | `CREATE_ADDRESS_DEFAULT_DOMAIN_FIRST` | Text/JSON | No       | Prioritize the first default domain when creating an address without an explicit domain, mainly for Telegram Bot scenarios                                                                                        | `false`              | `true`                                    |
 | `ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH` | Text/JSON | No     | Allow create-address APIs to use base-domain suffix matching. When enabled, if `example.com` is allowed, `/api/new_address` and `/admin/new_address` can also accept `foo.example.com` or `a.b.example.com` | `false` when no Admin override exists | `true` |
 | `RANDOM_SUBDOMAIN_DOMAINS`            | JSON      | No       | Base domains that allow random or manual subdomains; random mode can turn `name@abc.com` into `name@<random>.abc.com`                                                                                              | `[]`; disabled       | `["abc.com"]`                            |
 | `RANDOM_SUBDOMAIN_LENGTH`             | Number    | No       | Random subdomain length, valid range `1-63`                                                                                                                                                                       | `8`                  | `8`                                       |
-| `DOMAIN_LABELS`                       | JSON      | No       | For Chinese domains, use DOMAIN_LABELS to display localized names                                                                                                                                                 | `[]`; original names | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
+| `DOMAIN_LABELS`                       | JSON      | No       | For Chinese domains, use DOMAIN_LABELS to display localized names                                                                                                                                                 | `[]`; original names | `["中文.example.com", "mail.example.com"]` |
 | `ENABLE_AUTO_REPLY`                   | Text/JSON | No       | Allow automatic email replies. Sender filter (`source_prefix`) supports three modes: empty to match all senders, prefix for `startsWith` matching, or `/regex/` syntax for regex matching (e.g. `/@example\.com$/`) | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Number/Text | No     | Default email sending balance. When greater than `0`, it is auto-initialized when users open the settings page or send mail for the first time                                                                   | `0`                  | `1`                                       |
 | `ENABLE_ADDRESS_PASSWORD`             | Text/JSON | No       | Enable address password support; passwords are generated for new addresses and can be used for login and modification                                                                                            | `false`              | `true`                                    |
@@ -75,7 +75,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 > inherit the apex configuration onto subdomains — see the
 > [Cloudflare Email Routing — Subdomains](https://developers.cloudflare.com/email-routing/setup/subdomains/)
 > docs,
-> [#1035](https://github.com/dreamhunter2333/cloudflare_temp_email/issues/1035) and
+> [#1035](https://github.com/CZUtwit/shotmail/issues/1035) and
 > [Configure Subdomain Email](/en/guide/feature/subdomain).
 >
 > Subdomain addresses are usually best used for receiving only; for sending, prefer the main
@@ -162,9 +162,9 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 > - If `domains` is empty, `DEFAULT_DOMAINS` will be used; if `DEFAULT_DOMAINS` is also empty, it falls back to `DOMAINS`
 > - If prefix is null, the default prefix will be used, if prefix is an empty string, no prefix will be used
 >
-> When deploying through UI, configure `USER_ROLES` in this format: `[{"domains":["awsl.uk","dreamhunter2333.xyz"],"role":"vip","prefix":"vip"},{"domains":["awsl.uk","dreamhunter2333.xyz"],"role":"admin","prefix":""}]`
+> When deploying through UI, configure `USER_ROLES` in this format: `[{"domains":["example.com","mail.example.com"],"role":"vip","prefix":"vip"},{"domains":["example.com","mail.example.com"],"role":"admin","prefix":""}]`
 >
-> When deploying via CLI, refer to `worker/wrangler.toml.template` and configure `USER_ROLES` in this format: `[{ domains = ["awsl.uk", "dreamhunter2333.xyz"], role = "vip", prefix = "vip" }, { domains = ["awsl.uk", "dreamhunter2333.xyz"], role = "admin", prefix = "" }]`
+> When deploying via CLI, refer to `worker/wrangler.toml.template` and configure `USER_ROLES` in this format: `[{ domains = ["example.com", "mail.example.com"], role = "vip", prefix = "vip" }, { domains = ["example.com", "mail.example.com"], role = "admin", prefix = "" }]`
 
 ## Web Related Variables
 

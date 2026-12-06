@@ -5,7 +5,7 @@
   <img src="assets/shotmail-logo.png" alt="ShotMail 闪邮箱" width="260">
 </p>
 
-独立版本，基于 [dreamhunter2333/cloudflare_temp_email](https://github.com/dreamhunter2333/cloudflare_temp_email)（MIT 协议，原作者 Dream Hunter）二次开发，含闪邮箱品牌与界面优化。
+ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream Hunter 的开源项目（MIT 协议）演进而来，含闪邮箱品牌与界面优化。
 
 <p align="center">
   <a href="README.md">中文文档</a> |
@@ -56,9 +56,9 @@
 <summary>Star History（点击收缩/展开）</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
-  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=dreamhunter2333/cloudflare_temp_email&type=Date" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date" />
+  <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=CZUtwit/shotmail&type=Date" />
 </picture>
 
 </details>
@@ -182,4 +182,3 @@ nslookup -qt="mx" a.b.com 1.1.1.1
 ## 加入社区
 
 - [Telegram 社区](https://t.me/dawn_shotmail)
-- [上游项目](https://github.com/dreamhunter2333/cloudflare_temp_email)

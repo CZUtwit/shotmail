@@ -1,4 +1,6 @@
-# cloudflare_temp_email
+# ShotMail Frontend
+
+ShotMail（闪邮箱）前端：Vue 3 + Vite + Naive UI。
 
 This template should help get you started developing with Vue 3 in Vite.
 

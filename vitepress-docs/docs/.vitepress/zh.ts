@@ -18,7 +18,7 @@ export const zh = defineConfig({
         },
 
         editLink: {
-            pattern: 'https://github.com/dreamhunter2333/cloudflare_temp_email/edit/main/vitepress-docs/docs/:path',
+            pattern: 'https://github.com/CZUtwit/shotmail/edit/main/vitepress-docs/docs/:path',
             text: '在 GitHub 上编辑此页面'
         },
 
@@ -78,11 +78,11 @@ function nav(): DefaultTheme.NavItem[] {
             items: [
                 {
                     text: '更新日志',
-                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email/blob/main/CHANGELOG.md'
+                    link: 'https://github.com/CZUtwit/shotmail/blob/main/CHANGELOG.md'
                 },
                 {
                     text: '参与贡献',
-                    link: 'https://github.com/dreamhunter2333/cloudflare_temp_email'
+                    link: 'https://github.com/CZUtwit/shotmail'
                 }
             ]
         }
@@ -96,7 +96,6 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             collapsed: false,
             items: [
                 { text: '什么是临时邮箱', link: 'what-is-temp-mail' },
-                { text: 'Star History', link: 'star-history' },
                 { text: '快速开始部署', link: 'quick-start' },
                 { text: '登录入口与凭据', link: 'login' },
             ]

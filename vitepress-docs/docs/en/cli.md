@@ -24,7 +24,7 @@ This is a temporary email service that uses Cloudflare Workers to create a tempo
 
 ```bash
 npm install wrangler -g
-git clone https://github.com/dreamhunter2333/cloudflare_temp_email.git
+git clone https://github.com/CZUtwit/shotmail.git
 # Switch to the latest tag or the branch you want to deploy. You can also use the main branch directly.
 # git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
@@ -42,7 +42,7 @@ wrangler d1 execute temp-email-db --file=db/schema.sql --remote
 wrangler kv:namespace create DEV
 ```
 
-Use a D1 database name such as `temp-email-db` or `cloudflare-temp-email-prod`.
+Use a D1 database name such as `temp-email-db` or `shotmail-prod`.
 
 ![d1](/readme_assets/d1.png)
 
@@ -61,7 +61,7 @@ pnpm run deploy
 `wrangler.toml`
 
 ```toml
-name = "cloudflare_temp_email"
+name = "shotmail"
 main = "src/worker.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = [ "nodejs_compat" ]

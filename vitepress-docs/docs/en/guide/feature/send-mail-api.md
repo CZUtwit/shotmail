@@ -116,9 +116,9 @@ from email.mime.multipart import MIMEMultipart
 with smtplib.SMTP('localhost', 8025) as smtp:
     smtp.login("jwt", "Enter your JWT token password here")
     message = MIMEMultipart()
-    message['From'] = "Me <me@awsl.uk>"
-    message['To'] = "Admin <admin@awsl.uk>"
+    message['From'] = "Me <me@example.com>"
+    message['To'] = "Admin <admin@example.com>"
     message['Subject'] = "Test Subject"
     message.attach(MIMEText("Test Content", 'html'))
-    smtp.sendmail("me@awsl.uk", "admin@awsl.uk", message.as_string())
+    smtp.sendmail("me@example.com", "admin@example.com", message.as_string())
 ```
