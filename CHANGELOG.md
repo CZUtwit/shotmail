@@ -6,7 +6,9 @@
   <a href="CHANGELOG_EN.md">English</a>
 </p>
 
-## v1.15.0(main)
+## v1.0.0 (2026-12-06)
+
+ShotMail（闪邮箱）首个独立正式版：基于 Dream Hunter 开源项目 cloudflare_temp_email 二次开发，自 v1.15.0 基线起独立演进，本节记录独立版以来的全部功能与改进。
 
 ### Features
 
