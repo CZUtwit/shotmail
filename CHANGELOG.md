@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |部署| 文档部署改用自有 Cloudflare Pages 项目 temp-mail-docs（工作流自动创建），文档链接由上游域名 temp-mail-docs.awsl.uk 改为 temp-mail-docs.pages.dev
+
 - fix: |部署| 修复文档部署工作流中 frontend.zip 输出路径多退一级目录导致 zip 创建失败的问题
 
 - docs: |文档| 更新使用文档与功能公告至 v1.0.0 独立版现状：README 补一键生成/地址过期/Telegram 群守护/新界面功能并修复失效的 skill 链接，文档站首页与简介换 ShotMail 品牌、试用链接指官方站，服务状态页改官方服务，常见问题补收信排查，文档站 logo 换新图案

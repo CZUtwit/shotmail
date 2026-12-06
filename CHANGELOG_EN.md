@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |Deploy| Docs now deploy to our own Cloudflare Pages project temp-mail-docs (created by the workflow when missing); doc links move from the upstream temp-mail-docs.awsl.uk to temp-mail-docs.pages.dev
+
 - fix: |Deploy| Fix the docs deploy workflow writing frontend.zip one directory too high, which made zip fail to create the file
 
 - docs: |Docs| Refresh usage docs and feature announcements for the v1.0.0 independent release: README gains one-click addresses, address expiry, Telegram group guard and the new UI, broken skill links fixed; docs home and intro rebranded to ShotMail with the official demo link, status page points at official services, FAQ gains mail-receiving troubleshooting, docs logo updated
