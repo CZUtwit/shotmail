@@ -34,7 +34,7 @@ const textContrast = (locator: Locator) => locator.evaluate(element => {
   return (values[0] + 0.05) / (values[1] + 0.05);
 });
 
-test('mail colors stay readable in light and dark themes and preserve selection on hover', async ({ page }) => {
+test('mail colors stay readable and preserve selection on hover', async ({ page }) => {
   const api = await apiRequest.newContext();
   const mailbox = await createTestAddress(api, 'mail-colors');
   try {
@@ -42,41 +42,49 @@ test('mail colors stay readable in light and dark themes and preserve selection 
     await seedTestMail(api, mailbox.address, { subject: 'Color check two', text: 'Readable preview two.' });
     await page.setViewportSize({ width: 1360, height: 900 });
     await page.goto(`${FRONTEND_URL}/en/`);
-    for (const theme of ['light', 'dark']) {
-      await page.evaluate(value => {
-        localStorage.setItem('vueuse-color-scheme', value);
-        localStorage.setItem('mailListView', 'false');
-        localStorage.setItem('mailListPreviewLineClamp', '1');
-      }, theme);
-      await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
-      const items = page.getByRole('listitem').filter({ has: page.locator('.mail-summary') });
-      await expect(items).toHaveCount(2);
-      await page.mouse.move(0, 0);
-      const selected = page.locator('.n-list-item.overlay');
-      const selectedColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
-      await expect(selected).toHaveCSS('background-color', selectedColor);
-      for (const item of [items.first(), items.last()]) {
-        expect(await textContrast(item.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
-        expect(await textContrast(item.locator('.mail-summary-date'))).toBeGreaterThanOrEqual(4.5);
-      }
-      const reader = page.locator('.mail-content-renderer');
-      for (const name of ['Reply', 'Forward', 'More actions', 'Delete']) {
-        const button = reader.getByRole('button', { name, exact: true });
-        await expect(button).toBeVisible();
-        expect(await textContrast(button)).toBeGreaterThanOrEqual(4.5);
-        await button.hover();
-        await expect(button).toHaveCSS('background-color', theme === 'dark'
-          ? 'rgba(255, 255, 255, 0.12)' : 'rgba(46, 51, 56, 0.09)');
-        expect(await textContrast(button)).toBeGreaterThanOrEqual(4.5);
-      }
-      const unselected = page.locator('.n-list-item:not(.overlay)');
-      await unselected.hover();
-      await expect(unselected).toHaveCSS('background-color', theme === 'dark'
-        ? 'rgba(255, 255, 255, 0.04)' : 'rgb(243, 243, 245)');
-      expect(await textContrast(unselected.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
-      await selected.hover();
-      await expect(selected).toHaveCSS('background-color', selectedColor);
+    await page.evaluate(() => {
+      localStorage.setItem('mailListView', 'false');
+      localStorage.setItem('mailListPreviewLineClamp', '1');
+    });
+    await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
+    const items = page.getByRole('listitem').filter({ has: page.locator('.mail-summary') });
+    await expect(items).toHaveCount(2);
+    await page.mouse.move(0, 0);
+    const selected = page.locator('.n-list-item.overlay');
+    await expect(selected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.1)');
+    for (const item of [items.first(), items.last()]) {
+      expect(await textContrast(item.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
+      expect(await textContrast(item.locator('.mail-summary-date'))).toBeGreaterThanOrEqual(4.5);
     }
+    const reader = page.locator('.mail-content-renderer');
+    // Neo-brutalist buttons keep their accent fill on hover (hover only
+    // shifts the hard shadow), so the hover background equals the rest
+    // background. The bottom action row duplicates Reply/Forward/Delete,
+    // hence .first() for the top action row.
+    const buttonFills = {
+      Reply: 'rgb(143, 184, 255)',
+      Forward: 'rgb(255, 255, 255)',
+      'More actions': 'rgb(255, 255, 255)',
+      Delete: 'rgb(255, 111, 165)',
+    } as const;
+    for (const [name, fill] of Object.entries(buttonFills)) {
+      const button = reader.getByRole('button', { name, exact: true }).first();
+      await expect(button).toBeVisible();
+      await expect(button).toHaveCSS('background-color', fill);
+      expect(await textContrast(button)).toBeGreaterThanOrEqual(4.5);
+      await button.hover();
+      await expect(button).toHaveCSS('background-color', fill);
+      expect(await textContrast(button)).toBeGreaterThanOrEqual(4.5);
+    }
+    const unselected = page.locator('.n-list-item:not(.overlay)');
+    await unselected.hover();
+    await expect(unselected).toHaveCSS('background-color', 'rgb(255, 240, 179)');
+    expect(await textContrast(unselected.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
+    await selected.hover();
+    await expect(selected).toHaveCSS('background-color', 'rgb(255, 240, 179)');
+    expect(await textContrast(selected.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
+    await page.mouse.move(0, 0);
+    await expect(selected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.1)');
   } finally {
     try {
       await deleteAddress(api, mailbox.jwt);
@@ -431,20 +439,13 @@ test('attachment action keeps its label, count and downloads on narrow mobile', 
     const localizedAttachments = page.getByRole('button', { name: '附件', exact: true });
     await expect(localizedAttachments).toContainText('附件');
     await expect(localizedAttachments.locator('.n-badge-sup')).toHaveAttribute('title', '2');
-    for (const theme of ['dark', 'light']) {
-      await page.evaluate(value => localStorage.setItem('vueuse-color-scheme', value), theme);
-      await page.reload();
-      await page.getByRole('listitem').getByText(subject).click();
-      const badge = localizedAttachments.locator('.n-badge-sup');
-      await expect(badge).toHaveCSS('color', theme === 'dark'
-        ? 'rgba(255, 255, 255, 0.82)' : 'rgb(51, 54, 57)');
-      expect(await textContrast(badge)).toBeGreaterThanOrEqual(4.5);
-      expect(await textContrast(localizedAttachments)).toBeGreaterThanOrEqual(4.5);
-      await localizedAttachments.hover();
-      await expect(localizedAttachments).toHaveCSS('background-color', theme === 'dark'
-        ? 'rgba(255, 255, 255, 0.12)' : 'rgba(46, 51, 56, 0.09)');
-      expect(await textContrast(localizedAttachments)).toBeGreaterThanOrEqual(4.5);
-    }
+    const badge = localizedAttachments.locator('.n-badge-sup');
+    await expect(badge).toHaveCSS('color', 'rgb(51, 54, 57)');
+    expect(await textContrast(badge)).toBeGreaterThanOrEqual(4.5);
+    expect(await textContrast(localizedAttachments)).toBeGreaterThanOrEqual(4.5);
+    await localizedAttachments.hover();
+    await expect(localizedAttachments).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    expect(await textContrast(localizedAttachments)).toBeGreaterThanOrEqual(4.5);
   } finally {
     try {
       if (jwt) await deleteAddress(api, jwt);

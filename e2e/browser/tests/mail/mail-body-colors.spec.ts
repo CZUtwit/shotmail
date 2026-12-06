@@ -64,58 +64,52 @@ for (const [fallback, colorScheme] of [
         if (window.top !== window) return;
         localStorage.setItem('useIframeShowMail', 'false');
         localStorage.setItem('preferShowTextMail', 'false');
-        localStorage.setItem('vueuse-color-scheme', 'dark');
         if (disableShadow) Object.defineProperty(Element.prototype, 'attachShadow', { value: undefined, configurable: true });
       }, fallback);
       await page.goto(`${FRONTEND_URL}/en/?jwt=${mailbox.jwt}`);
       await page.getByRole('listitem').filter({ hasText: 'Document colors' }).click();
       const reader = page.locator('.mail-content-renderer');
-      const colorsByView = new Map();
-      for (const theme of ['dark', 'light']) {
-        if (theme === 'light') {
-          await page.getByRole('button', { name: 'Light', exact: true }).click();
+      // The site is light-only: sender document colors must stay as
+      // authored in both the inline and fullscreen readers.
+      await expect(page.locator('html')).toHaveClass(/^(?!.*dark)/);
+      let normalColors;
+      for (const fullscreen of [false, true]) {
+        if (fullscreen) {
+          await reader.getByRole('button', { name: 'More actions', exact: true }).click();
+          await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
         }
-        await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /dark/ : /^(?!.*dark)/);
-        for (const fullscreen of [false, true]) {
-          if (fullscreen) {
-            await reader.getByRole('button', { name: 'More actions', exact: true }).click();
-            await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
-          }
-          const root = fullscreen ? page.locator('.fullscreen-mail-content') : reader;
-          const canvas = root.locator('.mail-boundary');
-          await expect(canvas).toHaveCSS('color-scheme', 'normal');
-          await expect(canvas).toHaveCSS('color', 'rgb(0, 0, 0)');
-          await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-          expect(await root.locator('.mail-document').evaluate(element => Boolean(element.shadowRoot))).toBe(!fallback);
-          for (const id of ['unstyled', 'black', 'cell', 'link']) {
-            await expect(root.locator(`#${id}`)).toBeVisible();
-            expect(await textContrast(root.locator(`#${id}`))).toBeGreaterThanOrEqual(4.5);
-          }
-          await expect(root.locator('#black')).toHaveCSS('color', 'rgb(0, 0, 0)');
-          await expect(root.locator('#cell')).toHaveCSS('color', 'rgb(0, 0, 0)');
-          await expect(root.locator('#local-variable')).toHaveCSS('color', 'rgb(255, 204, 0)');
-          await expect(root.locator('#panel')).toHaveCSS('color', 'rgb(255, 255, 255)');
-          await expect(root.locator('#panel')).toHaveCSS('background-color', 'rgb(34, 34, 34)');
-          await expect(root.locator('#authored')).toHaveCSS('color', 'rgb(255, 204, 0)');
-          await expect(root.locator('#yellow-panel')).toHaveCSS('color', 'rgb(0, 0, 0)');
-          await expect(root.locator('#yellow-panel')).toHaveCSS('background-color', 'rgb(255, 204, 0)');
-          await expect(root.locator('#stylesheet-link')).toHaveCSS('color', 'rgb(153, 102, 0)');
-          await expect(root.locator('#media')).toHaveCSS('color', colorScheme === 'dark'
-            ? 'rgb(255, 255, 255)' : 'rgb(16, 18, 20)');
-          if (colorScheme === 'dark') expect(await textContrast(root.locator('#media'))).toBe(1);
-          const colors = await canvas.evaluate(element => {
-            const style = getComputedStyle(element);
-            return [style.color, style.backgroundColor];
-          });
-          if (theme === 'dark') colorsByView.set(fullscreen, colors);
-          else expect(colors).toEqual(colorsByView.get(fullscreen));
-          await expect(page.getByText('loading...', { exact: true })).not.toBeVisible();
-          await page.screenshot({ path: testInfo.outputPath(`${theme}-${fullscreen ? 'fullscreen' : 'normal'}.png`), animations: 'disabled' });
-          if (fullscreen) await page.locator('.n-drawer-header__close').last().click();
+        const root = fullscreen ? page.locator('.fullscreen-mail-content') : reader;
+        const canvas = root.locator('.mail-boundary');
+        await expect(canvas).toHaveCSS('color-scheme', 'normal');
+        await expect(canvas).toHaveCSS('color', 'rgb(0, 0, 0)');
+        await expect(canvas).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+        expect(await root.locator('.mail-document').evaluate(element => Boolean(element.shadowRoot))).toBe(!fallback);
+        for (const id of ['unstyled', 'black', 'cell', 'link']) {
+          await expect(root.locator(`#${id}`)).toBeVisible();
+          expect(await textContrast(root.locator(`#${id}`))).toBeGreaterThanOrEqual(4.5);
         }
+        await expect(root.locator('#black')).toHaveCSS('color', 'rgb(0, 0, 0)');
+        await expect(root.locator('#cell')).toHaveCSS('color', 'rgb(0, 0, 0)');
+        await expect(root.locator('#local-variable')).toHaveCSS('color', 'rgb(255, 204, 0)');
+        await expect(root.locator('#panel')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(root.locator('#panel')).toHaveCSS('background-color', 'rgb(34, 34, 34)');
+        await expect(root.locator('#authored')).toHaveCSS('color', 'rgb(255, 204, 0)');
+        await expect(root.locator('#yellow-panel')).toHaveCSS('color', 'rgb(0, 0, 0)');
+        await expect(root.locator('#yellow-panel')).toHaveCSS('background-color', 'rgb(255, 204, 0)');
+        await expect(root.locator('#stylesheet-link')).toHaveCSS('color', 'rgb(153, 102, 0)');
+        await expect(root.locator('#media')).toHaveCSS('color', colorScheme === 'dark'
+          ? 'rgb(255, 255, 255)' : 'rgb(16, 18, 20)');
+        if (colorScheme === 'dark') expect(await textContrast(root.locator('#media'))).toBe(1);
+        const colors = await canvas.evaluate(element => {
+          const style = getComputedStyle(element);
+          return [style.color, style.backgroundColor];
+        });
+        if (!fullscreen) normalColors = colors;
+        else expect(colors).toEqual(normalColors);
+        await expect(page.getByText('loading...', { exact: true })).not.toBeVisible();
+        await page.screenshot({ path: testInfo.outputPath(`${fullscreen ? 'fullscreen' : 'normal'}.png`), animations: 'disabled' });
+        if (fullscreen) await page.locator('.n-drawer-header__close').last().click();
       }
-      await page.getByRole('button', { name: 'Dark', exact: true }).click();
-      await expect(page.locator('html')).toHaveClass(/dark/);
       await page.getByRole('listitem').filter({ hasText: 'Empty document' }).click();
       await expect(reader.locator('.mail-document')).toHaveText('');
       await page.getByRole('listitem').filter({ hasText: 'Replacement document' }).click();
