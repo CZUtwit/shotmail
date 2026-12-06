@@ -19,6 +19,8 @@ The first independent ShotMail release: a fork of Dream Hunter's open-source clo
 
 ### Improvements
 
+- fix: |UI| Reader bottom action row now also shows download/fullscreen when send/delete are disabled in site settings, and anchors to the panel bottom (flex rule missed Naive's card content class name)
+
 - style: |UI| Homepage layout completion: footer pinned to the bottom and upgraded to three columns (brand / quick links / domains); new how-it-works, features, FAQ and marquee sections below the mailbox; guided sticker empty state with copy/refresh actions; tip card under the mail list; reply/forward/delete action row at the reader panel bottom; address bar and tab row right-side gaps filled; mobile sticky copy/refresh bar; dot-grid page background texture
 - style: |UI| Unify every control height to 40px across all size variants (button font size, padding, icon size and radius unified too), keep data-table buttons compact at 32px and mobile touch targets at 44px; tighten card padding, make mail list and empty-state heights adaptive with clamp, unify toolbar gaps at 12px, and compact the statistics page spacing
 - style: |UI| Unify the control-height scale (26/32/40/46px): buttons, inputs, selects, pagination and tabs now sit flush in a row; fix the empty-inbox vertical centering and show a full-width empty state for empty mailboxes; align the tab-bar prefix gap to the 12px tab gaps with flush tops; unify admin search rows into the separated search bar; restyle table action menus as small bordered dropdown buttons; normalize spacing, radii and font sizes to a 4px scale

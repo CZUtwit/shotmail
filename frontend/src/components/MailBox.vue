@@ -689,6 +689,7 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
+.mail-empty-card :deep(.n-card-content),
 .mail-empty-card :deep(.n-card__content) {
   flex: 1 1 auto;
   /* fill the card even where flex sizing alone does not stretch it
@@ -819,6 +820,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
+.mail-reader-card :deep(.n-card-content),
 .mail-reader-card :deep(.n-card__content) {
   flex: 1 1 auto;
   min-height: 0;
