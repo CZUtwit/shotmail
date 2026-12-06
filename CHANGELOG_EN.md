@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |Deploy| Docs site now auto-deploys when vitepress-docs or frontend changes merge to main; footer quick links gain a Documentation entry
+
 - fix: |UI| Point the in-app Agent-email and SMTP/IMAP doc links at our own docs site shotmail-study.pages.dev (they linked the upstream docs)
 
 - fix: |Deploy| Rename the docs site to shotmail-study (shotmail-study.pages.dev); deploy project and all doc links updated
