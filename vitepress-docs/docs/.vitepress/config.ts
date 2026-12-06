@@ -21,18 +21,18 @@ export default defineConfig({
     ['meta', { property: 'og:title', content: 'Temp Mail - CloudFlare 临时邮箱' }],
     ['meta', { property: 'og:description', content: 'CloudFlare 免费收发临时域名邮箱，支持多域名、附件、Telegram Bot、Webhook、SMTP/IMAP' }],
     ['meta', { property: 'og:site_name', content: 'Temp Mail' }],
-    ['meta', { property: 'og:image', content: 'https://temp-mail-docs-9c3.pages.dev/logo.png' }],
-    ['meta', { property: 'og:url', content: 'https://temp-mail-docs-9c3.pages.dev' }],
+    ['meta', { property: 'og:image', content: 'https://shotmail-study.pages.dev/logo.png' }],
+    ['meta', { property: 'og:url', content: 'https://shotmail-study.pages.dev' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'twitter:title', content: 'Temp Mail - CloudFlare 临时邮箱' }],
     ['meta', { name: 'twitter:description', content: 'CloudFlare 免费收发临时域名邮箱' }],
-    ['meta', { name: 'twitter:image', content: 'https://temp-mail-docs-9c3.pages.dev/logo.png' }],
-    ['link', { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://temp-mail-docs-9c3.pages.dev/zh/' }],
-    ['link', { rel: 'alternate', hreflang: 'en', href: 'https://temp-mail-docs-9c3.pages.dev/en/' }],
-    ['link', { rel: 'alternate', hreflang: 'x-default', href: 'https://temp-mail-docs-9c3.pages.dev/zh/' }],
+    ['meta', { name: 'twitter:image', content: 'https://shotmail-study.pages.dev/logo.png' }],
+    ['link', { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://shotmail-study.pages.dev/zh/' }],
+    ['link', { rel: 'alternate', hreflang: 'en', href: 'https://shotmail-study.pages.dev/en/' }],
+    ['link', { rel: 'alternate', hreflang: 'x-default', href: 'https://shotmail-study.pages.dev/zh/' }],
   ],
   sitemap: {
-    hostname: 'https://temp-mail-docs-9c3.pages.dev',
+    hostname: 'https://shotmail-study.pages.dev',
     transformItems(items) {
       return items.filter((item) => !item.url.includes('migration'))
     }

@@ -2,7 +2,7 @@
 # ShotMail - 無料で構築できる一時メールサービス
 
 <p align="center">
-  <a href="https://temp-mail-docs-9c3.pages.dev" target="_blank">
+  <a href="https://shotmail-study.pages.dev" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/CZUtwit/shotmail/releases/latest" target="_blank">
@@ -47,9 +47,9 @@
 
 ## デプロイドキュメント - クイックスタート
 
-[ドキュメント](https://temp-mail-docs-9c3.pages.dev) | [GitHub Actions デプロイガイド](https://temp-mail-docs-9c3.pages.dev/en/guide/actions/github-action.html)
+[ドキュメント](https://shotmail-study.pages.dev) | [GitHub Actions デプロイガイド](https://shotmail-study.pages.dev/en/guide/actions/github-action.html)
 
-<a href="https://temp-mail-docs-9c3.pages.dev/en/guide/actions/github-action.html">
+<a href="https://shotmail-study.pages.dev/en/guide/actions/github-action.html">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
 </a>
 
