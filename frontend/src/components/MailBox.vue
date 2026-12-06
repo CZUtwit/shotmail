@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
             </n-flex>
           </div>
           <n-card :bordered="false" v-if="curMail" class="mail-item mail-reader-card" :title="curMail.subject"
-            style="overflow: auto; max-height: 100vh;">
+            style="max-height: 100vh;">
             <MailContentRenderer :mail="curMail" :showEMailTo="showEMailTo"
               :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
               :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
@@ -814,10 +814,13 @@ onBeforeUnmount(() => {
 }
 
 /* reader card stretches so the renderer's bottom action row can pin
-   to the panel bottom instead of leaving dead white space */
+   to the panel bottom instead of leaving dead white space. The card
+   itself never scrolls: the mail body scrolls internally so the
+   action row stays visible and clickable. */
 .mail-reader-card {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .mail-reader-card :deep(.n-card-content),
@@ -834,10 +837,12 @@ onBeforeUnmount(() => {
 }
 
 /* let the mail body absorb spare panel height so the bottom action
-   row pins to the panel bottom (fixed-height iframes keep their size) */
+   row pins to the panel bottom (fixed-height iframes keep their size);
+   long mail scrolls inside the body area, never pushing the row out */
 .mail-reader-card :deep(.mail-content) {
   flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .left > .mail-list-scroll {
