@@ -1,7 +1,7 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
 export const en = defineConfig({
-    title: "Temp Mail Doc",
+    title: "ShotMail Docs",
     lang: 'en-US',
     description: 'Free temporary domain email powered by CloudFlare Workers, with multi-domain, attachments, Telegram Bot, Webhook, SMTP/IMAP support',
 
@@ -24,7 +24,7 @@ export const en = defineConfig({
 
         footer: {
             message: 'Based on MIT license',
-            copyright: `Copyright © 2023-${new Date().getFullYear()} Dream Hunter`
+            copyright: `Copyright © 2023-${new Date().getFullYear()} dawn - shotmail (based on Dream Hunter's open-source project)`
         },
 
         docFooter: {
@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/en/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v0.2.2',
+            text: process.env.TAG_NAME || 'v1.0.0',
             items: [
                 {
                     text: 'CHANGELOG',
