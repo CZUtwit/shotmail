@@ -6,6 +6,14 @@
   <a href="CHANGELOG_EN.md">English</a>
 </p>
 
+## main
+
+### Improvements
+
+- fix: |界面| 阅读区右栏改为 flex 列布局，阅读卡片获得确定高度并可收缩，修复卡片溢出分栏被裁切导致底部操作行按钮只露顶部边框的问题
+
+- chore: |仓库| 清理上游项目痕迹：删除上游同步工作流与 cf-temp-mail 系列技能、文档与 README 链接全部改指本仓库与官方 Telegram 群、包名统一为 shotmail，确立独立开发仓库形态（LICENSE 与原作者版权声明按 MIT 协议保留）
+
 ## v1.0.0 (2026-12-06)
 
 ShotMail（闪邮箱）首个独立正式版：基于 Dream Hunter 开源项目 cloudflare_temp_email 二次开发，自 v1.15.0 基线起独立演进，本节记录独立版以来的全部功能与改进。
@@ -18,10 +26,6 @@ ShotMail（闪邮箱）首个独立正式版：基于 Dream Hunter 开源项目 
 ### Bug Fixes
 
 ### Improvements
-
-- fix: |界面| 阅读区右栏改为 flex 列布局，阅读卡片获得确定高度并可收缩，修复卡片溢出分栏被裁切导致底部操作行按钮只露顶部边框的问题
-
-- fix: |界面| 阅读面板底部操作行锚定加固：正文区 flex 基准改为 0、iframe 最小高度清零、卡片内容区改 border-box，消除操作行被面板底边裁切的残留溢出
 
 - fix: |界面| 阅读面板改为正文内部滚动，底部操作行常驻面板底部可见可点，修复长邮件时按钮被面板底边裁切的问题
 
