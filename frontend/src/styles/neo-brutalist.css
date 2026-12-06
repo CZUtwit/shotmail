@@ -49,10 +49,16 @@ html.nb-light body{
 
 html.nb-light body{
   color: var(--nb-text);
+  /* dot-grid texture so large empty areas (side margins, below the
+   * footer on tall screens) read as designed space, not blank page */
+  background-image: radial-gradient(rgba(17,17,17,.07) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
 }
 
 html.nb-light #app{
   background-color: var(--nb-bg);
+  background-image: radial-gradient(rgba(17,17,17,.07) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
 }
 
 html.nb-light ::selection{
@@ -273,6 +279,20 @@ html.nb-light .n-tabs--card-type .n-tabs__prefix{
 
 /* the prefix button shares the tabs' exact height */
 html.nb-light .n-tabs--card-type .n-tabs__prefix .n-button{
+  height: var(--nb-control-min-height) !important;
+  min-height: var(--nb-control-min-height) !important;
+}
+
+/* suffix cluster (domain chip + simple-mode button) fills the tab
+ * row's right side, level with the tabs like the old prefix was */
+html.nb-light .n-tabs--card-type .n-tabs__suffix{
+  display: flex;
+  align-items: flex-start;
+  padding: 2px 0 0 8px !important;
+  margin-top: -2px;
+}
+
+html.nb-light .n-tabs--card-type .n-tabs__suffix .n-button{
   height: var(--nb-control-min-height) !important;
   min-height: var(--nb-control-min-height) !important;
 }
@@ -560,6 +580,11 @@ html.nb-light .n-back-top{
   /* tighter card padding so content keeps room to breathe */
   html.nb-light .n-card > .n-card__content{
     padding: 14px !important;
+  }
+
+  /* keep the footer clear of the fixed mobile action bar */
+  html.nb-light body.has-mobile-action-bar .nb-footer{
+    padding-bottom: 88px;
   }
 
   /* centered flex wrappers (login card, address bar) keep side margins small */

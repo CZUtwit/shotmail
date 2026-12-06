@@ -1,0 +1,334 @@
+<script setup>
+import { computed } from 'vue'
+import { useScopedI18n } from '@/i18n/app'
+import { useGlobalState } from '../../store'
+
+const { openSettings } = useGlobalState()
+const { t } = useScopedI18n('views.index.HomeSections')
+
+const domains = computed(() => (openSettings.value.domains || []).map(
+    (d) => (typeof d === 'string' ? d : (d.label || d.value))
+).filter(Boolean))
+
+const steps = [
+    { num: '01', color: 'var(--nb-yellow)', titleKey: 'step1Title', descKey: 'step1Desc' },
+    { num: '02', color: 'var(--nb-pink)', titleKey: 'step2Title', descKey: 'step2Desc' },
+    { num: '03', color: 'var(--nb-mint)', titleKey: 'step3Title', descKey: 'step3Desc' },
+]
+
+const faqs = [
+    { qKey: 'faq1Q', aKey: 'faq1A' },
+    { qKey: 'faq2Q', aKey: 'faq2A' },
+    { qKey: 'faq3Q', aKey: 'faq3A' },
+    { qKey: 'faq4Q', aKey: 'faq4A' },
+]
+</script>
+
+<template>
+    <div class="home-sections">
+        <!-- How it works -->
+        <section class="home-section" aria-labelledby="home-how-title">
+            <div class="section-bar section-bar--pink" id="home-how-title">{{ t('stepsTitle') }}</div>
+            <div class="steps-grid">
+                <div v-for="step in steps" :key="step.num" class="step-card">
+                    <div class="step-strip" :style="{ background: step.color }"></div>
+                    <div class="step-body">
+                        <div class="step-num">{{ step.num }}</div>
+                        <div class="step-title">{{ t(step.titleKey) }}</div>
+                        <p class="step-desc">{{ t(step.descKey) }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="home-section" aria-labelledby="home-features-title">
+            <div class="section-bar section-bar--mint" id="home-features-title">{{ t('featuresTitle') }}</div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon--blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M2 12h20" />
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                    </div>
+                    <div class="feature-title">{{ t('featureDomainsTitle') }}</div>
+                    <p class="feature-desc">{{ t('featureDomainsDesc') }}</p>
+                    <div class="feature-domains">
+                        <n-tag v-for="domain in domains" :key="domain" size="small" type="info">{{ domain }}</n-tag>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon--yellow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="16 18 22 12 16 6" />
+                            <polyline points="8 6 2 12 8 18" />
+                        </svg>
+                    </div>
+                    <div class="feature-title">{{ t('featureCodeTitle') }}</div>
+                    <p class="feature-desc">{{ t('featureCodeDesc') }}</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon--pink">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    <div class="feature-title">{{ t('featurePrivacyTitle') }}</div>
+                    <p class="feature-desc">{{ t('featurePrivacyDesc') }}</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon feature-icon--mint">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 2L11 13" />
+                            <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                        </svg>
+                    </div>
+                    <div class="feature-title">{{ t('featureTgTitle') }}</div>
+                    <p class="feature-desc">{{ t('featureTgDesc') }}</p>
+                    <n-button tag="a" href="https://t.me/dawn_shotmail" target="_blank" rel="noopener noreferrer"
+                        size="small" tertiary type="success">
+                        t.me/dawn_shotmail
+                    </n-button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="home-section" aria-labelledby="home-faq-title">
+            <div class="section-bar section-bar--blue" id="home-faq-title">{{ t('faqTitle') }}</div>
+            <n-collapse class="faq-collapse">
+                <n-collapse-item v-for="faq in faqs" :key="faq.qKey" :title="t(faq.qKey)" :name="faq.qKey">
+                    <p class="faq-answer">{{ t(faq.aKey) }}</p>
+                </n-collapse-item>
+            </n-collapse>
+        </section>
+
+        <!-- Marquee -->
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span class="marquee-text">{{ t('marqueeText') }}</span>
+                <span class="marquee-text">{{ t('marqueeText') }}</span>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.home-sections {
+    margin-top: 26px;
+}
+
+.home-section {
+    margin-bottom: 26px;
+}
+
+.section-bar {
+    display: inline-block;
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 12px;
+    box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+    padding: 8px 18px;
+    font-weight: 900;
+    font-size: 18px;
+    color: #111111;
+    margin-bottom: 16px;
+}
+
+.section-bar--pink {
+    background: var(--nb-pink, #ff6fa5);
+}
+
+.section-bar--mint {
+    background: var(--nb-mint, #7fe7d2);
+}
+
+.section-bar--blue {
+    background: var(--nb-blue, #8fb8ff);
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.step-card {
+    background: var(--nb-surface, #ffffff);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 16px;
+    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    overflow: hidden;
+}
+
+.step-strip {
+    height: 12px;
+    border-bottom: 3px solid var(--nb-line, #111111);
+}
+
+.step-body {
+    padding: 14px 18px 18px;
+}
+
+.step-num {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--nb-line, #111111);
+    margin-bottom: 8px;
+}
+
+.step-title {
+    font-weight: 900;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.step-desc {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.65;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.feature-card {
+    background: var(--nb-surface, #ffffff);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 16px;
+    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    padding: 18px;
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 12px;
+    box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+    color: #111111;
+    margin-bottom: 12px;
+}
+
+.feature-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.feature-icon--blue {
+    background: var(--nb-soft-blue, #dce9ff);
+}
+
+.feature-icon--yellow {
+    background: var(--nb-soft-yellow, #ffe97a);
+}
+
+.feature-icon--pink {
+    background: var(--nb-soft-pink, #ffe3ee);
+}
+
+.feature-icon--mint {
+    background: var(--nb-soft-mint, #d9f7ec);
+}
+
+.feature-title {
+    font-weight: 900;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.feature-desc {
+    margin: 0 0 12px;
+    font-weight: 600;
+    line-height: 1.65;
+}
+
+.feature-domains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.faq-collapse {
+    background: var(--nb-surface, #ffffff);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 16px;
+    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    padding: 6px 18px;
+}
+
+.faq-answer {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.marquee {
+    overflow: hidden;
+    background: var(--nb-yellow, #ffd21f);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 14px;
+    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    padding: 10px 0;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 22s linear infinite;
+}
+
+.marquee-text {
+    font-weight: 900;
+    font-size: 16px;
+    color: #111111;
+    white-space: nowrap;
+    padding-right: 24px;
+}
+
+@keyframes marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+        animation: none;
+    }
+}
+
+@media (max-width: 1023px) {
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .steps-grid,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-bar {
+        font-size: 16px;
+    }
+}
+</style>

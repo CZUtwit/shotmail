@@ -281,6 +281,12 @@ onMounted(async () => {
   min-width: 0;
 }
 
+/* Pin the footer (last item) to the bottom of the viewport-height
+   column so short pages no longer leave blank background below it. */
+.app-content-space :deep(> .n-space-item:last-child) {
+  margin-top: auto;
+}
+
 .app-main--contained {
   max-width: 1200px;
 }

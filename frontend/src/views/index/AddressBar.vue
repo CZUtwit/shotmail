@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { User, ExchangeAlt } from '@vicons/fa'
@@ -25,6 +25,8 @@ const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
 
+const currentDomain = computed(() => settings.value.address?.split('@')[1] || '')
+
 const onUserLogin = async () => {
     await router.push(getRouterPathWithLang("/user", locale.value))
 }
@@ -41,15 +43,21 @@ onMounted(async () => {
         </n-card>
         <div v-else-if="settings.address">
             <n-alert type="info" :show-icon="false" :bordered="false">
-                <AddressSelect>
-                    <template #actions>
-                        <n-button class="address-manage" size="small" tertiary type="primary"
-                            @click="showAddressManage = true">
-                            <n-icon :component="ExchangeAlt" />
-                            {{ t('addressManage') }}
-                        </n-button>
-                    </template>
-                </AddressSelect>
+                <div class="address-bar-row">
+                    <div class="address-bar-label">
+                        <span class="address-bar-label-text">{{ t('addressLabel') }}</span>
+                        <n-tag v-if="currentDomain" type="success" size="small">@{{ currentDomain }}</n-tag>
+                    </div>
+                    <AddressSelect class="address-bar-select">
+                        <template #actions>
+                            <n-button class="address-manage" size="small" tertiary type="primary"
+                                @click="showAddressManage = true">
+                                <n-icon :component="ExchangeAlt" />
+                                {{ t('addressManage') }}
+                            </n-button>
+                        </template>
+                    </AddressSelect>
+                </div>
             </n-alert>
         </div>
         <div v-else-if="isTelegram">
@@ -110,6 +118,37 @@ onMounted(async () => {
 .address-manage {
     flex: 0 0 auto;
     white-space: nowrap;
+}
+
+/* label + domain chip fill the bar's previously empty left side */
+.address-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.address-bar-label {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.address-bar-label-text {
+    font-weight: 900;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.address-bar-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    .address-bar-label {
+        display: none;
+    }
 }
 
 </style>
