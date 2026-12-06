@@ -22,7 +22,7 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
             <div class="footer-grid">
                 <div class="footer-col">
                     <div class="footer-brand">
-                        <span class="footer-logo">闪</span>
+                        <img class="footer-logo" src="/logo.png" alt="闪邮箱 ShotMail" />
                         <span class="footer-brand-name">{{ t('brandName') }}</span>
                     </div>
                     <p class="footer-tagline">{{ t('tagline') }}</p>
@@ -100,18 +100,14 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 .footer-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     width: 34px;
     height: 34px;
-    background: var(--nb-yellow, #ffd21f);
+    object-fit: cover;
+    background: #ffffff;
     border: 3px solid var(--nb-line, #111111);
     border-radius: 10px;
     box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
-    font-weight: 900;
-    font-size: 18px;
-    color: #111111;
 }
 
 .footer-brand-name {

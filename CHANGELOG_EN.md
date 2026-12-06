@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- style: |UI| Site mark now uses the ShotMail logo artwork (envelope + lightning): header, footer brand slot and favicon replace the former text glyph mark
+
 - fix: |UI| Reader right pane is now a flex column so the reader card gets a definite height and shrinks to fit, fixing the card overflowing the split pane and the pane clipping the bottom action row to a top sliver
 
 - chore: |Repo| Remove upstream traces: drop the upstream sync workflow and cf-temp-mail skills, point docs and README links to this repository and the official Telegram group, unify package names under shotmail (LICENSE and the original copyright notice are kept per MIT)
