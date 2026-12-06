@@ -30,9 +30,9 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 
 ## 部署文档 - 快速开始
 
-[部署文档](https://temp-mail-docs.awsl.uk) | [Github Action 部署文档](https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html)
+[部署文档](https://temp-mail-docs.pages.dev) | [Github Action 部署文档](https://temp-mail-docs.pages.dev/zh/guide/actions/github-action.html)
 
-<a href="https://temp-mail-docs.awsl.uk/zh/guide/actions/github-action.html">
+<a href="https://temp-mail-docs.pages.dev/zh/guide/actions/github-action.html">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
 </a>
 

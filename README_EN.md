@@ -2,7 +2,7 @@
 # ShotMail - Free Temporary Email Service
 
 <p align="center">
-  <a href="https://temp-mail-docs.awsl.uk" target="_blank">
+  <a href="https://temp-mail-docs.pages.dev" target="_blank">
     <img alt="docs" src="https://img.shields.io/badge/docs-grey?logo=vitepress">
   </a>
   <a href="https://github.com/CZUtwit/shotmail/releases/latest" target="_blank">
@@ -47,9 +47,9 @@
 
 ## Deployment Documentation - Quick Start
 
-[Documentation](https://temp-mail-docs.awsl.uk) | [Github Action Deployment Guide](https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html)
+[Documentation](https://temp-mail-docs.pages.dev) | [Github Action Deployment Guide](https://temp-mail-docs.pages.dev/en/guide/actions/github-action.html)
 
-<a href="https://temp-mail-docs.awsl.uk/en/guide/actions/github-action.html">
+<a href="https://temp-mail-docs.pages.dev/en/guide/actions/github-action.html">
   <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32">
 </a>
 

@@ -55,4 +55,5 @@ jobs:
           fi
           echo "Deploying docs for tag $TAG_NAME"
           export TAG_NAME
+          pnpm wrangler pages project create temp-mail-docs --production-branch production || true
           pnpm run deploy
