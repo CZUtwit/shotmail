@@ -19,6 +19,8 @@ The first independent ShotMail release: a fork of Dream Hunter's open-source clo
 
 ### Improvements
 
+- fix: |UI| Reader panel now scrolls the mail body internally so the bottom action row stays visible and clickable, fixing buttons clipped by the panel bottom edge on long mail
+
 - fix: |UI| Reader bottom action row now also shows download/fullscreen when send/delete are disabled in site settings, and anchors to the panel bottom (flex rule missed Naive's card content class name)
 
 - style: |UI| Homepage layout completion: footer pinned to the bottom and upgraded to three columns (brand / quick links / domains); new how-it-works, features, FAQ and marquee sections below the mailbox; guided sticker empty state with copy/refresh actions; tip card under the mail list; reply/forward/delete action row at the reader panel bottom; address bar and tab row right-side gaps filled; mobile sticky copy/refresh bar; dot-grid page background texture
