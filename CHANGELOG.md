@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |部署| 文档链接修正为实际部署域名 temp-mail-docs-9c3.pages.dev（temp-mail-docs.pages.dev 为上游站点）
+
 - fix: |部署| 文档部署改用自有 Cloudflare Pages 项目 temp-mail-docs（工作流自动创建），文档链接由上游域名 temp-mail-docs.awsl.uk 改为 temp-mail-docs.pages.dev
 
 - fix: |部署| 修复文档部署工作流中 frontend.zip 输出路径多退一级目录导致 zip 创建失败的问题
