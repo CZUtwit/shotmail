@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |Deploy| Point doc links at the actual deployment domain temp-mail-docs-9c3.pages.dev (temp-mail-docs.pages.dev belongs to the upstream site)
+
 - fix: |Deploy| Docs now deploy to our own Cloudflare Pages project temp-mail-docs (created by the workflow when missing); doc links move from the upstream temp-mail-docs.awsl.uk to temp-mail-docs.pages.dev
 
 - fix: |Deploy| Fix the docs deploy workflow writing frontend.zip one directory too high, which made zip fail to create the file
