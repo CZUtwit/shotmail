@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- docs: |Docs| Refresh usage docs and feature announcements for the v1.0.0 independent release: README gains one-click addresses, address expiry, Telegram group guard and the new UI, broken skill links fixed; docs home and intro rebranded to ShotMail with the official demo link, status page points at official services, FAQ gains mail-receiving troubleshooting, docs logo updated
+
 - fix: |Tests| Playwright specs now assert light-only rendering: drop dark-theme switching from the inbox and mail-body-colors specs (the site has no dark theme) and update color expectations to measured neo-brutalist values
 
 - style: |UI| Site mark now uses the ShotMail logo artwork (envelope + lightning): header, footer brand slot and favicon replace the former text glyph mark

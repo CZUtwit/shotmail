@@ -42,7 +42,7 @@
 - **High Performance** - Rust WASM email parsing for extremely fast response
 - **Modern UI** - Responsive design with multi-language support and easy operation
 - **Address Password** - Support setting individual passwords for email addresses to enhance security
-- **Agent-friendly** - Built-in mailbox [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md) for AI agents
+- **Agent-friendly** - [Agent email](vitepress-docs/docs/en/guide/feature/agent-email.md) API and guide for AI agents
 - **Mobile admin** - Community client [CloudMail](https://github.com/Lur1N77777/CloudMail) for Android admin and mailbox management
 
 ## Deployment Documentation - Quick Start
@@ -155,7 +155,7 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 - [x] Webhook support and message push integration
 - [x] Support `CF Turnstile` CAPTCHA verification
 - [x] Rate limiting configuration to prevent abuse
-- [x] **Agent-friendly**: bundled [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) skill lets AI agents consume a mailbox directly, see [docs](vitepress-docs/docs/en/guide/feature/agent-email.md)
+- [x] **Agent-friendly**: AI agents can consume a mailbox directly via API, see [docs](vitepress-docs/docs/en/guide/feature/agent-email.md)
 - [x] Community mobile admin client: [CloudMail](https://github.com/Lur1N77777/CloudMail) is built with Expo / React Native for this project's compatible API, providing an Android admin console, address management, inbox/sent/unknown mail, quick verification-code copy, OLED black theme, and local grouping.
 
 </details>

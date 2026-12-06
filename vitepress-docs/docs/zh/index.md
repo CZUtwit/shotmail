@@ -3,12 +3,12 @@
 layout: home
 
 hero:
-  name: "临时邮箱文档"
-  tagline: "搭建 CloudFlare 免费收发 临时域名邮箱"
+  name: "ShotMail 闪邮箱"
+  tagline: "免费临时邮箱：多域名收信、验证码一键提取、Telegram 推送，基于 Cloudflare 零成本部署"
   actions:
     - theme: brand
       text: 立即试用
-      link: https://mail.example.com/
+      link: https://shotmail.pages.dev/
     - theme: alt
       text: 命令行部署
       link: /zh/guide/quick-start
@@ -24,8 +24,12 @@ features:
     details: 支持 password 登录邮箱, 用户注册，使用访问密码可作为私人站点，支持附件功能。
   - title:  使用 rust wasm 解析邮件
     details: 使用 rust wasm 解析邮件，支持邮件各种RFC标准，支持附件, 速度极快
+  - title: AI 邮件识别
+    details: 使用 Cloudflare Workers AI 自动提取验证码、认证链接等关键信息，收件箱一键复制
   - title:  支持 Telegram Bot 和 Webhook
-    details: 邮件可转发到 Telegram 或者 webhook, Telegram Bot 支持绑定邮箱，查看邮件, Telegram 小程序
+    details: 邮件可转发到 Telegram 或者 webhook, Telegram Bot 支持绑定邮箱，查看邮件, Telegram 小程序，并带群组人机验证与广告清理
+  - title: 一键生成与地址过期
+    details: 登录用户一键生成随机地址并绑定账号；可选地址过期开关，过期自动清理
   - title: 支持发送邮件(UI/API/SMTP)
     details: 支持通过域名邮箱发送 txt 或者 html 邮件，支持 DKIM 签名, UI/API/SMTP 发送邮件
 ---

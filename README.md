@@ -21,8 +21,12 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 - **高性能** - Rust WASM 邮件解析，响应速度极快
 - **现代化界面** - 响应式设计，支持多语言，操作简便
 - **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
-- **Agent 友好** - 内置邮箱 [`skill`](skills/cf-temp-mail-agent-mail/SKILL.md)，方便 AI agent 使用邮箱
+- **Agent 友好** - 提供 [Agent 使用邮箱](vitepress-docs/docs/zh/guide/feature/agent-email.md) 接口与说明，方便 AI agent 使用邮箱
 - **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
+- **一键生成** - 登录用户在用户中心一键生成随机地址并绑定账号，API `POST /user_api/random_address`
+- **地址过期** - 可选开关 `ENABLE_ADDRESS_EXPIRY`，为地址设置过期时间并自动清理
+- **Telegram 群守护** - 入群人机验证与广告自动清理，拦截广告机器人
+- **新粗野主义界面** - 品牌化 UI：首页三步引导、常见问题、阅读面板底部操作行与移动端固定操作条
 
 ## 部署文档 - 快速开始
 
@@ -33,6 +37,8 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 </a>
 
 ## 更新日志
+
+当前版本 **v1.0.0**（首个独立正式版），发布说明见 [GitHub Release](https://github.com/CZUtwit/shotmail/releases/tag/v1.0.0)。
 
 查看 [CHANGELOG](CHANGELOG.md) 了解最新更新内容。
 
@@ -109,6 +115,8 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 - [x] 支持 `Passkey` 无密码登录
 - [x] 用户角色管理，支持多角色域名和前缀配置
 - [x] 用户收件箱查看，支持地址和关键词过滤
+- [x] 用户中心一键生成临时邮箱（`POST /user_api/random_address`），并发请求不超地址上限
+- [x] 地址过期开关 `ENABLE_ADDRESS_EXPIRY`：创建时可设 `expiresAt`，过期自动校验与清理（需数据库 v0.0.11）
 
 ### 管理功能
 
@@ -122,7 +130,7 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 ### 多语言与界面
 
 - [x] 前后台均支持多语言
-- [x] 现代化 UI 设计，支持响应式布局
+- [x] 新粗野主义品牌界面：首页三步引导与常见问题、钉底三列页脚、空状态引导、阅读面板底部操作行、移动端固定操作条，支持响应式布局
 - [x] 支持 Google Ads 集成
 - [x] 使用 shadow DOM 防止样式污染
 - [x] 支持 URL JWT 参数自动登录
@@ -130,11 +138,12 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 ### 集成与扩展
 
 - [x] 完整的 `Telegram Bot` 支持，以及 `Telegram` 推送，Telegram Bot 小程序
+- [x] Telegram 群组人机验证（入群申请算术题验证）与群组广告自动清理
 - [x] 添加 `SMTP proxy server`，支持 `SMTP` 发送邮件，`IMAP` 查看邮件
 - [x] Webhook 支持，消息推送集成
 - [x] 支持 `CF Turnstile` 人机验证
 - [x] 限流配置，防止滥用
-- [x] **Agent 友好**：内置 [`cf-temp-mail-agent-mail`](skills/cf-temp-mail-agent-mail/SKILL.md) skill，AI agent 可直接消费邮箱，详见 [文档](vitepress-docs/docs/zh/guide/feature/agent-email.md)
+- [x] **Agent 友好**：AI agent 可通过 API 直接消费邮箱，详见 [文档](vitepress-docs/docs/zh/guide/feature/agent-email.md)
 - [x] 社区移动端管理客户端：[CloudMail](https://github.com/Lur1N77777/CloudMail) 基于 Expo / React Native，面向本项目兼容 API，提供 Android 管理员后台、地址管理、收件/发件/未知邮件、验证码快捷复制、OLED 黑主题和本地分组。
 
 </details>
