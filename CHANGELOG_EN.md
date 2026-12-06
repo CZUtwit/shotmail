@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |Tests| Playwright specs now assert light-only rendering: drop dark-theme switching from the inbox and mail-body-colors specs (the site has no dark theme) and update color expectations to measured neo-brutalist values
+
 - style: |UI| Site mark now uses the ShotMail logo artwork (envelope + lightning): header, footer brand slot and favicon replace the former text glyph mark
 
 - fix: |UI| Reader right pane is now a flex column so the reader card gets a definite height and shrinks to fit, fixing the card overflowing the split pane and the pane clipping the bottom action row to a top sliver
