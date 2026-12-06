@@ -3,7 +3,7 @@ import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
+import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
@@ -69,8 +69,22 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, configAutoRefreshInterval, sendMailModel
+  autoRefresh, configAutoRefreshInterval, sendMailModel, settings, openSettings
 } = useGlobalState()
+
+const domains = computed(() => (openSettings.value.domains || []).map(
+  (d) => (typeof d === 'string' ? d : (d.label || d.value))
+).filter(Boolean))
+
+const copyAddress = async () => {
+  if (!settings.value.address) return;
+  try {
+    await navigator.clipboard.writeText(settings.value.address);
+    message.success(t('copySuccess'));
+  } catch (error) {
+    message.error(t('copyFailed'));
+  }
+}
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
 const rawData = ref([])
 const timer = ref(null)
@@ -411,35 +425,47 @@ onBeforeUnmount(() => {
             {{ t('downloadMail') }}
           </n-button>
         </n-space>
-        <n-space v-else align="center" :size="[12, 12]">
-          <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
-            {{ t('multiAction') }}
-          </n-button>
-          <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
-            show-size-picker />
-          <n-switch v-model:value="autoRefresh" :round="false">
-            <template #checked>
-              {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
-            </template>
-            <template #unchecked>
-              {{ t('autoRefresh') }}
-            </template>
-          </n-switch>
-          <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
-            {{ t('refresh') }}
-          </n-button>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" style="width: 200px;"
+        <div v-else class="mail-toolbar">
+          <n-space align="center" :size="[12, 12]">
+            <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
+              {{ t('multiAction') }}
+            </n-button>
+            <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
+              show-size-picker />
+            <n-switch v-model:value="autoRefresh" :round="false">
+              <template #checked>
+                {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
+              </template>
+              <template #unchecked>
+                {{ t('autoRefresh') }}
+              </template>
+            </n-switch>
+            <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
+              {{ t('refresh') }}
+            </n-button>
+          </n-space>
+          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword" class="mail-toolbar-filter"
+            :placeholder="t('keywordQueryTip')"
             clearable />
-        </n-space>
+        </div>
       </div>
-      <!-- Empty mailbox: full-width empty state instead of an empty split -->
+      <!-- Empty mailbox: full-width guided empty state instead of an empty split -->
       <n-card v-if="count === 0" :bordered="false" embedded class="mail-item mail-empty-card">
-        <n-result status="info" :title="t('emptyInbox')">
-          <template #icon>
-            <n-icon :component="InboxRound" :size="100" />
-          </template>
-        </n-result>
+        <div class="nb-empty">
+          <div class="nb-empty-sticker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+          </div>
+          <div class="nb-empty-title">{{ t('emptyInboxTitle') }}</div>
+          <p class="nb-empty-tip">{{ t('emptyInboxTip') }}</p>
+          <n-space justify="center" :size="12">
+            <n-button v-if="settings.address" type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
+            <n-button type="success" @click="backFirstPageAndRefresh">{{ t('refreshInbox') }}</n-button>
+          </n-space>
+        </div>
       </n-card>
       <n-split class="left" direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
         :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange" v-else-if="!mailListView || curMail">
@@ -449,17 +475,26 @@ onBeforeUnmount(() => {
           </div>
         </template>
         <template #1>
-          <div class="mail-list-scroll mail-list-compact">
-            <n-list hoverable clickable>
-              <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-                :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
-                <template #prefix v-if="multiActionMode">
-                  <n-checkbox v-model:checked="row.checked" @click.stop />
-                </template>
-                <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
-                  :previewLineClamp="mailListPreviewLineClampValue" />
-              </n-list-item>
-            </n-list>
+          <div class="mail-list-pane">
+            <div class="mail-list-scroll mail-list-compact mail-list-flex">
+              <n-list hoverable clickable>
+                <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+                  :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
+                  <template #prefix v-if="multiActionMode">
+                    <n-checkbox v-model:checked="row.checked" @click.stop />
+                  </template>
+                  <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
+                    :previewLineClamp="mailListPreviewLineClampValue" />
+                </n-list-item>
+              </n-list>
+            </div>
+            <div class="mail-tip-card">
+              <div class="mail-tip-title">{{ t('tipTitle') }}</div>
+              <p class="mail-tip-text">{{ t('tipText') }}</p>
+              <div class="mail-tip-domains">
+                <n-tag v-for="domain in domains" :key="domain" size="small" type="info">{{ domain }}</n-tag>
+              </div>
+            </div>
           </div>
         </template>
         <template #2>
@@ -493,7 +528,7 @@ onBeforeUnmount(() => {
               </n-button>
             </n-flex>
           </div>
-          <n-card :bordered="false" v-if="curMail" class="mail-item" :title="curMail.subject"
+          <n-card :bordered="false" v-if="curMail" class="mail-item mail-reader-card" :title="curMail.subject"
             style="overflow: auto; max-height: 100vh;">
             <MailContentRenderer :mail="curMail" :showEMailTo="showEMailTo"
               :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
@@ -501,11 +536,17 @@ onBeforeUnmount(() => {
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
           </n-card>
           <n-card :bordered="false" embedded class="mail-item mail-empty-card" v-else>
-            <n-result status="info" :title="count === 0 ? t('emptyInbox') : t('pleaseSelectMail')">
-              <template #icon>
-                <n-icon :component="InboxRound" :size="100" />
-              </template>
-            </n-result>
+            <div class="nb-empty">
+              <div class="nb-empty-sticker nb-empty-sticker--small">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </div>
+              <div class="nb-empty-title">{{ count === 0 ? t('emptyInboxTitle') : t('pleaseSelectMail') }}</div>
+              <p class="nb-empty-tip">{{ t('selectMailTip') }}</p>
+            </div>
           </n-card>
         </template>
       </n-split>
@@ -541,8 +582,21 @@ onBeforeUnmount(() => {
         <n-input v-model:value="localFilterKeyword"
           :placeholder="t('keywordQueryTip')" clearable />
       </div>
-      <n-empty v-if="data.length === 0" class="mail-empty" size="large"
-        :description="count === 0 ? t('emptyInbox') : undefined" />
+      <div v-if="data.length === 0" class="nb-empty mail-empty">
+        <div class="nb-empty-sticker nb-empty-sticker--small">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </div>
+        <div class="nb-empty-title">{{ t('emptyInboxTitle') }}</div>
+        <p class="nb-empty-tip">{{ t('emptyInboxTip') }}</p>
+        <n-space justify="center" :size="12">
+          <n-button v-if="settings.address" type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
+          <n-button type="success" @click="backFirstPageAndRefresh">{{ t('refreshInbox') }}</n-button>
+        </n-space>
+      </div>
       <div v-else class="mail-list-scroll mail-list-compact">
         <n-list hoverable clickable>
           <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
@@ -644,6 +698,144 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* toolbar: controls left, filter stretched to the right edge so the
+   row no longer ends halfway across the column */
+.mail-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mail-toolbar-filter {
+  flex: 0 1 320px;
+  margin-left: auto;
+  min-width: 180px;
+}
+
+/* guided empty state: sticker envelope, one clear next step */
+.nb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.nb-empty-sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  background: var(--nb-mint, #7fe7d2);
+  border: 3px solid var(--nb-line, #111111);
+  border-radius: 20px;
+  box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+  color: #111111;
+  transform: rotate(-3deg);
+  margin-bottom: 18px;
+}
+
+.nb-empty-sticker svg {
+  width: 52px;
+  height: 52px;
+}
+
+.nb-empty-sticker--small {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+
+.nb-empty-sticker--small svg {
+  width: 38px;
+  height: 38px;
+}
+
+.nb-empty-title {
+  font-weight: 900;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.nb-empty-tip {
+  margin: 0 0 18px;
+  max-width: 460px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+/* left split pane: list flexes, tip card anchors the bottom so the
+   column no longer ends in blank space beside the tall reader */
+.mail-list-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.mail-list-flex {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.mail-tip-card {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  background: var(--nb-soft-mint, #d9f7ec);
+  border: 3px solid var(--nb-line, #111111);
+  border-radius: 14px;
+  box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+  padding: 14px 16px;
+}
+
+.mail-tip-title {
+  font-weight: 900;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.mail-tip-text {
+  margin: 0 0 10px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.mail-tip-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* reader card stretches so the renderer's bottom action row can pin
+   to the panel bottom instead of leaving dead white space */
+.mail-reader-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.mail-reader-card :deep(.n-card__content) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mail-reader-card :deep(.mail-content-renderer) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* let the mail body absorb spare panel height so the bottom action
+   row pins to the panel bottom (fixed-height iframes keep their size) */
+.mail-reader-card :deep(.mail-content) {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .left > .mail-list-scroll {

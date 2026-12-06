@@ -71,6 +71,42 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "emptyInboxTitle": {
+      "en": "No mail yet",
+      "zh": "还没有邮件"
+    },
+    "emptyInboxTip": {
+      "en": "Paste the address above into the sign-up form and verification emails will appear here in real time. No need to keep refreshing; new mail shows up automatically.",
+      "zh": "把上面的地址填到注册页面，验证码邮件会实时出现在这里。不用反复刷新，邮件到了会自动提醒你。"
+    },
+    "copyAddress": {
+      "en": "Copy email address",
+      "zh": "复制邮箱地址"
+    },
+    "copySuccess": {
+      "en": "Copied",
+      "zh": "复制成功"
+    },
+    "copyFailed": {
+      "en": "Copy failed",
+      "zh": "复制失败"
+    },
+    "refreshInbox": {
+      "en": "Refresh inbox",
+      "zh": "刷新收件箱"
+    },
+    "selectMailTip": {
+      "en": "Select a message on the left to read it here. Verification codes are extracted automatically and can be copied with one click.",
+      "zh": "点左侧任意一封邮件，这里会显示全文。验证码会自动提取出来，点一下就能复制。"
+    },
+    "tipTitle": {
+      "en": "Tip",
+      "zh": "小贴士"
+    },
+    "tipText": {
+      "en": "Verification codes are extracted and shown right in the list, ready to copy. If a domain does not receive mail, generate an address on another domain and try again.",
+      "zh": "收到验证码邮件时，列表里会直接显示提取出的验证码，点一下就能复制。某个域名收不到信时，换个域名重新生成地址再试。"
+    },
     "attachments": {
       "en": "Show Attachments",
       "zh": "查看附件"
@@ -500,6 +536,22 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
+    "copyAddress": {
+      "en": "Copy address",
+      "zh": "复制地址"
+    },
+    "copySuccess": {
+      "en": "Copied",
+      "zh": "复制成功"
+    },
+    "copyFailed": {
+      "en": "Copy failed",
+      "zh": "复制失败"
+    },
+    "refreshInbox": {
+      "en": "Refresh inbox",
+      "zh": "刷新收件箱"
+    },
     "about": {
       "en": "About",
       "zh": "关于"
@@ -550,6 +602,34 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Footer": {
+    "brandName": {
+      "en": "ShotMail",
+      "zh": "闪邮箱 ShotMail"
+    },
+    "tagline": {
+      "en": "Free temporary email. Verification codes arrive in real time, and your real inbox stays private.",
+      "zh": "免费临时邮箱，验证码实时到达，保护你的真实邮箱。"
+    },
+    "quickLinks": {
+      "en": "Quick links",
+      "zh": "快速链接"
+    },
+    "githubRepo": {
+      "en": "GitHub repository",
+      "zh": "GitHub 仓库"
+    },
+    "telegramGroup": {
+      "en": "Telegram community",
+      "zh": "Telegram 社群"
+    },
+    "backToTop": {
+      "en": "Back to top",
+      "zh": "回到顶部"
+    },
+    "availableDomains": {
+      "en": "Available domains",
+      "zh": "可用域名"
+    },
     "copyright": {
       "en": "Copyright",
       "zh": "版权所有"
@@ -1554,7 +1634,117 @@ export const MESSAGE_REGISTRY = {
       "zh": "解绑邮箱地址"
     }
   },
+  "views.index.HomeSections": {
+    "stepsTitle": {
+      "en": "Get your code in 3 steps",
+      "zh": "三步收到验证码"
+    },
+    "step1Title": {
+      "en": "Generate an address",
+      "zh": "生成邮箱"
+    },
+    "step1Desc": {
+      "en": "Log in and generate a temporary address in one click, or pick one you already have.",
+      "zh": "登录后一键生成临时邮箱地址，也可以从已有地址中选择。"
+    },
+    "step2Title": {
+      "en": "Paste it at sign-up",
+      "zh": "填到注册处"
+    },
+    "step2Desc": {
+      "en": "Copy the address into the website you are registering on.",
+      "zh": "把地址复制到要注册的网站，代替你的常用邮箱。"
+    },
+    "step3Title": {
+      "en": "Come back for the code",
+      "zh": "回这里收信"
+    },
+    "step3Desc": {
+      "en": "Verification emails arrive here in real time. Open one and copy the code.",
+      "zh": "验证码邮件实时到达本页，点开即可复制验证码。"
+    },
+    "featuresTitle": {
+      "en": "Why ShotMail",
+      "zh": "为什么用闪邮箱"
+    },
+    "featureDomainsTitle": {
+      "en": "Multiple domains",
+      "zh": "多域名可选"
+    },
+    "featureDomainsDesc": {
+      "en": "Several domains to choose from. If one is blocked, switch and try again.",
+      "zh": "多个域名任选，某个域名被拦截时换一个即可。"
+    },
+    "featureCodeTitle": {
+      "en": "One-click code extraction",
+      "zh": "验证码一键提取"
+    },
+    "featureCodeDesc": {
+      "en": "Codes and links are extracted from incoming mail automatically. One click to copy.",
+      "zh": "邮件里的验证码和链接会自动提取出来，点一下就能复制。"
+    },
+    "featurePrivacyTitle": {
+      "en": "Protect your real inbox",
+      "zh": "保护真实邮箱"
+    },
+    "featurePrivacyDesc": {
+      "en": "Sign up without exposing your main email. Spam stays out of your real inbox.",
+      "zh": "注册网站不暴露常用邮箱，垃圾邮件不进主邮箱。"
+    },
+    "featureTgTitle": {
+      "en": "Telegram community",
+      "zh": "Telegram 社群"
+    },
+    "featureTgDesc": {
+      "en": "Questions or feedback? Join the group. Updates are posted there first.",
+      "zh": "有问题来群里聊，更新动态第一时间发在群里。"
+    },
+    "faqTitle": {
+      "en": "FAQ",
+      "zh": "常见问题"
+    },
+    "faq1Q": {
+      "en": "Why did I not receive the email?",
+      "zh": "为什么没收到邮件？"
+    },
+    "faq1A": {
+      "en": "First tap Refresh. Some websites block temporary email domains; generate an address on another domain and try again. Also double-check the address you entered.",
+      "zh": "先点刷新看一下。有些网站会拦截临时邮箱域名，可以换一个域名重新生成地址再试；也请检查地址有没有填错。"
+    },
+    "faq2Q": {
+      "en": "Does the address expire?",
+      "zh": "邮箱地址会过期吗？"
+    },
+    "faq2A": {
+      "en": "Addresses do not expire automatically and can be reused. For important accounts, we still recommend binding your own long-term email.",
+      "zh": "目前地址不会自动过期，可以长期使用。不过重要账号还是建议绑定自己的常用邮箱。"
+    },
+    "faq3Q": {
+      "en": "How long is mail kept?",
+      "zh": "邮件会保存多久？"
+    },
+    "faq3A": {
+      "en": "Mail is stored on the server for you to read here. Save anything important locally; a temporary inbox is not meant for long-term archiving.",
+      "zh": "邮件保存在服务器上供你查看。重要邮件请及时保存到本地，临时邮箱不适合长期存档。"
+    },
+    "faq4Q": {
+      "en": "Is it free?",
+      "zh": "需要付费吗？"
+    },
+    "faq4A": {
+      "en": "ShotMail is free to use. Log in, generate an address, and start receiving mail.",
+      "zh": "免费使用。登录后即可生成地址收信。"
+    },
+    "marqueeText": {
+      "en": "Free temporary email ✦ Real-time delivery ✦ Multiple domains ✦ One-click code extraction ✦ Protect your real inbox ✦ ",
+      "zh": "免费临时邮箱 ✦ 邮件实时到达 ✦ 多域名可选 ✦ 验证码一键提取 ✦ 保护真实邮箱 ✦ "
+    }
+  },
   "views.index.AddressBar": {
+    "addressLabel": {
+      "en": "Temporary email address",
+      "zh": "临时邮箱地址"
+    },
     "addressCredential": {
       "en": "Mail Address Credential",
       "zh": "邮箱地址凭证"

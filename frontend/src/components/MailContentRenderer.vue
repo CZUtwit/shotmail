@@ -282,6 +282,18 @@ const handleSaveToS3 = async (filename, blob) => {
       </iframe>
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
     </div>
+
+    <!-- 底部操作行：锚定面板底部，替代内容结束后的空白 -->
+    <div v-if="showReply || enableUserDeleteEmail" class="mail-actions-bottom">
+      <n-button v-if="showReply" type="primary" @click="handleReply">{{ t('reply') }}</n-button>
+      <n-button v-if="showReply" tertiary @click="handleForward">{{ t('forward') }}</n-button>
+      <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
+        <template #trigger>
+          <n-button type="error" tertiary>{{ t('delete') }}</n-button>
+        </template>
+        {{ t('deleteMailTip') }}
+      </n-popconfirm>
+    </div>
   </div>
 
   <n-modal v-model:show="showMailDetails" preset="card" title="Mail details" :bordered="false"
@@ -358,6 +370,15 @@ const handleSaveToS3 = async (filename, blob) => {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+.mail-actions-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 2px solid var(--nb-divider, #ece1bd);
 }
 
 .mail-details {

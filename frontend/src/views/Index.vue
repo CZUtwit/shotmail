@@ -1,5 +1,5 @@
 <script setup>
-import { defineAsyncComponent, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch, watchEffect } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute } from 'vue-router'
 
@@ -18,6 +18,7 @@ import Webhook from './index/Webhook.vue';
 import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
+import HomeSections from './index/HomeSections.vue';
 
 const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
 const message = useMessage()
@@ -89,6 +90,26 @@ const queryMail = () => {
   mailBoxKey.value = Date.now();
 }
 
+const currentDomain = computed(() => settings.value.address?.split('@')[1] || '')
+
+const copyAddress = async () => {
+  if (!settings.value.address) return;
+  try {
+    await navigator.clipboard.writeText(settings.value.address);
+    message.success(t('copySuccess'));
+  } catch (error) {
+    message.error(t('copyFailed'));
+  }
+}
+
+// The mobile action bar is fixed (sticky cannot stick to the viewport
+// through Naive's overflow:auto layout container); flag the body so
+// the footer keeps clear of it at the page bottom.
+watchEffect(() => {
+  document.body.classList.toggle('has-mobile-action-bar', isMobile.value && !!settings.value.address)
+})
+onBeforeUnmount(() => document.body.classList.remove('has-mobile-action-bar'))
+
 watch(route, () => {
   if (!route.query.mail_id) {
     showMailIdQuery.value = false;
@@ -114,15 +135,18 @@ onMounted(() => {
     <div v-else>
       <AddressBar />
       <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
-        <template #prefix v-if="!isMobile">
-          <n-button @click="useSimpleIndex = true" tertiary size="small">
-            <template #icon>
-              <n-icon>
-                <FullscreenExitOutlined />
-              </n-icon>
-            </template>
-            {{ t('enterSimpleMode') }}
-          </n-button>
+        <template #suffix v-if="!isMobile">
+          <div class="tab-suffix">
+            <n-tag v-if="currentDomain" type="success" size="small">@{{ currentDomain }}</n-tag>
+            <n-button @click="useSimpleIndex = true" tertiary size="small">
+              <template #icon>
+                <n-icon>
+                  <FullscreenExitOutlined />
+                </n-icon>
+              </template>
+              {{ t('enterSimpleMode') }}
+            </n-button>
+          </div>
         </template>
         <n-tab-pane name="mailbox" :tab="t('inbox')">
           <div v-if="showMailIdQuery" style="margin-bottom: 12px;">
@@ -164,6 +188,38 @@ onMounted(() => {
           <About />
         </n-tab-pane>
       </n-tabs>
+      <HomeSections />
+      <div v-if="isMobile && settings.address" class="mobile-action-bar">
+        <n-button type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
+        <n-button type="success" @click="queryMail">{{ t('refreshInbox') }}</n-button>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.tab-suffix {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* mobile: copy/refresh stay reachable at the bottom while scrolling */
+.mobile-action-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  background: var(--nb-bg, #fff6db);
+  border-top: 3px solid var(--nb-line, #111111);
+}
+
+.mobile-action-bar .n-button {
+  flex: 1;
+  min-height: 44px;
+}
+</style>
