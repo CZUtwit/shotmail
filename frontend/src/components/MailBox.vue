@@ -829,20 +829,31 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* border-box: with an indefinite card height the content padding
+     otherwise adds outside the flex height and pushes the bottom
+     action row past the card's bottom edge, where it gets clipped */
+  box-sizing: border-box;
 }
 
 .mail-reader-card :deep(.mail-content-renderer) {
   flex: 1 1 auto;
   min-height: 0;
+  box-sizing: border-box;
 }
 
 /* let the mail body absorb spare panel height so the bottom action
-   row pins to the panel bottom (fixed-height iframes keep their size);
-   long mail scrolls inside the body area, never pushing the row out */
+   row pins to the panel bottom; long mail scrolls inside the body
+   area, never pushing the row out. Flex basis 0 + min-height 0 stop
+   the body's intrinsic height (incl. the iframe's 400px floor) from
+   inflating the panel and clipping the row. */
 .mail-reader-card :deep(.mail-content) {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
+}
+
+.mail-reader-card :deep(.mail-iframe) {
+  min-height: 0;
 }
 
 .left > .mail-list-scroll {
