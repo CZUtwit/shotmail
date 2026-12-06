@@ -6,11 +6,17 @@ on:
     types:
       - completed
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'vitepress-docs/**'
+      - 'frontend/**'
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     if: >
+      github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        startsWith(github.event.workflow_run.head_branch, 'v'))

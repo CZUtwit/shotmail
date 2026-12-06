@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |部署| 文档站接上自动部署：main 上 vitepress-docs 或 frontend 改动合并后自动部署文档站；页脚快速链接新增「使用文档」入口
+
 - fix: |界面| 站内「Agent 使用邮箱」「SMTP/IMAP 配置」文档链接改指自有文档站 shotmail-study.pages.dev（原指向上游文档站）
 
 - fix: |部署| 文档站改名 shotmail-study（shotmail-study.pages.dev），部署项目与全部文档链接同步更新

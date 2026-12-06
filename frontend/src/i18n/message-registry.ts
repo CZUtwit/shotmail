@@ -622,6 +622,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Telegram community",
       "zh": "Telegram 社群"
     },
+    "docsSite": {
+      "en": "Documentation",
+      "zh": "使用文档"
+    },
     "backToTop": {
       "en": "Back to top",
       "zh": "回到顶部"

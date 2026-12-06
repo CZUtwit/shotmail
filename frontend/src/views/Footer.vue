@@ -6,7 +6,9 @@ import DOMPurify from 'dompurify'
 const { openSettings } = useGlobalState()
 
 
-const { t } = useScopedI18n('views.Footer')
+const { t, locale } = useScopedI18n('views.Footer')
+
+const docsUrl = computed(() => `https://shotmail-study.pages.dev/${locale.value === 'zh' ? 'zh' : 'en'}/`)
 
 const domains = computed(() => (openSettings.value.domains || []).map(
     (d) => (typeof d === 'string' ? d : (d.label || d.value))
@@ -43,6 +45,8 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
                         rel="noopener noreferrer">{{ t('githubRepo') }}</a>
                     <a class="footer-link" href="https://t.me/dawn_shotmail" target="_blank"
                         rel="noopener noreferrer">{{ t('telegramGroup') }}</a>
+                    <a class="footer-link" :href="docsUrl" target="_blank"
+                        rel="noopener noreferrer">{{ t('docsSite') }}</a>
                     <a class="footer-link" href="#" @click.prevent="scrollTop">{{ t('backToTop') }}</a>
                 </div>
                 <div class="footer-col">
