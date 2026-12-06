@@ -6,12 +6,6 @@
   <a href="CHANGELOG_EN.md">English</a>
 </p>
 
-## main
-
-### Improvements
-
-- chore: |Repo| Remove upstream traces: drop the upstream sync workflow and cf-temp-mail skills, point docs and README links to this repository and the official Telegram group, unify package names under shotmail (LICENSE and the original copyright notice are kept per MIT)
-
 ## v1.0.0 (2026-12-06)
 
 The first independent ShotMail release: a fork of Dream Hunter's open-source cloudflare_temp_email, evolved independently from the v1.15.0 baseline. This section records every feature and improvement since the fork.
@@ -24,6 +18,10 @@ The first independent ShotMail release: a fork of Dream Hunter's open-source clo
 ### Bug Fixes
 
 ### Improvements
+
+- fix: |UI| Reader right pane is now a flex column so the reader card gets a definite height and shrinks to fit, fixing the card overflowing the split pane and the pane clipping the bottom action row to a top sliver
+
+- fix: |UI| Harden reader bottom-row anchoring: mail body flex basis 0, iframe min-height cleared, card content border-box, removing the residual overflow that clipped the action row at the panel bottom
 
 - fix: |UI| Reader panel now scrolls the mail body internally so the bottom action row stays visible and clickable, fixing buttons clipped by the panel bottom edge on long mail
 

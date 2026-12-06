@@ -498,6 +498,7 @@ onBeforeUnmount(() => {
           </div>
         </template>
         <template #2>
+          <div class="reader-pane">
           <div v-if="curMail" style="margin: 0 0 12px;">
             <n-flex justify="space-between" align="center" :size="12">
               <n-space :wrap="false" align="center" :size="12">
@@ -548,6 +549,7 @@ onBeforeUnmount(() => {
               <p class="nb-empty-tip">{{ t('selectMailTip') }}</p>
             </div>
           </n-card>
+          </div>
         </template>
       </n-split>
       <div v-else class="mail-list-scroll mail-list-compact">
@@ -811,6 +813,25 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* reader pane: flex column filling the split pane so the card gets a
+   definite height and shrinks to fit. Without this the card sizes to
+   its content, overflows the split pane by the prev/next row height,
+   and the pane's overflow:hidden clips the card bottom (and the
+   action row with it). */
+.reader-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.reader-pane .mail-reader-card,
+.reader-pane .mail-empty-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
 }
 
 /* reader card stretches so the renderer's bottom action row can pin
