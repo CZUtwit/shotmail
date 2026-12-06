@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |Deploy| Rename the docs site to shotmail-study (shotmail-study.pages.dev); deploy project and all doc links updated
+
 - fix: |Deploy| Point doc links at the actual deployment domain temp-mail-docs-9c3.pages.dev (temp-mail-docs.pages.dev belongs to the upstream site)
 
 - fix: |Deploy| Docs now deploy to our own Cloudflare Pages project temp-mail-docs (created by the workflow when missing); doc links move from the upstream temp-mail-docs.awsl.uk to temp-mail-docs.pages.dev
