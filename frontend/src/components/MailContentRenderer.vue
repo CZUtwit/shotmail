@@ -283,10 +283,15 @@ const handleSaveToS3 = async (filename, blob) => {
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
     </div>
 
-    <!-- 底部操作行：锚定面板底部，替代内容结束后的空白 -->
-    <div v-if="showReply || enableUserDeleteEmail" class="mail-actions-bottom">
+    <!-- 底部操作行：锚定面板底部，替代内容结束后的空白。
+         下载/全屏始终可用；回复/转发/删除按站点开关显示 -->
+    <div class="mail-actions-bottom">
       <n-button v-if="showReply" type="primary" @click="handleReply">{{ t('reply') }}</n-button>
       <n-button v-if="showReply" tertiary @click="handleForward">{{ t('forward') }}</n-button>
+      <n-button tag="a" target="_blank" tertiary :download="mail.id + '.eml'" :href="getDownloadEmlUrl(mail.raw)">
+        {{ t('downloadMail') }}
+      </n-button>
+      <n-button tertiary @click="openFullscreen">{{ t('fullscreen') }}</n-button>
       <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
         <template #trigger>
           <n-button type="error" tertiary>{{ t('delete') }}</n-button>
