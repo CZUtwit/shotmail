@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute } from 'vue-router'
 
@@ -109,6 +109,30 @@ watchEffect(() => {
 })
 onBeforeUnmount(() => document.body.classList.remove('has-mobile-action-bar'))
 
+// iOS Safari moves fixed elements when its bottom toolbar collapses or
+// expands during scroll (the visual viewport shrinks/grows while the
+// layout viewport stays). Track the visual viewport and shift the bar
+// by the difference so it stays glued to the visible bottom edge.
+const mobileBarRef = ref(null)
+const syncMobileBar = () => {
+  const bar = mobileBarRef.value
+  const vv = window.visualViewport
+  if (!bar || !vv) return
+  const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+  bar.style.transform = offset > 0 ? `translateY(${-offset}px)` : ''
+}
+onMounted(() => {
+  if (!window.visualViewport) return
+  window.visualViewport.addEventListener('resize', syncMobileBar)
+  window.visualViewport.addEventListener('scroll', syncMobileBar)
+  syncMobileBar()
+})
+onBeforeUnmount(() => {
+  if (!window.visualViewport) return
+  window.visualViewport.removeEventListener('resize', syncMobileBar)
+  window.visualViewport.removeEventListener('scroll', syncMobileBar)
+})
+
 watch(route, () => {
   if (!route.query.mail_id) {
     showMailIdQuery.value = false;
@@ -193,10 +217,14 @@ onMounted(() => {
       </n-tabs>
       </div>
       <HomeSections />
-      <div v-if="isMobile && settings.address" class="mobile-action-bar">
-        <n-button type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
-        <n-button type="success" @click="queryMail">{{ t('refreshInbox') }}</n-button>
-      </div>
+      <!-- Teleported to body so the fixed bar is anchored to the visual
+           viewport, not to Naive's scrolling layout container. -->
+      <Teleport to="body">
+        <div v-if="isMobile && settings.address" ref="mobileBarRef" class="mobile-action-bar">
+          <n-button type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
+          <n-button type="success" @click="queryMail">{{ t('refreshInbox') }}</n-button>
+        </div>
+      </Teleport>
     </div>
   </div>
 </template>
@@ -252,6 +280,7 @@ onMounted(() => {
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   background: var(--nb-surface, #ffffff);
   border-top: 3px solid var(--nb-line, #111111);
+  will-change: transform;
 }
 
 .mobile-action-bar .n-button {
