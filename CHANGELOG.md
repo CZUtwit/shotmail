@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- feat: |功能| 开启验证码提取（local 本地规则模式）：来信自动识别验证码并在列表与阅读面板显示复制芯片，邮件内容不出服务器
+
 - fix: |部署| 文档站接上自动部署：main 上 vitepress-docs 或 frontend 改动合并后自动部署文档站；页脚快速链接新增「使用文档」入口
 
 - fix: |界面| 站内「Agent 使用邮箱」「SMTP/IMAP 配置」文档链接改指自有文档站 shotmail-study.pages.dev（原指向上游文档站）

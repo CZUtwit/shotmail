@@ -93,6 +93,10 @@ ENABLE_USER_DELETE_EMAIL = true
 ENABLE_AUTO_REPLY = false
 # Allow webhook
 # ENABLE_WEBHOOK = true
+# Verification-code extraction on incoming mail: local = built-in rules (codes only,
+# mail content never sent to a model), ai = Cloudflare Workers AI (codes and links)
+ENABLE_AI_EMAIL_EXTRACT = true
+AI_EXTRACT_MODE = "local"
 # Enable address password feature, if set true, will generate password for new address and support password login and change
 # ENABLE_ADDRESS_PASSWORD = false
 # Show only password login and issue renewable 30-day mailbox sessions (requires ENABLE_ADDRESS_PASSWORD).
