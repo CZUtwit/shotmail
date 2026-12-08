@@ -253,6 +253,9 @@ const toggleFaq = (key) => {
 }
 
 .feature-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-weight: 800;
     color: inherit;
     text-decoration: underline;
@@ -348,6 +351,12 @@ const toggleFaq = (key) => {
     font-weight: 900;
     line-height: 1;
     transition: transform 0.2s ease;
+}
+
+.faq-head:focus-visible {
+    outline: 3px solid #2457d6;
+    outline-offset: 2px;
+    border-radius: 8px;
 }
 
 .faq-card.open .faq-plus {

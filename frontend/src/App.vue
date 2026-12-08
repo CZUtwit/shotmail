@@ -48,6 +48,10 @@ const neoBrutalistThemeOverrides = {
     errorColorSuppl: '#e5487b',
     borderRadius: '12px',
     borderRadiusSmall: '10px',
+    // WCAG AA contrast (UI UX Pro Max audit 2026-12-08): tertiary text
+    // and placeholders were below 4.5:1 on the cream/white surfaces.
+    textColor3: '#5f666d',
+    placeholderColor: '#6b7280',
     fontWeightStrong: '700',
     // Unified control-height scale (mirrors --nb-control-height* in
     // styles/responsive.css): every control derives its height from

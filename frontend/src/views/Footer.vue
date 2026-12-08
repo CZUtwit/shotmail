@@ -117,8 +117,10 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 .footer-link {
-    display: block;
-    padding: 5px 0;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 4px 0;
     font-weight: 700;
     color: inherit;
     text-decoration: underline;
@@ -164,6 +166,10 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 @media (max-width: 767px) {
+    .footer-link {
+        min-height: 44px;
+    }
+
     .footer-grid {
         grid-template-columns: 1fr;
         gap: 16px;
