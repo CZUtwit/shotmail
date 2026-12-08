@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- style: |UI| Align mailbox area and details with the design preview (P1+P2): 32% split default, per-mail list cards, reader head row grouping previous/next/more, dashed bottom action row (copy code / reply / delete), toolbar hidden on empty inbox; feature-card icons and domain lists, footer underlined links and mono domain list, white full-bleed mobile action bar; uniform 40px button height and footer edge alignment
+
 - style: |UI| Align homepage frames with the design preview (P0): tabs and mailbox inside one white card with an auto-refresh capsule in the tab row; address bar becomes a white card with a left rail and full-width cream capsule; section bars span full width, FAQ becomes per-question cards, marquee becomes a plain strip; header gains a subtitle and white capsule buttons
 
 - feat: |UI| Add a temporary notice to the homepage marquee: 1ove.ipv64.net and czu.ipv64.net cannot receive mail during the domain delegation outage, use the other two domains; marquee slowed for readability

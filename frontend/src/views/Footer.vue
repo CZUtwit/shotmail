@@ -19,7 +19,6 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 <template>
     <div class="nb-footer">
-        <n-divider class="footer-divider" />
         <div class="footer-card">
             <div class="footer-grid">
                 <div class="footer-col">
@@ -28,16 +27,6 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
                         <span class="footer-brand-name">{{ t('brandName') }}</span>
                     </div>
                     <p class="footer-tagline">{{ t('tagline') }}</p>
-                    <n-space :size="10">
-                        <n-button tag="a" href="https://github.com/CZUtwit/shotmail" target="_blank"
-                            rel="noopener noreferrer" size="small" tertiary type="primary">
-                            GitHub
-                        </n-button>
-                        <n-button tag="a" href="https://t.me/dawn_shotmail" target="_blank"
-                            rel="noopener noreferrer" size="small" tertiary type="success">
-                            Telegram
-                        </n-button>
-                    </n-space>
                 </div>
                 <div class="footer-col">
                     <div class="footer-col-title">{{ t('quickLinks') }}</div>
@@ -51,11 +40,9 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
                 </div>
                 <div class="footer-col">
                     <div class="footer-col-title">{{ t('availableDomains') }}</div>
-                    <div class="footer-domains">
-                        <n-tag v-for="domain in domains" :key="domain" size="small" type="info">
-                            {{ domain }}
-                        </n-tag>
-                    </div>
+                    <ul class="footer-domain-list">
+                        <li v-for="domain in domains" :key="domain">{{ domain }}</li>
+                    </ul>
                 </div>
             </div>
             <div class="footer-bottom">
@@ -74,11 +61,10 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 <style scoped>
 .nb-footer {
     margin-top: 20px;
-}
-
-.footer-divider {
-    margin: 0;
-    padding: 0 var(--x-padding);
+    /* match the layout scroll container's 6px shadow room so the footer
+       card shares the content column's exact right edge */
+    padding-right: 6px;
+    box-sizing: border-box;
 }
 
 .footer-card {
@@ -87,7 +73,6 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
     border-radius: 16px;
     box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
     padding: 20px 22px 14px;
-    margin-top: 14px;
 }
 
 .footer-grid {
@@ -136,11 +121,10 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
     padding: 5px 0;
     font-weight: 700;
     color: inherit;
-    text-decoration: none;
-}
-
-.footer-link:hover {
     text-decoration: underline;
+    text-decoration-color: var(--nb-yellow, #ffd21f);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
 }
 
 .footer-link:focus-visible {
@@ -149,10 +133,23 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
     border-radius: 6px;
 }
 
-.footer-domains {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.footer-domain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.footer-domain-list li {
+    padding: 6px 0;
+    border-bottom: 2px dashed rgba(17, 17, 17, 0.35);
+    overflow-wrap: anywhere;
+}
+
+.footer-domain-list li:last-child {
+    border-bottom: none;
 }
 
 .footer-bottom {
@@ -161,7 +158,7 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
     justify-content: center;
     gap: 6px;
     text-align: center;
-    border-top: 2px solid var(--nb-divider, #ece1bd);
+    border-top: 3px solid var(--nb-line, #111111);
     margin-top: 18px;
     padding: 12px 8px calc(4px + env(safe-area-inset-bottom));
 }

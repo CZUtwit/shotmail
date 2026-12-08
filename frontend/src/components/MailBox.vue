@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 12px;">
+      <div v-if="count > 0" style="margin-bottom: 12px;">
         <n-space v-if="multiActionMode" align="center" :size="[12, 12]">
           <n-button @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
@@ -486,50 +486,21 @@ onBeforeUnmount(() => {
             <div class="mail-tip-card">
               <div class="mail-tip-title">{{ t('tipTitle') }}</div>
               <p class="mail-tip-text">{{ t('tipText') }}</p>
-              <div class="mail-tip-domains">
-                <n-tag v-for="domain in domains" :key="domain" size="small" type="info">{{ domain }}</n-tag>
-              </div>
+              <ul class="mail-tip-domain-list">
+                <li v-for="domain in domains" :key="domain">{{ domain }}</li>
+              </ul>
             </div>
           </div>
         </template>
         <template #2>
           <div class="reader-pane">
-          <div v-if="curMail" style="margin: 0 0 12px;">
-            <n-flex justify="space-between" align="center" :size="12">
-              <n-space :wrap="false" align="center" :size="12">
-                <n-button v-if="mailListView" @click="curMail = null" tertiary>
-                  <template #icon>
-                    <n-icon>
-                      <ArrowBackIosNewFilled />
-                    </n-icon>
-                  </template>
-                  {{ t('backToList') }}
-                </n-button>
-                <n-button @click="prevMail" :disabled="!canGoPrevMail" tertiary>
-                  <template #icon>
-                    <n-icon>
-                      <ArrowBackIosNewFilled />
-                    </n-icon>
-                  </template>
-                  {{ t('prevMail') }}
-                </n-button>
-              </n-space>
-              <n-button @click="nextMail" :disabled="!canGoNextMail" tertiary icon-placement="right">
-                <template #icon>
-                  <n-icon>
-                    <ArrowForwardIosFilled />
-                  </n-icon>
-                </template>
-                {{ t('nextMail') }}
-              </n-button>
-            </n-flex>
-          </div>
-          <n-card :bordered="false" v-if="curMail" class="mail-item mail-reader-card" :title="curMail.subject"
-            style="max-height: 100vh;">
+          <n-card :bordered="false" v-if="curMail" class="mail-item mail-reader-card">
             <MailContentRenderer :mail="curMail" :showEMailTo="showEMailTo"
               :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
               :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
-              :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
+              :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy"
+              :onPrev="prevMail" :onNext="nextMail" :canPrev="canGoPrevMail" :canNext="canGoNextMail"
+              :onBack="mailListView ? () => { curMail = null } : null" />
           </n-card>
           <n-card :bordered="false" embedded class="mail-item mail-empty-card" v-else>
             <div class="nb-empty">
@@ -599,11 +570,12 @@ onBeforeUnmount(() => {
         style="height: 80vh;">
         <n-drawer-content :title="curMail ? curMail.subject : ''" closable>
           <div class="mail-mobile-reader">
-            <MailContentRenderer :mail="curMail" :showEMailTo="showEMailTo"
+            <MailContentRenderer :mail="curMail" :showEMailTo="showEMailTo" :showSubject="false"
               :enableUserDeleteEmail="enableUserDeleteEmail" :showReply="showReply" :showSaveS3="showSaveS3"
               :enableMailReadStatus="enableMailReadStatus" :onUpdateMailReadStatus="toggleCurrentMailUnread"
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail"
-              :onSaveToS3="saveToS3Proxy" />
+              :onSaveToS3="saveToS3Proxy"
+              :onPrev="prevMail" :onNext="nextMail" :canPrev="canGoPrevMail" :canNext="canGoNextMail" />
           </div>
         </n-drawer-content>
       </n-drawer>
@@ -759,8 +731,9 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-/* left split pane: list flexes, tip card anchors the bottom so the
-   column no longer ends in blank space beside the tall reader */
+/* left split pane: list sizes to its cards (capped, then scrolls),
+   tip card follows it — the mail card ends with its content like the
+   preview instead of stretching to a fixed panel height */
 .mail-list-pane {
   display: flex;
   flex-direction: column;
@@ -768,10 +741,10 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-.mail-list-flex {
-  flex: 1 1 auto;
+.mail-list-pane .mail-list-flex {
+  flex: 0 1 auto;
   min-height: 0;
-  max-height: none;
+  max-height: 560px;
 }
 
 .mail-tip-card {
@@ -814,11 +787,27 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-.reader-pane .mail-reader-card,
 .reader-pane .mail-empty-card {
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
+}
+
+/* Preview frame: the reader card ends with its content for short mail;
+   long mail caps at the pane height and scrolls inside the body. */
+.reader-pane .mail-reader-card {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  height: auto;
+}
+
+.mail-list-pane {
+  padding-right: 6px;
+}
+
+.reader-pane {
+  padding-left: 6px;
 }
 
 /* reader card stretches so the renderer's bottom action row can pin
@@ -855,7 +844,7 @@ onBeforeUnmount(() => {
    the body's intrinsic height (incl. the iframe's 400px floor) from
    inflating the panel and clipping the row. */
 .mail-reader-card :deep(.mail-content) {
-  flex: 1 1 0%;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
 }
@@ -886,6 +875,43 @@ onBeforeUnmount(() => {
 .mail-list-compact :deep(.n-list-item) {
   height: auto;
   padding: 12px 14px;
+}
+
+/* Preview frame: every mail is its own card. */
+.mail-list-scroll :deep(.n-list) {
+  background: transparent !important;
+  border: none !important;
+}
+
+.mail-list-scroll :deep(.n-list-item) {
+  background: var(--nb-surface, #ffffff);
+  border: 3px solid var(--nb-line, #111111) !important;
+  border-radius: 12px;
+  box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+  margin-bottom: 12px;
+}
+
+.mail-list-scroll :deep(.n-list-item.overlay) {
+  background: #ffedb0;
+}
+
+.mail-tip-domain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.mail-tip-domain-list li {
+  padding: 6px 0;
+  border-bottom: 2px dashed rgba(17, 17, 17, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.mail-tip-domain-list li:last-child {
+  border-bottom: none;
 }
 
 .mail-list-compact :deep(.n-list-item:not(.overlay):hover) {

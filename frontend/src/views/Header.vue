@@ -358,6 +358,7 @@ onMounted(async () => {
     border-radius: 999px;
     box-shadow: 3px 3px 0 var(--nb-line, #111111);
     padding: 6px 14px;
+    height: 40px;
     font-weight: 800;
     color: #111111;
 }

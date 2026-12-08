@@ -109,6 +109,14 @@ html.nb-light .n-card-header{
 }
 
 /* ---- buttons: chunky, hard shadow, press-down effect ---- */
+/* one control height everywhere: every button is 40px tall */
+html.nb-light .n-button:not(.n-button--text-type){
+  height: 40px;
+}
+html.nb-light .n-pagination .n-pagination-item{
+  height: 40px;
+  min-width: 40px;
+}
 html.nb-light .n-button{
   border: 3px solid var(--nb-line) !important;
   border-radius: 12px !important;

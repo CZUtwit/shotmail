@@ -239,6 +239,30 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailContentRenderer": {
+    "copyCode": {
+      "en": "Copy code",
+      "zh": "复制验证码"
+    },
+    "copySuccess": {
+      "en": "Copied",
+      "zh": "复制成功"
+    },
+    "copyFailed": {
+      "en": "Copy failed",
+      "zh": "复制失败"
+    },
+    "prevMail": {
+      "en": "Previous",
+      "zh": "上一封"
+    },
+    "nextMail": {
+      "en": "Next",
+      "zh": "下一封"
+    },
+    "backToList": {
+      "en": "Back to list",
+      "zh": "返回列表"
+    },
     "from": {
       "en": "From",
       "zh": "发件人"
