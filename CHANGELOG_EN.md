@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- feat: |Feature| Enable verification-code extraction in local rule mode: incoming mail codes are detected and shown with a copy chip in the list and reader, mail content never leaves the Worker
+
 - fix: |Deploy| Docs site now auto-deploys when vitepress-docs or frontend changes merge to main; footer quick links gain a Documentation entry
 
 - fix: |UI| Point the in-app Agent-email and SMTP/IMAP doc links at our own docs site shotmail-study.pages.dev (they linked the upstream docs)
