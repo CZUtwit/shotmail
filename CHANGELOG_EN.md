@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- fix: |UI| Remove the temporary outage notice from the homepage marquee: 1ove.ipv64.net and czu.ipv64.net are retired and out of the domain list, marquee returns to the generic text
+
 - style: |UI| remove the mobile bottom action bar (copy address / refresh inbox) per user request, with its tracking code and footer clearance
 
 - fix: |UI| mobile bottom action bar drifted while scrolling in iOS Safari: teleported to body and pinned to the visual viewport bottom via visualViewport tracking

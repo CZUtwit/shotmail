@@ -1776,8 +1776,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "免费使用。登录后即可生成地址收信。"
     },
     "marqueeText": {
-      "en": "Notice: 1ove.ipv64.net and czu.ipv64.net cannot receive mail right now due to a domain delegation issue — please use 1love520.ggff.net or 1love.dpdns.org ✦ Free temporary email ✦ Real-time delivery ✦ Multiple domains ✦ One-click code extraction ✦ Protect your real inbox ✦ ",
-      "zh": "临时通告：1ove.ipv64.net、czu.ipv64.net 域名委托故障，暂时收不到邮件，请改用 1love520.ggff.net 或 1love.dpdns.org ✦ 免费临时邮箱 ✦ 邮件实时到达 ✦ 多域名可选 ✦ 验证码一键提取 ✦ 保护真实邮箱 ✦ "
+      "en": "Free temporary email ✦ Real-time delivery ✦ Multiple domains ✦ One-click code extraction ✦ Protect your real inbox ✦ ",
+      "zh": "免费临时邮箱 ✦ 邮件实时到达 ✦ 多域名可选 ✦ 验证码一键提取 ✦ 保护真实邮箱 ✦ "
     }
   },
   "views.index.AddressBar": {
