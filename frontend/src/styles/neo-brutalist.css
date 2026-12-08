@@ -595,11 +595,6 @@ html.nb-light .n-back-top{
     padding: 14px !important;
   }
 
-  /* keep the footer clear of the fixed mobile action bar */
-  html.nb-light body.has-mobile-action-bar .nb-footer{
-    padding-bottom: 88px;
-  }
-
   /* centered flex wrappers (login card, address bar) keep side margins small */
   html.nb-light .center{
     margin: 12px 8px !important;
