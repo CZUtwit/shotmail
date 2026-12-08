@@ -209,7 +209,7 @@ onMounted(() => {
   border-radius: 16px;
   box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
   padding: 14px 16px 16px;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 
 .mail-card :deep(.n-tabs-nav) {
@@ -233,6 +233,8 @@ onMounted(() => {
   border-radius: 999px;
   box-shadow: 3px 3px 0 var(--nb-line, #111111);
   padding: 4px 12px;
+  min-height: 40px;
+  box-sizing: border-box;
   font-weight: 800;
   font-size: 13px;
   white-space: nowrap;
@@ -241,14 +243,14 @@ onMounted(() => {
 /* mobile: copy/refresh stay reachable at the bottom while scrolling */
 .mobile-action-bar {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 0;
+  right: 0;
   bottom: 0;
   z-index: 50;
   display: flex;
   gap: 10px;
-  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-  background: var(--nb-bg, #fff6db);
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--nb-surface, #ffffff);
   border-top: 3px solid var(--nb-line, #111111);
 }
 

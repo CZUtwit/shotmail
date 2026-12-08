@@ -1,9 +1,11 @@
 <script setup>
 import { ref, computed, watch, nextTick } from "vue";
-import { useThemeVars } from 'naive-ui';
+import { useThemeVars, useMessage } from 'naive-ui';
+import useClipboard from 'vue-clipboard3';
 import { useScopedI18n } from '@/i18n/app'
 import { CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound, ImageRound, AttachFileRound,
-  MarkEmailReadRound, MarkEmailUnreadRound, MoreHorizRound, DeleteOutlineRound, TextSnippetRound, InfoOutlined } from '@vicons/material'
+  MarkEmailReadRound, MarkEmailUnreadRound, MoreHorizRound, DeleteOutlineRound, TextSnippetRound, InfoOutlined,
+  ArrowBackIosNewFilled, ArrowForwardIosFilled, ContentCopyOutlined } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
 import { getDownloadEmlUrl } from '../utils/email-parser';
@@ -15,6 +17,8 @@ const { preferShowTextMail, useIframeShowMail, useUTCDate, isDark, autoLoadRemot
 
 const { t } = useScopedI18n('components.MailContentRenderer')
 const themeVars = useThemeVars();
+const message = useMessage();
+const { toClipboard } = useClipboard();
 const replyColor = computed(() => isDark.value ? themeVars.value.infoColor : themeVars.value.infoColorPressed);
 const neutralActionColor = computed(() =>
   `color-mix(in srgb, ${themeVars.value.textColor2} 50%, ${themeVars.value.textColor3})`);
@@ -67,8 +71,52 @@ const props = defineProps({
   onUpdateMailReadStatus: {
     type: Function,
     default: () => { }
+  },
+  showSubject: {
+    type: Boolean,
+    default: true
+  },
+  canPrev: {
+    type: Boolean,
+    default: false
+  },
+  canNext: {
+    type: Boolean,
+    default: false
+  },
+  onPrev: {
+    type: Function,
+    default: null
+  },
+  onNext: {
+    type: Function,
+    default: null
+  },
+  onBack: {
+    type: Function,
+    default: null
   }
 });
+
+const authCode = computed(() => {
+  try {
+    const data = typeof props.mail.metadata === 'string'
+      ? JSON.parse(props.mail.metadata)
+      : props.mail.metadata;
+    return data?.ai_extract?.type === 'auth_code' ? (data.ai_extract.result || data.ai_extract.code || '') : '';
+  } catch {
+    return '';
+  }
+});
+
+const copyCode = async () => {
+  try {
+    await toClipboard(authCode.value);
+    message.success(t('copySuccess'));
+  } catch {
+    message.error(t('copyFailed'));
+  }
+};
 
 const showTextMail = ref(preferShowTextMail.value);
 const showAttachments = ref(false);
@@ -176,6 +224,67 @@ const handleSaveToS3 = async (filename, blob) => {
 
 <template>
   <div class="mail-content-renderer">
+    <div class="mail-head-row">
+      <h3 v-if="showSubject" class="mail-subject">{{ mail.subject }}</h3>
+      <div class="mail-head-actions">
+        <n-button v-if="onBack" tertiary @click="onBack">
+          <template #icon><n-icon :component="ArrowBackIosNewFilled" /></template>
+          {{ t('backToList') }}
+        </n-button>
+        <n-button v-if="onPrev" tertiary :disabled="!canPrev" @click="onPrev">
+          <template #icon><n-icon :component="ArrowBackIosNewFilled" /></template>
+          {{ t('prevMail') }}
+        </n-button>
+        <n-button v-if="onNext" tertiary :disabled="!canNext" icon-placement="right" @click="onNext">
+          <template #icon><n-icon :component="ArrowForwardIosFilled" /></template>
+          {{ t('nextMail') }}
+        </n-button>
+        <n-popover v-model:show="showMoreActions" trigger="click" placement="bottom-end" :show-arrow="false">
+          <template #trigger>
+            <n-button ref="moreActionsButton" tertiary :title="t('moreActions')" :aria-label="t('moreActions')"
+              :aria-expanded="showMoreActions" @keydown.esc.stop.prevent="closeMoreActions">
+              <template #icon><n-icon :component="MoreHorizRound" /></template>
+              {{ t('more') }}
+            </n-button>
+          </template>
+          <div class="mail-more-actions" @keydown.esc.stop.prevent="closeMoreActions">
+            <n-button v-if="showReply" block quaternary size="small" @click="handleForward">
+              <template #icon><n-icon :component="ForwardFilled" /></template>
+              {{ t('forward') }}
+            </n-button>
+            <n-button v-if="mail.attachments?.length" block quaternary size="small" @click="handleViewAttachments">
+              <template #icon><n-icon :component="AttachFileRound" /></template>
+              {{ t('attachments') }} ({{ mail.attachments.length }})
+            </n-button>
+            <n-button ref="downloadMailButton" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
+              :href="getDownloadEmlUrl(mail.raw)" @click="closeMoreActions">
+              <template #icon><n-icon :component="CloudDownloadRound" /></template>
+              {{ t('downloadMail') }}
+            </n-button>
+            <n-button v-if="enableMailReadStatus" block quaternary size="small" :loading="readStatusUpdating"
+              @click="handleUpdateMailReadStatus">
+              <template #icon>
+                <n-icon :component="mail.is_unread === 1 ? MarkEmailReadRound : MarkEmailUnreadRound" />
+              </template>
+              {{ mail.is_unread === 1 ? t('markAsRead') : t('markAsUnread') }}
+            </n-button>
+            <n-button block quaternary size="small" @click="toggleTextMail">
+              <template #icon><n-icon :component="TextSnippetRound" /></template>
+              {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
+            </n-button>
+            <n-button block quaternary size="small" @click="openFullscreen">
+              <template #icon><n-icon :component="FullscreenRound" /></template>
+              {{ t('fullscreen') }}
+            </n-button>
+            <n-button block quaternary size="small" @click="openMailDetails">
+              <template #icon><n-icon :component="InfoOutlined" /></template>
+              {{ t('mailDetails') }}
+            </n-button>
+          </div>
+        </n-popover>
+      </div>
+    </div>
+
     <div class="mail-details">
       <div class="mail-address">
         <n-text depth="3" class="mail-address-label">{{ t('from') }}</n-text>
@@ -189,75 +298,6 @@ const handleSaveToS3 = async (filename, blob) => {
         <n-text depth="3">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</n-text>
       </div>
     </div>
-    <n-flex class="mail-actions" align="center" justify="space-between" :size="4">
-      <n-space v-if="showReply || mail.attachments?.length" align="center" :size="4">
-        <n-button v-if="showReply" size="small" quaternary type="info" :color="replyColor" @click="handleReply">
-          <template #icon><n-icon :component="ReplyFilled" /></template>
-          {{ t('reply') }}
-        </n-button>
-        <n-button v-if="showReply" size="small" quaternary :color="neutralActionColor" @click="handleForward">
-          <template #icon><n-icon :component="ForwardFilled" /></template>
-          {{ t('forward') }}
-        </n-button>
-        <n-button v-if="mail.attachments?.length" size="small" quaternary :color="neutralActionColor"
-          :title="t('attachments')" :aria-label="t('attachments')" @click="handleViewAttachments">
-          <template #icon><n-icon :component="AttachFileRound" /></template>
-          <n-space align="center" :size="4">
-            <span>{{ t('attachments') }}</span>
-            <n-badge :value="mail.attachments.length" :color="themeVars.tagColor" />
-          </n-space>
-        </n-button>
-      </n-space>
-      <div class="mail-secondary-actions">
-        <n-space align="center" :wrap="false" :size="4">
-          <n-popover v-model:show="showMoreActions" trigger="click" placement="bottom-end" :show-arrow="false">
-            <template #trigger>
-              <n-button ref="moreActionsButton" size="small" quaternary :color="neutralActionColor" :title="t('moreActions')" :aria-label="t('moreActions')"
-                :aria-expanded="showMoreActions" @keydown.esc.stop.prevent="closeMoreActions">
-                <template #icon><n-icon :component="MoreHorizRound" /></template>
-                {{ t('more') }}
-              </n-button>
-            </template>
-            <div class="mail-more-actions" @keydown.esc.stop.prevent="closeMoreActions">
-              <n-button ref="downloadMailButton" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
-                :href="getDownloadEmlUrl(mail.raw)" @click="closeMoreActions">
-                <template #icon><n-icon :component="CloudDownloadRound" /></template>
-                {{ t('downloadMail') }}
-              </n-button>
-              <n-button v-if="enableMailReadStatus" block quaternary size="small" :loading="readStatusUpdating"
-                @click="handleUpdateMailReadStatus">
-                <template #icon>
-                  <n-icon :component="mail.is_unread === 1 ? MarkEmailReadRound : MarkEmailUnreadRound" />
-                </template>
-                {{ mail.is_unread === 1 ? t('markAsRead') : t('markAsUnread') }}
-              </n-button>
-              <n-button block quaternary size="small" @click="toggleTextMail">
-                <template #icon><n-icon :component="TextSnippetRound" /></template>
-                {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
-              </n-button>
-              <n-button block quaternary size="small" @click="openFullscreen">
-                <template #icon><n-icon :component="FullscreenRound" /></template>
-                {{ t('fullscreen') }}
-              </n-button>
-              <n-button block quaternary size="small" @click="openMailDetails">
-                <template #icon><n-icon :component="InfoOutlined" /></template>
-                {{ t('mailDetails') }}
-              </n-button>
-            </div>
-          </n-popover>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
-            <template #trigger>
-              <n-button size="small" quaternary type="error" :color="deleteColor" :title="t('delete')" :aria-label="t('delete')">
-                <template #icon><n-icon :component="DeleteOutlineRound" /></template>
-                {{ t('delete') }}
-              </n-button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
-        </n-space>
-      </div>
-    </n-flex>
-
     <!-- 外部资源阻断提示 -->
     <n-alert v-if="processedMail.blocked" type="warning" :show-icon="false" :bordered="false"
       class="remote-images-banner">
@@ -283,18 +323,23 @@ const handleSaveToS3 = async (filename, blob) => {
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
     </div>
 
-    <!-- 底部操作行：锚定面板底部，替代内容结束后的空白。
-         下载/全屏始终可用；回复/转发/删除按站点开关显示 -->
-    <div class="mail-actions-bottom">
-      <n-button v-if="showReply" type="primary" @click="handleReply">{{ t('reply') }}</n-button>
-      <n-button v-if="showReply" tertiary @click="handleForward">{{ t('forward') }}</n-button>
-      <n-button tag="a" target="_blank" tertiary :download="mail.id + '.eml'" :href="getDownloadEmlUrl(mail.raw)">
-        {{ t('downloadMail') }}
+    <!-- 底部操作行（预览版式）：复制验证码 / 回复 / 删除，
+         其余操作收进右上角「更多」菜单 -->
+    <div v-if="authCode || showReply || enableUserDeleteEmail" class="mail-actions-bottom">
+      <n-button v-if="authCode" type="primary" @click="copyCode">
+        <template #icon><n-icon :component="ContentCopyOutlined" /></template>
+        {{ t('copyCode') }}
       </n-button>
-      <n-button tertiary @click="openFullscreen">{{ t('fullscreen') }}</n-button>
+      <n-button v-if="showReply" tertiary @click="handleReply">
+        <template #icon><n-icon :component="ReplyFilled" /></template>
+        {{ t('reply') }}
+      </n-button>
       <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
         <template #trigger>
-          <n-button type="error" tertiary>{{ t('delete') }}</n-button>
+          <n-button class="mail-delete-btn">
+            <template #icon><n-icon :component="DeleteOutlineRound" /></template>
+            {{ t('delete') }}
+          </n-button>
         </template>
         {{ t('deleteMailTip') }}
       </n-popconfirm>
@@ -377,13 +422,40 @@ const handleSaveToS3 = async (filename, blob) => {
   min-width: 0;
 }
 
+.mail-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mail-subject {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.mail-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
 .mail-actions-bottom {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 2px solid var(--nb-divider, #ece1bd);
+  border-top: 3px dashed var(--nb-line, #111111);
+}
+
+.mail-delete-btn {
+  background: var(--nb-pink, #ff6fa5) !important;
 }
 
 .mail-details {
@@ -444,8 +516,10 @@ const handleSaveToS3 = async (filename, blob) => {
 
 .mail-content {
   margin-top: 12px;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   overflow-x: auto;
 }
 

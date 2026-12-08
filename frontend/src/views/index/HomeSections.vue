@@ -51,7 +51,7 @@ const toggleFaq = (key) => {
             <div class="section-bar section-bar--mint" id="home-features-title">{{ t('featuresTitle') }}</div>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon feature-icon--blue">
+                    <div class="feature-icon feature-icon--yellow">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10" />
@@ -61,23 +61,22 @@ const toggleFaq = (key) => {
                     </div>
                     <div class="feature-title">{{ t('featureDomainsTitle') }}</div>
                     <p class="feature-desc">{{ t('featureDomainsDesc') }}</p>
-                    <div class="feature-domains">
-                        <n-tag v-for="domain in domains" :key="domain" size="small" type="info">{{ domain }}</n-tag>
-                    </div>
+                    <ul class="domain-list">
+                        <li v-for="domain in domains" :key="domain">{{ domain }}</li>
+                    </ul>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon feature-icon--yellow">
+                    <div class="feature-icon feature-icon--pink">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="16 18 22 12 16 6" />
-                            <polyline points="8 6 2 12 8 18" />
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
                     </div>
                     <div class="feature-title">{{ t('featureCodeTitle') }}</div>
                     <p class="feature-desc">{{ t('featureCodeDesc') }}</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon feature-icon--pink">
+                    <div class="feature-icon feature-icon--mint">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -87,7 +86,7 @@ const toggleFaq = (key) => {
                     <p class="feature-desc">{{ t('featurePrivacyDesc') }}</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon feature-icon--mint">
+                    <div class="feature-icon feature-icon--blue">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M22 2L11 13" />
@@ -96,10 +95,7 @@ const toggleFaq = (key) => {
                     </div>
                     <div class="feature-title">{{ t('featureTgTitle') }}</div>
                     <p class="feature-desc">{{ t('featureTgDesc') }}</p>
-                    <n-button tag="a" href="https://t.me/dawn_shotmail" target="_blank" rel="noopener noreferrer"
-                        size="small" tertiary type="success">
-                        t.me/dawn_shotmail
-                    </n-button>
+                    <a class="feature-link" href="https://t.me/dawn_shotmail" target="_blank" rel="noopener noreferrer">t.me/dawn_shotmail</a>
                 </div>
             </div>
         </section>
@@ -231,11 +227,38 @@ const toggleFaq = (key) => {
     justify-content: center;
     width: 46px;
     height: 46px;
-    border: 3px solid var(--nb-line, #111111);
+    border: 2.5px solid var(--nb-line, #111111);
     border-radius: 12px;
-    box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
     color: #111111;
     margin-bottom: 12px;
+}
+
+.domain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.domain-list li {
+    padding: 6px 0;
+    border-bottom: 2px dashed rgba(17, 17, 17, 0.35);
+    overflow-wrap: anywhere;
+}
+
+.domain-list li:last-child {
+    border-bottom: none;
+}
+
+.feature-link {
+    font-weight: 800;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--nb-yellow, #ffd21f);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
 }
 
 .feature-icon svg {
