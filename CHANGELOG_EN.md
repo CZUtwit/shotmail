@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- style: |UI| remove the mobile bottom action bar (copy address / refresh inbox) per user request, with its tracking code and footer clearance
+
 - fix: |UI| mobile bottom action bar drifted while scrolling in iOS Safari: teleported to body and pinned to the visual viewport bottom via visualViewport tracking
 
 - style: |UI| UI UX Pro Max audit fixes: tertiary text and placeholder contrast meet WCAG AA (>=4.5:1), 44px touch buttons, larger close-button hit areas, footer and Telegram link tap heights, 13px mail summary text, FAQ keyboard focus ring
