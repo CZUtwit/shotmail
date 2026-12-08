@@ -2633,6 +2633,30 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Telegram": {
+    "announcePin": {
+      "en": "Pin in group",
+      "zh": "在群里置顶"
+    },
+    "announcePlaceholder": {
+      "en": "Write the announcement here. Links are sent as plain text.",
+      "zh": "在这里写通告内容，链接会以纯文本发送"
+    },
+    "announceText": {
+      "en": "Announcement",
+      "zh": "通告内容"
+    },
+    "announceTextRequired": {
+      "en": "Announcement text is required",
+      "zh": "请先填写通告内容"
+    },
+    "announceToGroup": {
+      "en": "Post to group",
+      "zh": "发到群里"
+    },
+    "announceToSubscribers": {
+      "en": "Broadcast to subscribers",
+      "zh": "群发订阅者"
+    },
     "antiSpamBlockExternalTgLinks": {
       "en": "Delete External Telegram Links",
       "zh": "删除外部 Telegram 链接"
@@ -2661,6 +2685,10 @@ export const MESSAGE_REGISTRY = {
       "en": "Enable Group Human Verification",
       "zh": "启用群组人机验证"
     },
+    "enableJoinNewsGate": {
+      "en": "Require Following the Announcement Bot to Join",
+      "zh": "入群需先关注通告机器人"
+    },
     "enableTelegramAllowList": {
       "en": "Enable Telegram Allow List(Manually input Chat ID)",
       "zh": "启用 Telegram 白名单(手动输入 Chat ID, 回车增加)"
@@ -2681,6 +2709,10 @@ export const MESSAGE_REGISTRY = {
       "en": "When enabled, users requesting to join a group where the bot is an administrator must answer a math question in a private chat with the bot. Correct answers are approved automatically; wrong answers or timeouts decline the request. The group must enable \"Approve new members\" and the bot needs the invite-users permission.",
       "zh": "开启后，用户申请加入机器人为管理员的群组时，需先在与机器人的私聊中答对一道算术题，答对自动批准入群，答错或超时将拒绝申请。群组需开启「新成员需管理员批准」，机器人需拥有邀请用户权限。"
     },
+    "joinNewsGateTip": {
+      "en": "When enabled (together with group verification), join requesters must first follow the announcement bot (/start to subscribe), then answer the math question. Requires TELEGRAM_NEWS_BOT_TOKEN and an initialized announcement bot; the username is filled in automatically after init.",
+      "zh": "开启后（需同时开启群组人机验证），申请入群的用户须先关注通告机器人（发送 /start 订阅），再答算术题。需要已配置 TELEGRAM_NEWS_BOT_TOKEN 并初始化通告机器人，初始化后用户名会自动填入。"
+    },
     "init": {
       "en": "Init",
       "zh": "初始化"
@@ -2693,9 +2725,45 @@ export const MESSAGE_REGISTRY = {
       "en": "Telegram Mini App URL",
       "zh": "电报小程序 URL(请输入你部署的电报小程序网页地址)"
     },
+    "newsBotTitle": {
+      "en": "Announcement Bot",
+      "zh": "通告机器人"
+    },
+    "newsBotUsername": {
+      "en": "Announcement Bot Username",
+      "zh": "通告机器人用户名"
+    },
+    "newsBotUsernamePlaceholder": {
+      "en": "e.g. ShotMailNewsBot (filled automatically after init)",
+      "zh": "例如 ShotMailNewsBot（初始化后自动填入）"
+    },
+    "newsGroupChatId": {
+      "en": "Announcement Group Chat ID",
+      "zh": "通告群组 Chat ID"
+    },
+    "newsGroupChatIdPlaceholder": {
+      "en": "Filled automatically when the announcement bot joins the group",
+      "zh": "通告机器人加入群组后自动填入"
+    },
+    "newsInit": {
+      "en": "Init Announcement Bot",
+      "zh": "初始化通告机器人"
+    },
+    "newsPinAnnouncement": {
+      "en": "Pin Announcements in Group",
+      "zh": "通告在群里置顶"
+    },
+    "newsStatus": {
+      "en": "Announcement Bot Status",
+      "zh": "通告机器人状态"
+    },
     "save": {
       "en": "Save",
       "zh": "保存"
+    },
+    "sendAnnouncement": {
+      "en": "Send Announcement",
+      "zh": "发送通告"
     },
     "status": {
       "en": "Check Status",

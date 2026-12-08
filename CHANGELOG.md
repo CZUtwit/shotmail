@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- feat: |Telegram| 新增通告机器人：用户 /start 订阅后可在私聊收到项目通告，后台可一键群发订阅者并同步发到群组置顶；入群验证新增「先关注通告机器人」门槛（双重验证：关注 + 算术题），后台可开关
+
 - feat: |功能| 收信域名增至 5 个：新增 shotmail.pvf.cc、shotmail.kz.ci、shotmail.xyz.ci（均已实测收信与验证码提取）；1ove.ipv64.net、czu.ipv64.net 因上游委托故障移出域名列表
 
 - fix: |部署| 修 Deploy Frontend 工作流假绿灯：部署步的开关条件改从作业级环境变量判定，原先引用步骤级变量导致部署步被静默跳过、运行却显示成功（此前实际靠 Cloudflare Pages 的 Git 自动部署上线）

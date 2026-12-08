@@ -200,4 +200,15 @@ export type LocaleMessages = {
     TgVerifyExpiredMsg: string
     TgVerifyNotForYouMsg: string
     TgVerifyEnabledNoticeMsg: string
+    TgVerifyFollowRequiredMsg: string
+    TgVerifyFollowBtn: string
+    TgVerifyFollowDoneBtn: string
+    TgVerifyNotFollowedMsg: string
+    TgVerifyFollowOkMsg: string
+    TgNewsWelcomeMsg: string
+    TgNewsAlreadySubscribedMsg: string
+    TgNewsUnsubscribedMsg: string
+    TgNewsHelpMsg: string
+    TgNewsFollowContinuedMsg: string
+    TgNewsGroupReadyMsg: string
 }

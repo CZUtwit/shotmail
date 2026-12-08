@@ -23,6 +23,10 @@ export class TelegramSettings {
     antiSpamKeywords: string[];
     antiSpamBlockExternalTgLinks: boolean;
     antiSpamNewMemberLinkHours: number;
+    enableJoinNewsGate: boolean;
+    newsBotUsername: string;
+    newsGroupChatId: string;
+    newsPinAnnouncement: boolean;
 
     constructor(
         enableAllowList: boolean, allowList: string[], miniAppUrl: string,
@@ -35,7 +39,11 @@ export class TelegramSettings {
         enableGroupAntiSpam: boolean = true,
         antiSpamKeywords: string[] = [...DEFAULT_ANTISPAM_KEYWORDS],
         antiSpamBlockExternalTgLinks: boolean = true,
-        antiSpamNewMemberLinkHours: number = 24
+        antiSpamNewMemberLinkHours: number = 24,
+        enableJoinNewsGate: boolean = false,
+        newsBotUsername: string = "",
+        newsGroupChatId: string = "",
+        newsPinAnnouncement: boolean = true
     ) {
         this.enableAllowList = enableAllowList;
         this.allowList = allowList;
@@ -51,6 +59,10 @@ export class TelegramSettings {
         this.antiSpamKeywords = antiSpamKeywords;
         this.antiSpamBlockExternalTgLinks = antiSpamBlockExternalTgLinks;
         this.antiSpamNewMemberLinkHours = antiSpamNewMemberLinkHours;
+        this.enableJoinNewsGate = enableJoinNewsGate;
+        this.newsBotUsername = newsBotUsername;
+        this.newsGroupChatId = newsGroupChatId;
+        this.newsPinAnnouncement = newsPinAnnouncement;
     }
 }
 
@@ -90,12 +102,34 @@ export const normalizeTelegramSettings = (raw: Partial<TelegramSettings> | null 
         ? true
         : !!raw.antiSpamBlockExternalTgLinks;
     settings.antiSpamNewMemberLinkHours = clampInt(raw.antiSpamNewMemberLinkHours, 24, 0, 720);
+    settings.enableJoinNewsGate = !!raw.enableJoinNewsGate;
+    const newsUsername = typeof raw.newsBotUsername === "string"
+        ? raw.newsBotUsername.trim().replace(/^@/, "").slice(0, 32)
+        : "";
+    settings.newsBotUsername = /^[A-Za-z0-9_]{5,32}$/.test(newsUsername) ? newsUsername : "";
+    const newsGroupChatId = typeof raw.newsGroupChatId === "string" || typeof raw.newsGroupChatId === "number"
+        ? String(raw.newsGroupChatId).trim()
+        : "";
+    settings.newsGroupChatId = /^-?\d{1,20}$/.test(newsGroupChatId) ? newsGroupChatId : "";
+    settings.newsPinAnnouncement = raw.newsPinAnnouncement === undefined
+        ? true
+        : !!raw.newsPinAnnouncement;
     return settings;
 };
 
 export const loadTelegramSettings = async (c: Context<HonoCustomType>): Promise<TelegramSettings> => {
     const raw = await c.env.KV.get<Partial<TelegramSettings>>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
     return normalizeTelegramSettings(raw);
+};
+
+export const updateTelegramSettings = async (
+    c: Context<HonoCustomType>,
+    patch: Partial<TelegramSettings>
+): Promise<TelegramSettings> => {
+    const raw = await c.env.KV.get<Partial<TelegramSettings>>(CONSTANTS.TG_KV_SETTINGS_KEY, "json");
+    const settings = normalizeTelegramSettings({ ...(raw || {}), ...patch });
+    await c.env.KV.put(CONSTANTS.TG_KV_SETTINGS_KEY, JSON.stringify(settings));
+    return settings;
 };
 
 async function getTelegramSettings(c: Context<HonoCustomType>): Promise<Response> {

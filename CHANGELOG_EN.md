@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- feat: |Telegram| Add an announcement bot: users subscribe with /start to receive project announcements in private chat; the admin panel can broadcast to subscribers and post + pin to the group; join verification gains a follow-the-announcement-bot gate (dual check: follow + math question), toggleable in the admin panel
+
 - feat: |Feature| Receiving domains grow to five: shotmail.pvf.cc, shotmail.kz.ci and shotmail.xyz.ci added (mail delivery and code extraction verified); 1ove.ipv64.net and czu.ipv64.net removed after the upstream delegation outage
 
 - fix: |Deploy| Fix the Deploy Frontend workflow's false green: the deploy step guard now reads a job-level env var; it previously referenced a step-level var, so the deploy step was silently skipped while the run still reported success (the site was actually shipping via Cloudflare Pages Git auto-deploy)

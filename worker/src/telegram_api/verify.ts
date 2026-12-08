@@ -5,6 +5,7 @@ import { CONSTANTS } from "../constants";
 import i18n from "../i18n";
 import { LocaleMessages } from "../i18n/type";
 import { TelegramSettings, loadTelegramSettings } from "./settings";
+import { isNewsSubscriber } from "./news";
 
 type PendingVerification = {
     chatId: number;
@@ -15,6 +16,7 @@ type PendingVerification = {
     expiresAt: number;
     lang: string;
     chatTitle: string;
+    stage?: "awaiting_follow" | "awaiting_answer";
 };
 
 const VERIFY_KEY_PREFIX = `${CONSTANTS.TG_KV_PREFIX}:verify:`;
@@ -74,6 +76,33 @@ const buildKeyboard = (chatId: number, userId: number, options: number[]) =>
         options.slice(2, 4).map(opt => Markup.button.callback(String(opt), `vfy|${chatId}|${userId}|${opt}`)),
     ]);
 
+const buildQuestionText = (
+    msgs: LocaleMessages,
+    settings: TelegramSettings,
+    pending: PendingVerification,
+    expression: string
+): string => msgs.TgVerifyQuestionMsg
+    .replace("{chat}", pending.chatTitle)
+    .replace("{question}", expression)
+    .replace("{minutes}", String(settings.verifyTimeoutMinutes))
+    .replace("{attempts}", String(settings.verifyMaxAttempts));
+
+const startQuestionStage = async (
+    c: Context<HonoCustomType>,
+    telegram: Telegram,
+    settings: TelegramSettings,
+    pending: PendingVerification,
+    msgs: LocaleMessages
+): Promise<void> => {
+    const question = generateQuestion();
+    pending.answer = question.answer;
+    pending.stage = "awaiting_answer";
+    await c.env.KV.put(verifyKey(pending.chatId, pending.userId), JSON.stringify(pending), { expirationTtl: 86400 });
+    await telegram.sendMessage(pending.userChatId, buildQuestionText(msgs, settings, pending, question.expression), {
+        ...buildKeyboard(pending.chatId, pending.userId, question.options),
+    });
+};
+
 const declineAndCleanup = async (
     c: Context<HonoCustomType>,
     telegram: Telegram,
@@ -127,27 +156,38 @@ export const handleChatJoinRequest = async (
     const chatId = request.chat.id;
     const userId = request.from.id;
     const { msgs, lang } = getVerifyMessages(c, request.from.language_code);
-    const question = generateQuestion();
     const pending: PendingVerification = {
         chatId,
         userId,
         userChatId: request.user_chat_id,
-        answer: question.answer,
+        answer: 0,
         attempts: 0,
         expiresAt: Date.now() + settings.verifyTimeoutMinutes * 60 * 1000,
         lang,
         chatTitle: request.chat.title || "",
+        stage: "awaiting_answer",
     };
-    await c.env.KV.put(verifyKey(chatId, userId), JSON.stringify(pending), { expirationTtl: 86400 });
 
-    const text = msgs.TgVerifyQuestionMsg
-        .replace("{chat}", pending.chatTitle)
-        .replace("{question}", question.expression)
-        .replace("{minutes}", String(settings.verifyTimeoutMinutes))
-        .replace("{attempts}", String(settings.verifyMaxAttempts));
-    await telegram.sendMessage(request.user_chat_id, text, {
-        ...buildKeyboard(chatId, userId, question.options),
-    });
+    const gateActive = settings.enableJoinNewsGate
+        && !!settings.newsBotUsername
+        && !!c.env.TELEGRAM_NEWS_BOT_TOKEN;
+    if (gateActive && !(await isNewsSubscriber(c, userId))) {
+        pending.stage = "awaiting_follow";
+        await c.env.KV.put(verifyKey(chatId, userId), JSON.stringify(pending), { expirationTtl: 86400 });
+        const text = msgs.TgVerifyFollowRequiredMsg
+            .replace("{chat}", pending.chatTitle)
+            .replace("{bot}", settings.newsBotUsername)
+            .replace("{minutes}", String(settings.verifyTimeoutMinutes));
+        await telegram.sendMessage(request.user_chat_id, text, {
+            ...Markup.inlineKeyboard([
+                [Markup.button.url(msgs.TgVerifyFollowBtn, `https://t.me/${settings.newsBotUsername}?start=join`)],
+                [Markup.button.callback(msgs.TgVerifyFollowDoneBtn, `vfyfollow|${chatId}|${userId}`)],
+            ]),
+        });
+        return;
+    }
+
+    await startQuestionStage(c, telegram, settings, pending, msgs);
 };
 
 export const handleVerifyCallback = async (
@@ -155,7 +195,50 @@ export const handleVerifyCallback = async (
     ctx: TgContext
 ): Promise<void> => {
     const data = ctx.callbackQuery && "data" in ctx.callbackQuery ? ctx.callbackQuery.data : undefined;
-    if (!data?.startsWith("vfy|")) return;
+    if (!data) return;
+
+    if (data.startsWith("vfyfollow|")) {
+        const [, chatIdRaw, userIdRaw] = data.split("|");
+        const chatId = Number(chatIdRaw);
+        const userId = Number(userIdRaw);
+        if (!Number.isFinite(chatId) || !Number.isFinite(userId)) return;
+
+        const settings = await loadTelegramSettings(c);
+        const pending = await c.env.KV.get<PendingVerification>(verifyKey(chatId, userId), "json");
+        const msgs = pending
+            ? i18n.getMessages(pending.lang)
+            : getVerifyMessages(c, ctx.callbackQuery?.from.language_code).msgs;
+
+        if (ctx.callbackQuery?.from.id !== userId) {
+            await ctx.answerCbQuery(msgs.TgVerifyNotForYouMsg);
+            return;
+        }
+        if (!pending || pending.stage !== "awaiting_follow") {
+            await ctx.answerCbQuery(msgs.TgVerifyExpiredMsg);
+            return;
+        }
+        if (Date.now() > pending.expiresAt) {
+            await declineAndCleanup(c, ctx.telegram, pending);
+            await ctx.editMessageText(msgs.TgVerifyExpiredMsg);
+            await ctx.answerCbQuery(msgs.TgVerifyExpiredMsg);
+            return;
+        }
+        if (!(await isNewsSubscriber(c, userId))) {
+            await ctx.answerCbQuery(msgs.TgVerifyNotFollowedMsg, { show_alert: true });
+            return;
+        }
+        const question = generateQuestion();
+        pending.answer = question.answer;
+        pending.stage = "awaiting_answer";
+        await c.env.KV.put(verifyKey(chatId, userId), JSON.stringify(pending), { expirationTtl: 86400 });
+        await ctx.editMessageText(buildQuestionText(msgs, settings, pending, question.expression), {
+            ...buildKeyboard(chatId, userId, question.options),
+        });
+        await ctx.answerCbQuery(msgs.TgVerifyFollowOkMsg);
+        return;
+    }
+
+    if (!data.startsWith("vfy|")) return;
     const [, chatIdRaw, userIdRaw, optionRaw] = data.split("|");
     const chatId = Number(chatIdRaw);
     const userId = Number(userIdRaw);
@@ -181,6 +264,10 @@ export const handleVerifyCallback = async (
         await declineAndCleanup(c, ctx.telegram, pending);
         await ctx.editMessageText(msgs.TgVerifyExpiredMsg);
         await ctx.answerCbQuery(msgs.TgVerifyExpiredMsg);
+        return;
+    }
+    if (pending.stage === "awaiting_follow") {
+        await ctx.answerCbQuery(msgs.TgVerifyNotFollowedMsg, { show_alert: true });
         return;
     }
     if (option === pending.answer) {
@@ -213,6 +300,35 @@ export const handleVerifyCallback = async (
     await ctx.answerCbQuery(wrongText);
 };
 
+export const continueVerificationAfterFollow = async (
+    c: Context<HonoCustomType>,
+    telegram: Telegram,
+    userId: number
+): Promise<number> => {
+    const settings = await loadTelegramSettings(c);
+    if (!settings.enableGroupVerify) return 0;
+    let continued = 0;
+    let cursor: string | undefined;
+    do {
+        const list = await c.env.KV.list({ prefix: VERIFY_KEY_PREFIX, cursor, limit: 100 });
+        for (const key of list.keys) {
+            const pending = await c.env.KV.get<PendingVerification>(key.name, "json");
+            if (!pending || pending.userId !== userId || pending.stage !== "awaiting_follow") {
+                continue;
+            }
+            if (Date.now() > pending.expiresAt) {
+                await declineAndCleanup(c, telegram, pending);
+                continue;
+            }
+            const msgs = i18n.getMessages(pending.lang);
+            await startQuestionStage(c, telegram, settings, pending, msgs);
+            continued += 1;
+        }
+        cursor = list.list_complete ? undefined : list.cursor;
+    } while (cursor);
+    return continued;
+};
+
 export const registerVerifyHandlers = (c: Context<HonoCustomType>, bot: Telegraf): void => {
     bot.on("chat_join_request", async (ctx) => {
         try {
@@ -233,6 +349,19 @@ export const registerVerifyHandlers = (c: Context<HonoCustomType>, bot: Telegraf
                 await ctx.answerCbQuery();
             } catch (answerError) {
                 console.error(`Answer verify callback failed: ${answerError}`);
+            }
+        }
+    });
+
+    bot.action(/^vfyfollow\|/, async (ctx) => {
+        try {
+            await handleVerifyCallback(c, ctx);
+        } catch (error) {
+            console.error(`Verify follow callback failed: ${error}`);
+            try {
+                await ctx.answerCbQuery();
+            } catch (answerError) {
+                console.error(`Answer verify follow callback failed: ${answerError}`);
             }
         }
     });

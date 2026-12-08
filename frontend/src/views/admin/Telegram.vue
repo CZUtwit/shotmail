@@ -36,6 +36,65 @@ const init = async () => {
     }
 }
 
+const newsStatus = ref({
+    fetched: false,
+})
+
+const fetchNewsStatus = async () => {
+    try {
+        const res = await api.fetch(`/admin/telegram/news/status`)
+        Object.assign(newsStatus.value, res)
+        newsStatus.value.fetched = true
+    } catch (error) {
+        message.error((error as Error).message || "error");
+    }
+}
+
+const initNews = async () => {
+    try {
+        await api.fetch(`/admin/telegram/news/init`, {
+            method: 'POST',
+        })
+        message.success(t('successTip'))
+        await getSettings();
+        await fetchNewsStatus();
+    } catch (error) {
+        message.error((error as Error).message || "error");
+    }
+}
+
+const announceText = ref('')
+const announceToSubscribers = ref(true)
+const announceToGroup = ref(true)
+const announcePin = ref(true)
+const announceResult = ref<Record<string, unknown> | null>(null)
+const announcing = ref(false)
+
+const sendAnnouncement = async () => {
+    if (!announceText.value.trim()) {
+        message.error(t('announceTextRequired'))
+        return
+    }
+    announcing.value = true
+    try {
+        const res = await api.fetch(`/admin/telegram/news/announce`, {
+            method: 'POST',
+            body: JSON.stringify({
+                text: announceText.value,
+                toSubscribers: announceToSubscribers.value,
+                toGroup: announceToGroup.value,
+                pin: announcePin.value,
+            }),
+        })
+        announceResult.value = res
+        message.success(t('successTip'))
+    } catch (error) {
+        message.error((error as Error).message || "error");
+    } finally {
+        announcing.value = false
+    }
+}
+
 class TelegramSettings {
     enableAllowList: boolean;
     allowList: string[];
@@ -51,6 +110,10 @@ class TelegramSettings {
     antiSpamKeywords: string[] = [];
     antiSpamBlockExternalTgLinks: boolean = true;
     antiSpamNewMemberLinkHours: number = 24;
+    enableJoinNewsGate: boolean = false;
+    newsBotUsername: string = '';
+    newsGroupChatId: string = '';
+    newsPinAnnouncement: boolean = true;
 
     constructor(
         enableAllowList: boolean, allowList: string[], miniAppUrl: string,
@@ -184,6 +247,33 @@ onMounted(async () => {
                         :placeholder="t('verifyWelcomeMessagePlaceholder')"></n-input>
                 </n-form-item-row>
                 <br />
+                <n-form-item-row :label="t('enableJoinNewsGate')">
+                    <n-checkbox v-model:checked="settings.enableJoinNewsGate">
+                        {{ t('enable') }}
+                    </n-checkbox>
+                    <template #feedback>
+                        <n-text depth="3">
+                            {{ t('joinNewsGateTip') }}
+                        </n-text>
+                    </template>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('newsBotUsername')">
+                    <n-input v-model:value="settings.newsBotUsername"
+                        :placeholder="t('newsBotUsernamePlaceholder')"></n-input>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('newsGroupChatId')">
+                    <n-input v-model:value="settings.newsGroupChatId"
+                        :placeholder="t('newsGroupChatIdPlaceholder')"></n-input>
+                </n-form-item-row>
+                <br />
+                <n-form-item-row :label="t('newsPinAnnouncement')">
+                    <n-checkbox v-model:checked="settings.newsPinAnnouncement">
+                        {{ t('enable') }}
+                    </n-checkbox>
+                </n-form-item-row>
+                <br />
                 <n-form-item-row :label="t('enableGroupAntiSpam')">
                     <n-checkbox v-model:checked="settings.enableGroupAntiSpam">
                         {{ t('enable') }}
@@ -216,6 +306,39 @@ onMounted(async () => {
                         </template>
                     </n-select>
                 </n-form-item-row>
+            </n-card>
+            <n-card :bordered="false" embedded :title="t('newsBotTitle')">
+                <n-flex justify="end">
+                    <n-button @click="fetchNewsStatus" secondary>
+                        {{ t('newsStatus') }}
+                    </n-button>
+                    <n-button @click="initNews" type="primary">
+                        {{ t('newsInit') }}
+                    </n-button>
+                </n-flex>
+                <br />
+                <n-form-item-row :label="t('announceText')">
+                    <n-input v-model:value="announceText" type="textarea" :rows="5"
+                        :placeholder="t('announcePlaceholder')"></n-input>
+                </n-form-item-row>
+                <br />
+                <n-flex>
+                    <n-checkbox v-model:checked="announceToSubscribers">
+                        {{ t('announceToSubscribers') }}
+                    </n-checkbox>
+                    <n-checkbox v-model:checked="announceToGroup">
+                        {{ t('announceToGroup') }}
+                    </n-checkbox>
+                    <n-checkbox v-model:checked="announcePin">
+                        {{ t('announcePin') }}
+                    </n-checkbox>
+                </n-flex>
+                <br />
+                <n-button @click="sendAnnouncement" type="primary" :loading="announcing">
+                    {{ t('sendAnnouncement') }}
+                </n-button>
+                <pre v-if="announceResult">{{ JSON.stringify(announceResult, null, 2) }}</pre>
+                <pre v-if="newsStatus.fetched">{{ JSON.stringify(newsStatus, null, 2) }}</pre>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>
         </n-card>

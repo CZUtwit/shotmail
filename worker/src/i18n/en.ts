@@ -202,6 +202,17 @@ const messages: LocaleMessages = {
     TgVerifyExpiredMsg: "⌛ Verification timed out. Your join request has been declined. Please request again if you still want to join.",
     TgVerifyNotForYouMsg: "This question is not for you.",
     TgVerifyEnabledNoticeMsg: "🛡️ Human verification is on: new members must pass a quick check before their join request is approved.",
+    TgVerifyFollowRequiredMsg: "📬 Follow the announcement bot first\nYou requested to join \"{chat}\". Please follow our announcement bot @{bot} first, then come back and tap \"I followed\" to continue with the verification question.\n\n⏰ Please finish within {minutes} minutes, or your request will be declined.",
+    TgVerifyFollowBtn: "Follow announcement bot",
+    TgVerifyFollowDoneBtn: "I followed, continue",
+    TgVerifyNotFollowedMsg: "We can't see your follow yet. Tap the button above, open the announcement bot and press Start, then tap this button again.",
+    TgVerifyFollowOkMsg: "Followed! Now the question 👇",
+    TgNewsWelcomeMsg: "📬 Subscribed!\n\nShotMail announcements — new domains, feature updates and maintenance notices — will arrive here first.\n\nSend /stop anytime to unsubscribe.",
+    TgNewsAlreadySubscribedMsg: "You're already subscribed 📬\n\nNew announcements will arrive here first. Send /stop to unsubscribe.",
+    TgNewsUnsubscribedMsg: "Unsubscribed. Send /start anytime to subscribe again.",
+    TgNewsHelpMsg: "📬 ShotMail announcement bot\n\n/start Subscribe\n/stop Unsubscribe\n/help Show help\n\nWebsite: https://shotmail.pages.dev",
+    TgNewsFollowContinuedMsg: "Followed ✅ Continuing your join verification — please head back to the verification bot to answer the question.",
+    TgNewsGroupReadyMsg: "📬 Announcement bot is ready: project announcements will be posted and pinned here. Follow the announcement bot to also get them in private chat.",
 }
 
 export default messages;

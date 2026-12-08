@@ -202,6 +202,17 @@ const messages: LocaleMessages = {
     TgVerifyExpiredMsg: "⌛ 验证已超时，你的入群申请已被拒绝。如需加入，请重新申请。",
     TgVerifyNotForYouMsg: "这道题不是给你的哦",
     TgVerifyEnabledNoticeMsg: "🛡️ 人机验证已开启：新成员申请入群时需先完成一道简单验证，答对后自动批准。",
+    TgVerifyFollowRequiredMsg: "📬 先关注通告机器人\n你申请加入「{chat}」。入群前请先关注官方通告机器人 @{bot}，关注后回来点「我已关注」继续答题验证。\n\n⏰ 请在 {minutes} 分钟内完成，超时将拒绝入群申请。",
+    TgVerifyFollowBtn: "关注通告机器人",
+    TgVerifyFollowDoneBtn: "我已关注，继续验证",
+    TgVerifyNotFollowedMsg: "还没检测到关注哦，请先点上方按钮打开通告机器人并点「开始」，再回来点这个按钮。",
+    TgVerifyFollowOkMsg: "关注成功，来答题吧 👇",
+    TgNewsWelcomeMsg: "📬 订阅成功！\n\n以后 ShotMail 的新域名、功能更新与维护通知都会第一时间发到这里。\n\n发送 /stop 可随时退订。",
+    TgNewsAlreadySubscribedMsg: "你已经订阅过啦 📬\n\n有新通告会第一时间发到这里。发送 /stop 可退订。",
+    TgNewsUnsubscribedMsg: "已退订，不会再收到通告。想重新订阅随时发送 /start。",
+    TgNewsHelpMsg: "📬 ShotMail 通告机器人\n\n/start 订阅通告\n/stop 退订\n/help 查看帮助\n\n官网：https://shotmail.pages.dev",
+    TgNewsFollowContinuedMsg: "关注成功 ✅ 正在为你继续入群验证，请回到验证机器人的对话完成答题。",
+    TgNewsGroupReadyMsg: "📬 通告机器人已就绪：以后项目通告会发到这里并置顶，关注通告机器人还能第一时间在私聊收到。",
 }
 
 export default messages;

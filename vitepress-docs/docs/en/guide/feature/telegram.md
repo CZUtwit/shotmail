@@ -131,6 +131,26 @@ A regular member's message is deleted when it matches any rule (administrator an
 
 Edited messages are checked against the same rules.
 
+## Announcement Bot
+
+The announcement bot is a second bot, separate from the main bot, used to publish project announcements: users subscribe with `/start` and receive announcements in private chat; when the admin sends one from the panel, it is broadcast to all subscribers and posted to the group with a pin.
+
+### Setup
+
+1. Create another bot in BotFather with `/newbot` (e.g. `ShotMailNewsBot`), enable Allow Groups (`/setjoingroups` -> Enable); Group Privacy can stay on.
+2. Store the new bot token as the Worker secret `TELEGRAM_NEWS_BOT_TOKEN`.
+3. In the admin `Settings` -> `Telegram` page, click `Init Announcement Bot`. The webhook is registered at `https://<webhook domain>/telegram/news/webhook` and the announcement bot username is filled in automatically.
+4. Add the announcement bot to the group as an administrator with the `Pin messages` permission. The group chat ID is recorded automatically when the bot joins (it can also be filled in manually).
+5. Send an announcement: write it in the `Announcement Bot` section of the Telegram settings page, choose `Broadcast to subscribers` / `Post to group` / `Pin in group`, and click `Send Announcement`. The result shows success/failure counts; subscribers who blocked the bot are removed automatically.
+
+### Require Following the Announcement Bot to Join
+
+With `Require Following the Announcement Bot to Join` enabled (together with group human verification), join requesters must first follow the announcement bot (subscribe with `/start`), then answer the math question — a dual check:
+
+- Users who have not followed yet get a guide message; after following, they tap `I followed` to continue, and the verification also continues automatically on follow.
+- Existing subscribers go straight to the question; unfinished verifications are declined on timeout as usual.
+- Users who unsubscribe (`/stop`) must follow again before a new join request; existing group members are not affected.
+
 ## Mini App
 
 Can be deployed via command line or UI interface
