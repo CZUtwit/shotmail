@@ -536,6 +536,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
+    "autoRefresh": {
+      "en": "Auto Refresh",
+      "zh": "自动刷新"
+    },
+    "refreshAfter": {
+      "en": "Refresh in {msg}s",
+      "zh": "{msg}秒后自动刷新"
+    },
     "copyAddress": {
       "en": "Copy address",
       "zh": "复制地址"
@@ -698,6 +706,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Header": {
+    "subtitle": {
+      "en": "SHOTMAIL · Temporary email",
+      "zh": "SHOTMAIL · 临时邮箱"
+    },
     "admin": {
       "en": "Admin Console",
       "zh": "管理后台"
@@ -1748,6 +1760,14 @@ export const MESSAGE_REGISTRY = {
     "addressLabel": {
       "en": "Temporary email address",
       "zh": "临时邮箱地址"
+    },
+    "currentDomain": {
+      "en": "Current domain",
+      "zh": "当前域名"
+    },
+    "addressNote": {
+      "en": "Paste the address where you sign up — verification mail arrives here in real time. Addresses do not expire automatically.",
+      "zh": "把地址填到注册处，验证码会实时到达这里；地址不会自动过期。"
     },
     "addressCredential": {
       "en": "Mail Address Credential",

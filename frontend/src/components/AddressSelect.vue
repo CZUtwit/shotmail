@@ -221,7 +221,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 </script>
 
 <template>
-    <n-flex class="address-row" align="center" justify="center" :wrap="true">
+    <n-flex class="address-row" align="center" justify="center" :wrap="false">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
@@ -238,10 +238,51 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
     gap: 12px;
 }
 
+@media (max-width: 767px) {
+    .address-row {
+        flex-wrap: wrap !important;
+    }
+}
+
 .address-select {
-    min-width: 220px;
-    max-width: 420px;
-    flex: 1 1 220px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Preview frame: cream mono capsule with a green presence dot. */
+.address-select :deep(.n-base-selection) {
+    background: var(--nb-cream, #fff6db) !important;
+    border-radius: 999px;
+}
+
+/* The current address rides in the placeholder slot; keep it dark. */
+.address-select :deep(.n-base-selection-placeholder) {
+    color: #111111;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+}
+
+.address-select :deep(.n-base-selection__border),
+.address-select :deep(.n-base-selection__state-border) {
+    border-radius: 999px;
+}
+
+.address-select :deep(.n-base-selection-label) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+}
+
+.address-select :deep(.n-base-selection-label)::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid var(--nb-line, #111111);
+    margin-right: 8px;
+    vertical-align: middle;
+    flex: 0 0 auto;
 }
 
 .address-copy {

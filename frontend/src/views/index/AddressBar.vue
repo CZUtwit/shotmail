@@ -42,12 +42,12 @@ onMounted(async () => {
             <n-skeleton style="height: 50vh" />
         </n-card>
         <div v-else-if="settings.address">
-            <n-alert type="info" :show-icon="false" :bordered="false">
-                <div class="address-bar-row">
-                    <div class="address-bar-label">
-                        <span class="address-bar-label-text">{{ t('addressLabel') }}</span>
-                        <n-tag v-if="currentDomain" type="success" size="small">@{{ currentDomain }}</n-tag>
-                    </div>
+            <div class="address-card">
+                <div class="address-side">
+                    <span class="address-bar-label-text">{{ t('addressLabel') }}</span>
+                    <span v-if="currentDomain" class="address-domain-capsule">{{ t('currentDomain') }} · @{{ currentDomain }}</span>
+                </div>
+                <div class="address-main">
                     <AddressSelect class="address-bar-select">
                         <template #actions>
                             <n-button class="address-manage" size="small" tertiary type="primary"
@@ -58,7 +58,8 @@ onMounted(async () => {
                         </template>
                     </AddressSelect>
                 </div>
-            </n-alert>
+            </div>
+            <p class="address-note">{{ t('addressNote') }}</p>
         </div>
         <div v-else-if="isTelegram">
             <TelegramAddress />
@@ -120,18 +121,26 @@ onMounted(async () => {
     white-space: nowrap;
 }
 
-/* label + domain chip fill the bar's previously empty left side */
-.address-bar-row {
+/* Preview frame: white card, left rail with label + domain capsule,
+   dashed divider, full-width address capsule on the right. */
+.address-card {
     display: flex;
     align-items: center;
-    gap: 14px;
+    background: var(--nb-surface, #ffffff);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 16px;
+    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    padding: 16px 18px;
+    margin: 20px 0 10px;
 }
 
-.address-bar-label {
-    flex: 0 0 auto;
+.address-side {
+    flex: 0 0 24%;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
+    padding-right: 16px;
+    min-width: 0;
 }
 
 .address-bar-label-text {
@@ -140,14 +149,63 @@ onMounted(async () => {
     white-space: nowrap;
 }
 
+.address-domain-capsule {
+    align-self: flex-start;
+    background: var(--nb-mint, #7fe7d2);
+    border: 2.5px solid var(--nb-line, #111111);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.address-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-left: 3px dashed var(--nb-line, #111111);
+    padding-left: 16px;
+}
+
 .address-bar-select {
     flex: 1 1 auto;
     min-width: 0;
 }
 
+.address-note {
+    margin: 0 2px 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #333333;
+}
+
 @media (max-width: 767px) {
-    .address-bar-label {
-        display: none;
+    .address-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 16px;
+    }
+
+    .address-side {
+        flex: none;
+        flex-direction: row;
+        align-items: center;
+        padding-right: 0;
+        padding-bottom: 12px;
+    }
+
+    .address-main {
+        border-left: none;
+        border-top: 3px dashed var(--nb-line, #111111);
+        padding-left: 0;
+        padding-top: 12px;
+    }
+
+    .address-main :deep(.address-row .n-button) {
+        flex: 1 1 auto;
     }
 }
 

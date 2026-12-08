@@ -231,11 +231,14 @@ onMounted(async () => {
     <div>
         <n-page-header>
             <template #title>
-                <h3>{{ openSettings.title || t('title') }}</h3>
+                <div class="header-title-block">
+                    <h3>{{ openSettings.title || t('title') }}</h3>
+                    <div class="header-subtitle">{{ t('subtitle') }}</div>
+                </div>
             </template>
             <template #avatar>
                 <div @click="logoClick">
-                    <n-avatar class="header-logo" src="/logo.png" />
+                    <n-avatar class="header-logo" :size="52" src="/logo.png" />
                 </div>
             </template>
             <template #extra>
@@ -320,6 +323,51 @@ onMounted(async () => {
     border-radius: 12px;
     box-shadow: 3px 3px 0 var(--nb-line, #111);
     overflow: hidden;
+}
+
+.header-title-block h3 {
+    margin: 0;
+    line-height: 1.15;
+}
+
+.header-subtitle {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+/* Preview frame: white capsule buttons with small hard shadows. */
+.header-extra :deep(.n-menu) {
+    background: transparent;
+}
+
+.header-extra :deep(.n-menu-item-content) {
+    padding: 0 4px !important;
+    background: transparent !important;
+}
+
+.header-extra :deep(.n-menu-item-content::before) {
+    background: transparent !important;
+}
+
+.header-extra :deep(.n-button) {
+    background: #ffffff !important;
+    border: 2.5px solid var(--nb-line, #111111);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--nb-line, #111111);
+    padding: 6px 14px;
+    font-weight: 800;
+    color: #111111;
+}
+
+.header-extra :deep(.n-button--primary-type) {
+    background: var(--nb-yellow, #ffd21f) !important;
+}
+
+.header-extra :deep(.header-version-button) {
+    background: #dce9ff !important;
 }
 
 :deep(.n-page-header) {

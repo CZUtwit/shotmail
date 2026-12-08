@@ -20,7 +20,7 @@ import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 import HomeSections from './index/HomeSections.vue';
 
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
+const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, autoRefresh, autoRefreshCountdown } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
 const isMobile = useIsMobile()
@@ -90,7 +90,6 @@ const queryMail = () => {
   mailBoxKey.value = Date.now();
 }
 
-const currentDomain = computed(() => settings.value.address?.split('@')[1] || '')
 
 const copyAddress = async () => {
   if (!settings.value.address) return;
@@ -134,10 +133,14 @@ onMounted(() => {
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
-        <template #suffix v-if="!isMobile">
+      <div v-if="settings.address" class="mail-card">
+      <n-tabs type="card" v-model:value="indexTab" :placement="globalTabplacement">
+        <template #suffix>
           <div class="tab-suffix">
-            <n-tag v-if="currentDomain" type="success" size="small">@{{ currentDomain }}</n-tag>
+            <div class="refresh-capsule">
+              <n-switch v-model:value="autoRefresh" size="small" />
+              <span>{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshCountdown }) : t('autoRefresh') }}</span>
+            </div>
             <n-button @click="useSimpleIndex = true" tertiary size="small">
               <template #icon>
                 <n-icon>
@@ -188,6 +191,7 @@ onMounted(() => {
           <About />
         </n-tab-pane>
       </n-tabs>
+      </div>
       <HomeSections />
       <div v-if="isMobile && settings.address" class="mobile-action-bar">
         <n-button type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
@@ -198,10 +202,40 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Preview frame: tabs + mailbox live inside one white card. */
+.mail-card {
+  background: var(--nb-surface, #ffffff);
+  border: 3px solid var(--nb-line, #111111);
+  border-radius: 16px;
+  box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+  padding: 14px 16px 16px;
+  margin-top: 16px;
+}
+
+.mail-card :deep(.n-tabs-nav) {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
 .tab-suffix {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.refresh-capsule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--nb-mint, #7fe7d2);
+  border: 2.5px solid var(--nb-line, #111111);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--nb-line, #111111);
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 /* mobile: copy/refresh stay reachable at the bottom while scrolling */
