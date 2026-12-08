@@ -288,7 +288,7 @@ const faqs = [
 .marquee-track {
     display: flex;
     width: max-content;
-    animation: marquee-scroll 22s linear infinite;
+    animation: marquee-scroll 34s linear infinite;
 }
 
 .marquee-text {

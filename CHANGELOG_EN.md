@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- feat: |UI| Add a temporary notice to the homepage marquee: 1ove.ipv64.net and czu.ipv64.net cannot receive mail during the domain delegation outage, use the other two domains; marquee slowed for readability
+
 - feat: |Feature| Enable verification-code extraction in local rule mode: incoming mail codes are detected and shown with a copy chip in the list and reader, mail content never leaves the Worker
 
 - fix: |Deploy| Docs site now auto-deploys when vitepress-docs or frontend changes merge to main; footer quick links gain a Documentation entry
