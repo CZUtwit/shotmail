@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- style: |UI| UI UX Pro Max audit fixes: tertiary text and placeholder contrast meet WCAG AA (>=4.5:1), 44px touch buttons, larger close-button hit areas, footer and Telegram link tap heights, 13px mail summary text, FAQ keyboard focus ring
+
 - style: |UI| Align mailbox area and details with the design preview (P1+P2): 32% split default, per-mail list cards, reader head row grouping previous/next/more, dashed bottom action row (copy code / reply / delete), toolbar hidden on empty inbox; feature-card icons and domain lists, footer underlined links and mono domain list, white full-bleed mobile action bar; uniform 40px button height and footer edge alignment
 
 - style: |UI| Align homepage frames with the design preview (P0): tabs and mailbox inside one white card with an auto-refresh capsule in the tab row; address bar becomes a white card with a left rail and full-width cream capsule; section bars span full width, FAQ becomes per-question cards, marquee becomes a plain strip; header gains a subtitle and white capsule buttons

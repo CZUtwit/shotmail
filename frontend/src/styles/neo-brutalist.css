@@ -117,6 +117,11 @@ html.nb-light .n-pagination .n-pagination-item{
   height: 40px;
   min-width: 40px;
 }
+/* close (x) buttons: keep a comfortable hit area */
+html.nb-light .n-base-close{
+  width: 32px;
+  height: 32px;
+}
 html.nb-light .n-button{
   border: 3px solid var(--nb-line) !important;
   border-radius: 12px !important;
@@ -612,9 +617,15 @@ html.nb-light .n-back-top{
     font-size: 13px;
   }
 
-  /* tappable buttons on touch screens */
+  /* tappable buttons on touch screens: 44px per platform guidance */
   html.nb-light .n-button:not(.n-button--text-type){
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  html.nb-light .n-base-close{
+    width: 40px;
+    height: 40px;
   }
 
   /* ---- swipeable tab bars (user center, mailbox, admin) ----
