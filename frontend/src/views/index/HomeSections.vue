@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 
@@ -22,6 +22,11 @@ const faqs = [
     { qKey: 'faq3Q', aKey: 'faq3A' },
     { qKey: 'faq4Q', aKey: 'faq4A' },
 ]
+
+const openFaq = ref('')
+const toggleFaq = (key) => {
+    openFaq.value = openFaq.value === key ? '' : key
+}
 </script>
 
 <template>
@@ -102,11 +107,18 @@ const faqs = [
         <!-- FAQ -->
         <section class="home-section" aria-labelledby="home-faq-title">
             <div class="section-bar section-bar--blue" id="home-faq-title">{{ t('faqTitle') }}</div>
-            <n-collapse class="faq-collapse">
-                <n-collapse-item v-for="faq in faqs" :key="faq.qKey" :title="t(faq.qKey)" :name="faq.qKey">
-                    <p class="faq-answer">{{ t(faq.aKey) }}</p>
-                </n-collapse-item>
-            </n-collapse>
+            <div class="faq-list">
+                <div v-for="faq in faqs" :key="faq.qKey" class="faq-card" :class="{ open: openFaq === faq.qKey }">
+                    <button type="button" class="faq-head" :aria-expanded="openFaq === faq.qKey"
+                        @click="toggleFaq(faq.qKey)">
+                        <span>{{ t(faq.qKey) }}</span>
+                        <span class="faq-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div v-if="openFaq === faq.qKey" class="faq-body">
+                        <p class="faq-answer">{{ t(faq.aKey) }}</p>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- Marquee -->
@@ -129,11 +141,14 @@ const faqs = [
 }
 
 .section-bar {
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
     border: 3px solid var(--nb-line, #111111);
     border-radius: 12px;
     box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
-    padding: 8px 18px;
+    padding: 10px 18px;
     font-weight: 900;
     font-size: 18px;
     color: #111111;
@@ -270,6 +285,57 @@ const faqs = [
     padding: 6px 18px;
 }
 
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq-card {
+    background: var(--nb-surface, #ffffff);
+    border: 3px solid var(--nb-line, #111111);
+    border-radius: 12px;
+    box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+    overflow: hidden;
+}
+
+.faq-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+    padding: 14px 18px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    color: #111111;
+}
+
+.faq-card.open .faq-head {
+    background: #dce9ff;
+}
+
+.faq-plus {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.faq-card.open .faq-plus {
+    transform: rotate(45deg);
+}
+
+.faq-body {
+    border-top: 3px dashed var(--nb-line, #111111);
+    padding: 14px 18px;
+}
+
 .faq-answer {
     margin: 0;
     font-weight: 600;
@@ -279,9 +345,8 @@ const faqs = [
 .marquee {
     overflow: hidden;
     background: var(--nb-yellow, #ffd21f);
-    border: 3px solid var(--nb-line, #111111);
-    border-radius: 14px;
-    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
+    border-top: 3px solid var(--nb-line, #111111);
+    border-bottom: 3px solid var(--nb-line, #111111);
     padding: 10px 0;
 }
 

@@ -115,6 +115,7 @@ export const useGlobalState = createGlobalState(
         const useUTCDate = useStorage('useUTCDate', false);
         const autoLoadRemoteImages = useStorage('autoLoadRemoteImages', true);
         const autoRefresh = useStorage('autoRefresh', false);
+        const autoRefreshCountdown = ref(0);
         const configAutoRefreshInterval = useStorage("configAutoRefreshInterval", 60);
         const userOpenSettings = ref({
             fetched: false,
@@ -197,6 +198,7 @@ export const useGlobalState = createGlobalState(
             useUTCDate,
             autoLoadRemoteImages,
             autoRefresh,
+            autoRefreshCountdown,
             configAutoRefreshInterval,
             telegramApp,
             isTelegram,

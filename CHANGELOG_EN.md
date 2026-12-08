@@ -10,6 +10,8 @@
 
 ### Improvements
 
+- style: |UI| Align homepage frames with the design preview (P0): tabs and mailbox inside one white card with an auto-refresh capsule in the tab row; address bar becomes a white card with a left rail and full-width cream capsule; section bars span full width, FAQ becomes per-question cards, marquee becomes a plain strip; header gains a subtitle and white capsule buttons
+
 - feat: |UI| Add a temporary notice to the homepage marquee: 1ove.ipv64.net and czu.ipv64.net cannot receive mail during the domain delegation outage, use the other two domains; marquee slowed for readability
 
 - feat: |Feature| Enable verification-code extraction in local rule mode: incoming mail codes are detected and shown with a copy chip in the list and reader, mail content never leaves the Worker

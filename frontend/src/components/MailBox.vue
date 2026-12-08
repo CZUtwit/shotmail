@@ -69,7 +69,7 @@ const localFilterKeyword = ref('')
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, configAutoRefreshInterval, sendMailModel, settings, openSettings
+  autoRefresh, autoRefreshCountdown, configAutoRefreshInterval, sendMailModel, settings, openSettings
 } = useGlobalState()
 
 const domains = computed(() => (openSettings.value.domains || []).map(
@@ -194,13 +194,16 @@ const { t } = useScopedI18n('components.MailBox')
 const setupAutoRefresh = async (autoRefresh) => {
   // auto refresh every configAutoRefreshInterval seconds
   autoRefreshInterval.value = configAutoRefreshInterval.value;
+  autoRefreshCountdown.value = autoRefreshInterval.value;
   if (autoRefresh) {
     clearInterval(timer.value);
     timer.value = setInterval(async () => {
       if (loading.value) return;
       autoRefreshInterval.value--;
+      autoRefreshCountdown.value = autoRefreshInterval.value;
       if (autoRefreshInterval.value <= 0) {
         autoRefreshInterval.value = configAutoRefreshInterval.value;
+        autoRefreshCountdown.value = autoRefreshInterval.value;
         await backFirstPageAndRefresh();
       }
     }, 1000)
@@ -432,14 +435,6 @@ onBeforeUnmount(() => {
             </n-button>
             <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
               show-size-picker />
-            <n-switch v-model:value="autoRefresh" :round="false">
-              <template #checked>
-                {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
-              </template>
-              <template #unchecked>
-                {{ t('autoRefresh') }}
-              </template>
-            </n-switch>
             <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
               {{ t('refresh') }}
             </n-button>
@@ -568,14 +563,6 @@ onBeforeUnmount(() => {
     <div class="left" v-else>
       <n-space justify="space-between" align="center" :size="[8, 8]">
         <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
-        <n-switch v-model:value="autoRefresh" :round="false">
-          <template #checked>
-            {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
-          </template>
-          <template #unchecked>
-            {{ t('autoRefresh') }}
-          </template>
-        </n-switch>
         <n-button @click="backFirstPageAndRefresh" tertiary type="primary">
           {{ t('refresh') }}
         </n-button>
