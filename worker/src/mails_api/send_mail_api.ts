@@ -135,7 +135,8 @@ export const sendMail = async (
         subject: string, content: string, is_html: boolean
     },
     options?: {
-        isAdmin?: boolean
+        isAdmin?: boolean,
+        skipSendbox?: boolean
     }
 ): Promise<void> => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -228,6 +229,7 @@ export const sendMail = async (
     }
     // update address updated_at
     updateAddressUpdatedAt(c, address);
+    if (options?.skipSendbox) return;
     // save to sendbox
     try {
         const reqIp = c.req.raw.headers.get("cf-connecting-ip")

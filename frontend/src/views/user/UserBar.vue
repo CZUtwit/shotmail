@@ -1,20 +1,20 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useRouter } from 'vue-router'
+import { StarRound } from '@vicons/material'
+import { getRouterPathWithLang } from '../../utils'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import UserLogin from './UserLogin.vue'
 
 const message = useMessage()
-const router = useRouter()
 
 const {
-    userSettings, userJwt, userOpenSettings
+    userSettings, userJwt, openSettings
 } = useGlobalState()
 
-const { t } = useScopedI18n('views.user.UserBar')
+const { t, locale } = useScopedI18n('views.user.UserBar')
 
 
 onMounted(async () => {
@@ -34,6 +34,13 @@ onMounted(async () => {
                 <span>
                     <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
                 </span>
+                <div v-if="userSettings.unlimited_addresses" class="unlimited" data-testid="unlimited-addresses">
+                    <n-icon :component="StarRound" /> {{ t('unlimited') }}
+                </div>
+                <router-link v-else-if="openSettings.enableStarReward" class="reward-link"
+                    :to="getRouterPathWithLang('/redeem', locale)">
+                    {{ t('starReward') }}
+                </router-link>
             </n-alert>
         </div>
         <div v-else class="center">
@@ -60,6 +67,24 @@ onMounted(async () => {
 
 .user-bar :deep(.n-alert-body) {
     padding: 10px 14px;
+}
+
+.reward-link, .unlimited {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 2px solid var(--nb-line);
+    border-radius: 8px;
+    background: var(--nb-mint);
+    color: var(--nb-text);
+    font-weight: 800;
+    margin: 4px 8px;
+}
+
+.reward-link {
+    background: var(--nb-yellow);
+    min-height: 32px;
 }
 
 .center {

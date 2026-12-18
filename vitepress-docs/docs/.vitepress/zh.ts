@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/zh/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.2.0',
+            text: process.env.TAG_NAME || 'v1.3.0',
             items: [
                 {
                     text: '更新日志',

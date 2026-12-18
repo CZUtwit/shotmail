@@ -64,6 +64,10 @@ type Bindings = {
     ADDRESS_PASSWORD_LOGIN_ONLY: string | boolean | undefined
     ENABLE_AGENT_EMAIL_INFO: string | boolean | undefined
     ENABLE_REDEEM_CODE: string | boolean | undefined
+    ENABLE_STAR_REWARD?: string | boolean
+    STAR_GITHUB_CLIENT_ID?: string
+    STAR_GITHUB_CLIENT_SECRET?: string
+    STAR_GITHUB_REDIRECT_URI?: string
     REDEEM_CODE_URL: string | undefined
     SMTP_IMAP_PROXY_CONFIG: string | SmtpImapProxyConfig | undefined
     ENABLE_INDEX_ABOUT: string | boolean | undefined

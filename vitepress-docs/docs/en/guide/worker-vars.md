@@ -24,6 +24,10 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | No       | Enables read/unread mail state. Upgrade the database schema before enabling | `false` | `true` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | No       | Enables optional per-address expiration (`expiresAt`), expiry checks on access and delivery, and cron cleanup. Upgrade database to `v0.0.11` before enabling; disabling pauses enforcement and cleanup without erasing saved deadlines | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | No       | Enables the redemption page, public redemption APIs, and Admin redemption management | `false` | `true` |
+| `ENABLE_STAR_REWARD` | Text/JSON | No | Enable [account-bound codes](./feature/redeem-code.md) with user accounts, redemption and the OAuth configuration below | `false` | `true` |
+| `STAR_GITHUB_CLIENT_ID` | Text | No | GitHub OAuth App client ID for Star verification | Empty | OAuth App client ID |
+| `STAR_GITHUB_CLIENT_SECRET` | Secret | No | GitHub OAuth App secret held by the Worker | Empty | Use `wrangler secret put` |
+| `STAR_GITHUB_REDIRECT_URI` | Text | No | Frontend callback at the site’s root `/redeem` path | Empty | `https://mail.example.com/redeem` |
 | `REDEEM_CODE_URL`          | Text        | No       | External URL for obtaining redemption codes                           | Empty; link hidden   | `https://example.com/redeem-codes` |
 
 > [!IMPORTANT] `DOMAINS` and `DEFAULT_DOMAINS` must already be set up in Cloudflare

@@ -7,9 +7,12 @@ import passkey from './passkey';
 import oauth2 from './oauth2';
 import user_mail_api from './user_mail_api';
 import user_send_mail_api from './user_send_mail_api';
+import starReward from './star_reward';
 import random_address from './random_address';
 
 export const api = new Hono<HonoCustomType>();
+
+api.route('/user_api/star_reward', starReward);
 
 // settings api
 api.get('/user_api/open_settings', settings.openSettings);

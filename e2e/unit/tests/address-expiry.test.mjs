@@ -215,7 +215,7 @@ for (const value of [
   });
 }
 
-test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column and index', async (t) => {
+test('DB initialization and v0.0.10 -> v0.0.12 migration add expires_at column and index', async (t) => {
   const settingsMap = new Map();
   const utilsMock = {
     getSetting: async (_c, key) => settingsMap.get(key) ?? null,
@@ -234,7 +234,7 @@ test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column a
   freshContext.env.DB.prepare = () => assert.fail('Fresh initialization must not run migration checks');
   const initRes = await dbApi.initialize(freshContext);
   assert.equal(initRes.status, 200);
-  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.11');
+  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.12');
   const freshCols = freshDb.prepare('PRAGMA table_info(address)').all().map((r) => r.name);
   assert.ok(freshCols.includes('expires_at'));
   const freshIndexes = freshDb.prepare('PRAGMA index_list(address)').all().map((r) => r.name);
@@ -266,11 +266,20 @@ test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column a
   settingsMap.set(CONSTANTS.DB_VERSION_KEY, 'v0.0.10');
   const migrateRes = await dbApi.migrate(createContext(legacyDb));
   assert.equal(migrateRes.status, 200);
-  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.11');
+  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.12');
   const migratedCols = legacyDb.prepare('PRAGMA table_info(address)').all().map((r) => r.name);
   assert.ok(migratedCols.includes('expires_at'));
   const migratedIndexes = legacyDb.prepare('PRAGMA index_list(address)').all().map((r) => r.name);
   assert.ok(migratedIndexes.includes('idx_address_expires_at'));
+
+  // v1.2.0 databases already have address expiry but no reward table.
+  legacyDb.exec("DROP TABLE star_rewards; INSERT INTO users(id, user_email, password) VALUES (1, 'test@example.org', '')");
+  settingsMap.set(CONSTANTS.DB_VERSION_KEY, 'v0.0.11');
+  assert.equal((await dbApi.migrate(createContext(legacyDb))).status, 200);
+  legacyDb.exec('INSERT INTO star_rewards(user_id, github_id, redeemed_at) VALUES (1, 42, 1)');
+  assert.equal(legacyDb.prepare('SELECT github_id FROM star_rewards').get().github_id, 42);
+  legacyDb.exec('DELETE FROM users WHERE id = 1');
+  assert.equal(legacyDb.prepare('SELECT COUNT(*) n FROM star_rewards').get().n, 0);
 
   // 3. Migration from unversioned legacy schema (no db_version row, address table lacks expires_at)
   const unversionedDb = new DatabaseSync(':memory:');
@@ -289,7 +298,7 @@ test('DB initialization and v0.0.10 -> v0.0.11 migration add expires_at column a
   settingsMap.delete(CONSTANTS.DB_VERSION_KEY);
   const unversionedRes = await dbApi.migrate(createContext(unversionedDb));
   assert.equal(unversionedRes.status, 200);
-  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.11');
+  assert.equal(settingsMap.get(CONSTANTS.DB_VERSION_KEY), 'v0.0.12');
   const unversionedCols = unversionedDb.prepare('PRAGMA table_info(address)').all().map((r) => r.name);
   assert.ok(unversionedCols.includes('expires_at'));
   const unversionedIndexes = unversionedDb.prepare('PRAGMA index_list(address)').all().map((r) => r.name);

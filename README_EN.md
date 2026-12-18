@@ -57,6 +57,10 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 ## Changelog
 
+**v1.3.0** adds account-bound address unlock codes. On sites that enable the feature, users authorize a read-only GitHub Star check. ShotMail sends a 15-minute code only to the signed-in account’s email. Redemption permanently removes the account’s address count limit. IP throttling, domain restrictions, CAPTCHA and mail controls still apply.
+
+Disabled by default. Migrate the database to `v0.0.12` and review the [setup guide and GitHub policy notice](vitepress-docs/docs/en/guide/feature/redeem-code.md). [Desktop preview](assets/v1.3.0/redeem.png) · [Mobile preview](assets/v1.3.0/redeem-mobile.png) · [Changelog](CHANGELOG_EN.md#main)
+
 **v1.2.0** refreshes sign-in and address creation. Filter the current page by sender, subject or body, see the attachment count above each message and select multiple emails on a phone to download or delete. [Changelog](CHANGELOG_EN.md#main)
 
 <p align="center">
@@ -135,6 +139,7 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 
 ### User Management
 
+- [x] Account-bound unlock codes with read-only GitHub Star verification, email delivery and permanent status in the user center
 - [x] Use `credentials` to log in to previously used mailboxes
 - [x] Add complete user registration and login functionality. Users can bind email addresses and automatically obtain email JWT credentials to switch between different mailboxes after binding
 - [x] Support `OAuth2` third-party login (Github, Authentik, etc.)

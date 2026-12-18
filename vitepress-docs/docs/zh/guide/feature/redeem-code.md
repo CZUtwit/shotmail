@@ -1,6 +1,6 @@
 # 兑换码
 
-设置 `ENABLE_REDEEM_CODE = true` 后，系统提供独立的 `/redeem` 页面，用于校验兑换码和发放权益，不包含支付、订单、库存或发卡逻辑。管理端生成的兑换码可以导出到外部平台销售。未启用时页面入口、管理菜单和相关 API 均不可用。
+设置 `ENABLE_REDEEM_CODE = true` 后，系统提供独立的 `/redeem` 页面，用于校验兑换码和发放权益，不处理支付、订单或库存。管理端生成的兑换码可以导出到外部平台销售。未启用时页面入口、管理菜单和相关 API 均不可用。
 
 可选配置 `REDEEM_CODE_URL` 作为外部获取兑换码的链接；未配置时兑换页面不会展示该入口。
 
@@ -12,7 +12,36 @@
 
 外部平台只负责销售和发放管理端导出的兑换码，本项目不处理支付、订单和库存流程。
 
-## 支持的权益
+## 账号专属解限码（v1.3.0）
+
+默认关闭。登录 ShotMail 后，从用户中心进入「领取邮箱解限码」。用户自行在 GitHub 给 `CZUtwit/shotmail` 点 Star，再回到兑换页选择「验证 Star 并发码」。Worker 只读取授权用户的 GitHub ID 和该仓库的 Star 状态。验证通过后，仅向本次登录的邮箱发码。收到邮件后，将 `SM-` 开头的完整兑换码粘贴至页面，选择「确认永久解限」。
+
+::: warning GitHub 使用政策
+将永久权益与 Star 绑定可能涉及 [GitHub 可接受使用政策第 4 条](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies#4-spam-and-inauthentic-activity-on-github) 中对非真实互动的限制。启用前请检查适用政策。站点不会自动点星，也不会申请写入仓库的权限。
+:::
+
+### 配置与升级
+
+1. 更新 Worker 和前端，在 Admin 的数据库页面执行迁移至 `v0.0.12`，确认已创建 `star_rewards`。独立建表脚本为 `db/2026-12-18-star-rewards.sql`。全新部署可直接初始化。
+2. 开启用户系统，配置下方的 OAuth 参数后，在管理端用户设置中填写「兑换码与验证邮件发件地址」（`verifyMailSender`）。注册邮件验证可独立开关。按[发信配置](../config-send-mail.md)配置可投递至用户邮箱的通道，确认发件地址所属域名、可用额度及发信限制。
+3. 在 GitHub 开发者设置中为此用途单独创建 OAuth App。将 Authorization callback URL 设为前端的 `https://mail.example.com/redeem`，替换为实际站点域名。不要添加语言前缀、查询参数或结尾斜杠。本地开发可使用 `http://localhost:端口/redeem` 或 `127.0.0.1`。
+4. 通过 Worker 的 Secret 设置 `STAR_GITHUB_CLIENT_SECRET`，例如在 `worker/` 下运行 `pnpm exec wrangler secret put STAR_GITHUB_CLIENT_SECRET`。密钥不要写入仓库或任何 `VITE_*` 变量。将以下参数放入 Worker 变量，替换示例值后重新部署。
+
+```toml
+ENABLE_REDEEM_CODE = true
+ENABLE_STAR_REWARD = true
+STAR_GITHUB_CLIENT_ID = "your-oauth-app-client-id"
+STAR_GITHUB_REDIRECT_URI = "https://mail.example.com/redeem"
+```
+
+### 发码与兑换规则
+
+- OAuth 使用 PKCE 和绑定登录账号的单次 `state`，10 分钟有效。发码前必须由 GitHub 返回已点星状态。授权取消、验证失败或 GitHub 暂不可用时不发码。
+- 每个 GitHub ID 同时只关联一个 ShotMail 账号，未兑换的关联随兑换码过期后可重新分配。每次重新发码需再次验证，至少间隔 60 秒。兑换码 15 分钟有效，只能兑换一次。重新发码会使旧码失效。发送失败时新码不可用。
+- Worker 在 D1 记录 GitHub 数字 ID、有效期和兑换时间，仅保存授权状态和兑换码的哈希值。GitHub 访问令牌只在验证请求期间使用。邮件正文不写入站内发件箱，管理端导出不包含这类兑换码。
+- 兑换成功永久解除当前账号的默认和角色邮箱数量上限，涵盖普通创建时的账号检查、随机创建、绑定和接收转移。角色、前缀、IP 限速、Turnstile、暂停域名、邮箱有效期及收发信限制均保持原规则。此后无需再次验证 Star。关闭功能会停止发码和兑换，已生效的权益保留。删除账号会一并删除关联记录。
+
+## 管理端兑换码支持的权益
 
 ### 角色权益
 
@@ -57,7 +86,17 @@ value = vip
 | `POST /redeem_api/result` | 查询未过期兑换码的兑换结果 |
 | `POST /redeem_api/redeem` | 兑换邮箱地址、更新用户角色或增加发信额度 |
 
-用户侧兑换接口不经过地址、用户或 Admin 认证；兑换码本身即为业务凭证。如果站点设置了访问密码，站点密码仍优先应用。接口使用 IP 限流和访问控制。角色与额度业务写入和消费在同一个 D1 batch 中完成，只会成功消费一次。特殊地址码由首次成功请求固化完整结果，有效期内可重复取回。
+上表的 `/redeem_api/*` 仅用于管理端生成的兑换码，凭码操作，无需邮箱地址、用户或 Admin 认证。如果站点设置了访问密码，站点密码仍优先应用。接口使用 IP 限流和访问控制。角色与额度业务写入和消费在同一个 D1 batch 中完成，只会成功消费一次。特殊地址码由首次成功请求固化完整结果，有效期内可重复取回。
+
+### 解限码接口
+
+以下接口均为 JSON 请求，必须携带登录账号的 `x-user-token`，同时受站点密码和 IP 限速约束。前端通过 `GET /open_api/settings` 的 `enableStarReward` 判断是否展示入口，通过 `GET /user_api/settings` 的 `unlimited_addresses` 读取永久解限状态。
+
+| 接口 | 请求与结果 |
+| --- | --- |
+| `POST /user_api/star_reward/start` | 提交 `{}`，返回 GitHub 授权 `url`。浏览器保留 `state` 并在同一标签页跳转。 |
+| `POST /user_api/star_reward/verify` | 提交回调中的 `code` 与 `state`。成功返回 `success`、`expiresIn` 和 `retryAfter`，时间单位为秒。响应不包含兑换码。 |
+| `POST /user_api/star_reward/redeem` | 提交邮件中的 `code`，成功返回 `success` 和 `unlimited_addresses`。无法指定其他账号或收件地址。 |
 
 ## 扩展类型
 

@@ -38,6 +38,7 @@ const messages: LocaleMessages = {
     UserNotFoundMsg: "用户不存在",
     UserAlreadyExistsMsg: "用户已存在, 请登录",
     FailedToRegisterMsg: "注册失败",
+    RegistrationMailDisabledMsg: "站点未启用注册邮件验证",
     UserRegistrationDisabledMsg: "用户注册已禁用, 请联系管理员",
     UserMailDomainMustInMsg: "用户邮箱域必须在此列表中",
     UserEmailNotMatchRegexMsg: "邮箱地址格式不符合要求",

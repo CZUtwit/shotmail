@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { githubFixture, githubFetch } from './star-reward';
 import { Hono } from 'hono';
 import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
@@ -8,6 +9,7 @@ import mailApi, { telegramRecording } from './mail-api';
 const mxMock = new AsyncLocalStorage<string>();
 const realFetch = globalThis.fetch;
 globalThis.fetch = (input, init) => {
+  if (githubFixture.getStore()) return githubFetch(input, init);
   if (!(input instanceof URL) || input.hostname !== 'cloudflare-dns.com') return realFetch(input, init);
   const mode = mxMock.getStore();
   if (!mode || input.searchParams.get('type') !== 'MX') return Promise.reject(new Error('Unexpected DNS lookup'));
@@ -32,6 +34,14 @@ testApi.post('/reset_domain_health', async c => {
   await c.env.DB.prepare(
     "DELETE FROM settings WHERE key IN ('domain_health_checks', 'domain_health_settings') OR key GLOB 'mail-quota:*'"
   ).run();
+  return c.json({ success: true });
+});
+testApi.post('/star_clock', async c => {
+  const { userId, seconds } = await c.req.json<{ userId: number; seconds: number }>();
+  await c.env.DB.prepare(
+    `UPDATE star_rewards SET next_send_at = next_send_at - ?, code_until = code_until - ?,
+       state_until = state_until - ? WHERE user_id = ?`
+  ).bind(seconds, seconds, seconds, userId).run();
   return c.json({ success: true });
 });
 testApi.post('/seed_mail', c => mailApi.seedMail(c.req.raw, c.env));
@@ -98,6 +108,31 @@ app.all('*', async c => {
     ...(c.req.header('x-test-enforce-admin') ? { DISABLE_ADMIN_PASSWORD_CHECK: false } : {}),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
   };
+  const githubId = Number(c.req.header('x-test-star-id'));
+  if (githubId) {
+    const mode = c.req.header('x-test-star-mode') || 'starred';
+    const calls: string[] = [];
+    let mail: { to: string[]; text: string } | undefined;
+    const response = await githubFixture.run({ id: githubId, mode, calls }, () => worker.fetch(c.req.raw, {
+      ...bindings,
+      ENABLE_STAR_REWARD: true,
+      DISABLE_ANONYMOUS_USER_CREATE_EMAIL: true,
+      STAR_GITHUB_CLIENT_ID: 'fixture-client',
+      STAR_GITHUB_CLIENT_SECRET: 'fixture-only',
+      STAR_GITHUB_REDIRECT_URI: `${c.req.header('x-test-star-origin') || 'http://127.0.0.1:5182'}/redeem`,
+      SMTP_CONFIG: undefined,
+      SEND_MAIL: { send: async (value: { to: string[]; text: string }) => {
+        mail = value;
+        if (mode === 'bounce') throw new Error('Simulated delivery error');
+      } },
+    } as Bindings, c.executionCtx));
+    response.headers.set('x-test-github-calls', String(calls.length));
+    if (mail) {
+      response.headers.set('x-test-recipient', mail.to[0]);
+      response.headers.set('x-test-inbox-code', mail.text.match(/SM-[0-9A-F]{32}/)?.[0] ?? '');
+    }
+    return response;
+  }
   const mx = c.req.header('x-test-mx');
   if (mx && c.req.path === '/admin/domain_health/check') {
     const calls: { method: string; payload: unknown }[] = [];

@@ -51,13 +51,13 @@ export default {
         }
         // the role stored in the database also decides the allowed domains and prefix
         const role = (await commonGetUserRole(c, user_id))?.role;
-        if (await isAddressCountLimitReached(c, user_id, role)) {
+        const settings = new UserSettings(await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY));
+        const maxCount = await getMaxAddressCount(c, role, settings, user_id);
+        if (await isAddressCountLimitReached(c, user_id, role, maxCount)) {
             return c.text(msgs.MaxAddressCountReachedMsg, 400)
         }
         const limited = await checkCreationLimits(c);
         if (limited) return limited;
-        const settings = new UserSettings(await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY));
-        const maxCount = await getMaxAddressCount(c, role, settings);
 
         const addressPrefix = await getAddressPrefix(c);
         const sourceMeta = c.req.header('CF-Connecting-IP')

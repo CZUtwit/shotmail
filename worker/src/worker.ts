@@ -80,6 +80,7 @@ app.use('/*', async (c, next) => {
 		|| c.req.path.startsWith("/user_api/register")
 		|| c.req.path.startsWith("/user_api/verify_code")
 		|| c.req.path.startsWith("/redeem_api/")
+		|| c.req.path.startsWith("/user_api/star_reward/")
 	) {
 		const reqIp = c.req.raw.headers.get("cf-connecting-ip")
 		if (reqIp && c.env.RATE_LIMITER) {

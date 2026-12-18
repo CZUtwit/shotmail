@@ -8,6 +8,18 @@
 
 ## main
 
+### v1.3.0
+
+- feat: |Unlock codes| The Worker checks the signed-in user's GitHub Star for `CZUtwit/shotmail` with read-only requests. Only a successful check triggers email delivery to the current sign-in address. Each GitHub ID can be associated with one account at a time.
+- feat: |Account limits| Redemption permanently removes default and role-specific address count limits for creation where enforced, random creation, binding and incoming transfers. Existing roles, IP limits, CAPTCHA, domain and mail rules still apply. Disabling issuance preserves redeemed grants.
+- feat: |Security| Added PKCE and single-use OAuth state valid for 10 minutes. Account-bound codes expire in 15 minutes and can be used once. Resends require a 60-second interval. D1 stores only hashes of state and codes. Messages skip Sent, and failed sends invalidate the code.
+- fix: |Mail settings| Allow a validated sender for unlock codes while registration verification is off. The registration code endpoint stops sending when registration or verification is disabled.
+- style: |Redemption page| Added a claim link and activation badge in the user center. The yellow and black layout keeps one code input across mobile and desktop, restores the language after authorization, and shows a resend countdown and errors.
+- feat: |Database| Added `star_rewards`. Migrate to `v0.0.12` after upgrading. The feature defaults to off and requires a verification sender, `ENABLE_REDEEM_CODE`, `ENABLE_STAR_REWARD` and a dedicated GitHub OAuth App.
+- docs: |Project overview| Updated the Chinese, English and Japanese READMEs, desktop and mobile screenshots, and bilingual setup and API guides. Added a GitHub policy notice.
+- test: |Redemption| Simulated GitHub and mail delivery to cover missing Stars, cancellation, replay, account isolation, expiry, replacement codes, delivery failures and concurrent redemption. Rechecked existing redemption flows, account permissions and IP limits.
+- test: |Results| Passed 241 project unit tests, 133 frontend unit tests, 74 API tests and 10 Chromium tests. Frontend and docs builds, the Worker dry run and ESLint passed. Worker `tsc --noEmit` still reports the same 22 errors as v1.1.0. GitHub authorization and mail delivery were simulated locally. The feature remains disabled in production.
+
 ### v1.2.0
 
 - style: |Home| Keep ShotMail’s yellow accents, black outlines and offset shadows. Add a lightning envelope illustration and reorganize sign-in, address creation and redemption. Show the three-step guide, features and FAQ only outside the inbox.

@@ -10,6 +10,7 @@ import {
 } from '@vicons/material'
 
 import { api } from '../api'
+import StarReward from './user/StarReward.vue'
 import AddressCredentialContent from '../components/AddressCredentialContent.vue'
 import { useGlobalState } from '../store'
 import { useScopedI18n } from '../i18n/app'
@@ -29,6 +30,9 @@ const {
 } = useGlobalState()
 
 const code = ref('')
+const starReward = ref(null)
+const isStarCode = computed(() => /^SM-/i.test(code.value.trim()))
+const activating = ref(false)
 const codeInfo = ref(null)
 const redeemStarted = ref(false)
 const completed = ref(null)
@@ -140,7 +144,17 @@ const loadContext = async () => {
 
 const queryCode = async () => {
     const queriedCode = code.value.trim()
-    if (!queriedCode) return
+    if (!queriedCode || activating.value) return
+    if (isStarCode.value) {
+        if (!starReward.value) return message.error(t('starDisabled'))
+        activating.value = true
+        try {
+            if (await starReward.value.activate(queriedCode)) code.value = ''
+        } finally {
+            activating.value = false
+        }
+        return
+    }
     const requestId = ++latestQueryRequest
     try {
         const result = await api.fetch('/redeem_api/query', {
@@ -264,7 +278,7 @@ onMounted(loadContext)
 <template>
     <main v-if="openSettings.enableRedeemCode" class="redeem-page">
         <section class="redeem-shell">
-            <n-card class="redeem-card" :bordered="false" embedded>
+            <n-card class="redeem-card" :class="{ featured: openSettings.enableStarReward }" :bordered="false" embedded>
                 <n-button text class="back-link" @click="goBack">
                     <template #icon>
                         <n-icon :component="ArrowBackOutlined" />
@@ -280,8 +294,9 @@ onMounted(loadContext)
                     </div>
                 </div>
 
+                <StarReward v-if="openSettings.enableStarReward && !completed" ref="starReward" />
                 <div class="type-section">
-                    <div class="section-label">{{ t('categoryTitle') }}</div>
+                    <div class="section-label">{{ t(openSettings.enableStarReward ? 'otherBenefits' : 'categoryTitle') }}</div>
                     <div class="type-grid">
                         <div v-for="item in redeemTypes" :key="item.type" class="type-card"
                             :class="{ active: activeRedeemType === item.type }">
@@ -291,7 +306,7 @@ onMounted(loadContext)
                     </div>
                 </div>
 
-                <n-divider />
+                <n-divider v-if="!openSettings.enableStarReward" />
                 <div v-if="completed" class="success-state">
                     <n-icon :component="CheckCircleOutlined" />
                     <h2>{{ t('success') }}</h2>
@@ -317,15 +332,16 @@ onMounted(loadContext)
                 <div v-else class="redeem-form">
                     <n-form-item :label="t('codeLabel')" :show-feedback="false">
                         <n-input data-testid="redeem-code-input" v-model:value="code" size="large" :placeholder="t('codePlaceholder')"
+                            :disabled="activating" :input-props="{ autocomplete: 'off', spellcheck: false }"
                             @keyup.enter="queryCode" />
                     </n-form-item>
                     <n-button v-if="!codeInfo" type="primary" size="large" block :disabled="!code.trim()"
-                        @click="queryCode">
-                        {{ t('checkCode') }}
+                        :loading="activating" @click="queryCode">
+                        {{ isStarCode ? t('activate') : t('checkCode') }}
                     </n-button>
                     <n-button v-if="redeemCodeUrl" data-testid="redeem-code-link" class="get-code-link"
                         text tag="a" target="_blank" rel="noopener noreferrer" :href="redeemCodeUrl">
-                        {{ t('getCode') }}
+                        {{ t(openSettings.enableStarReward ? 'otherCodes' : 'getCode') }}
                     </n-button>
 
                     <div v-if="codeInfo" class="redemption-detail">
@@ -484,9 +500,10 @@ onMounted(loadContext)
     width: 42px;
     height: 42px;
     place-items: center;
-    color: #18a058;
+    color: var(--nb-line);
     font-size: 24px;
-    background: rgba(24, 160, 88, 0.12);
+    background: var(--nb-yellow);
+    border: 3px solid var(--nb-line);
     border-radius: 8px;
 }
 
@@ -498,6 +515,41 @@ onMounted(loadContext)
 
 .type-section {
     margin-top: 24px;
+}
+
+.featured :deep(.n-card-content) {
+    display: flex;
+    flex-direction: column;
+}
+
+.featured .back-link {
+    align-self: flex-start;
+}
+
+.featured .type-section {
+    order: 1;
+    border-top: 2px solid var(--nb-line);
+    padding-top: 14px;
+}
+
+.featured .redeem-form {
+    margin-top: 20px;
+}
+
+.featured .type-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.featured .type-card {
+    border: none;
+    padding: 0;
+    flex-direction: row;
+}
+
+.featured .type-card .n-icon {
+    color: var(--nb-line);
 }
 
 .section-label {
@@ -537,7 +589,7 @@ onMounted(loadContext)
     background: rgba(24, 160, 88, 0.08);
 }
 
-.redeem-card > :deep(.n-card__content) > .n-divider {
+.redeem-card > :deep(.n-card-content) > .n-divider {
     margin: 22px 0;
 }
 
@@ -547,6 +599,10 @@ onMounted(loadContext)
 
 .redeem-form > .n-button {
     margin-top: 4px;
+}
+
+.featured .redeem-form > .get-code-link {
+    padding-inline: 12px;
 }
 
 .redeem-form > .get-code-link {

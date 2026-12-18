@@ -56,6 +56,7 @@ export const useGlobalState = createGlobalState(
             addressPasswordLoginOnly: false,
             enableAgentEmailInfo: false,
             enableRedeemCode: false,
+            enableStarReward: false,
             redeemCodeUrl: '',
             smtpImapProxyConfig: {
                 smtp: {
@@ -133,6 +134,7 @@ export const useGlobalState = createGlobalState(
             user_email: '',
             /** @type {number} */
             user_id: 0,
+            unlimited_addresses: false,
             /** @type {boolean} */
             is_admin: false,
             /** @type {string | null} */

@@ -2,7 +2,7 @@ import { Context } from "hono";
 
 import i18n from "../i18n";
 import { UserOauth2Settings, UserSettings } from "../models";
-import { getJsonSetting, getUserRoles } from "../utils"
+import { getJsonSetting, hasUnlimitedAddresses } from "../utils"
 import { CONSTANTS } from "../constants";
 import { commonGetUserRole, updateUserAddressesUpdatedAt } from "../common";
 import { Jwt } from "hono/utils/jwt";
@@ -67,6 +67,7 @@ export default {
         updateUserAddressesUpdatedAt(c, user.user_id);
         return c.json({
             ...user,
+            unlimited_addresses: await hasUnlimitedAddresses(c, db_user_id),
             is_admin: is_admin,
             access_token: access_token,
             new_user_token: new_user_token,
