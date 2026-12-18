@@ -51,16 +51,13 @@ test('mail colors stay readable and preserve selection on hover', async ({ page 
     await expect(items).toHaveCount(2);
     await page.mouse.move(0, 0);
     const selected = page.locator('.n-list-item.overlay');
-    await expect(selected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.1)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(255, 237, 176)');
     for (const item of [items.first(), items.last()]) {
       expect(await textContrast(item.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
       expect(await textContrast(item.locator('.mail-summary-date'))).toBeGreaterThanOrEqual(4.5);
     }
     const reader = page.locator('.mail-content-renderer');
-    // Neo-brutalist buttons keep their accent fill on hover (hover only
-    // shifts the hard shadow), so the hover background equals the rest
-    // background. The bottom action row duplicates Reply/Forward/Delete,
-    // hence .first() for the top action row.
+    // Hover only shifts the hard shadow. Verify the accent fills in both states.
     const buttonFills = {
       Reply: 'rgb(143, 184, 255)',
       Forward: 'rgb(255, 255, 255)',
@@ -84,7 +81,7 @@ test('mail colors stay readable and preserve selection on hover', async ({ page 
     await expect(selected).toHaveCSS('background-color', 'rgb(255, 240, 179)');
     expect(await textContrast(selected.locator('.mail-summary-preview .n-text'))).toBeGreaterThanOrEqual(4.5);
     await page.mouse.move(0, 0);
-    await expect(selected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.1)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(255, 237, 176)');
   } finally {
     try {
       await deleteAddress(api, mailbox.jwt);
@@ -196,17 +193,17 @@ for (const layout of [
       await expect(reader.locator('.mail-details .n-tag')).toHaveCount(0);
       const reply = reader.getByRole('button', { name: 'Reply', exact: true });
       await expect(reply).toHaveClass(/n-button--info-type/);
-      await expect(reply).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(reply).toHaveCSS('background-color', 'rgb(143, 184, 255)');
       expect(await textContrast(reply)).toBeGreaterThanOrEqual(4.5);
       await expect(reader.getByRole('button', { name: 'Forward', exact: true })).toHaveClass(/n-button--default-type/);
       const more = reader.getByRole('button', { name: 'More actions', exact: true });
       await expect(more).toHaveText('More');
       await expect(more).toHaveClass(/n-button--default-type/);
-      await expect(more).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(more).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       const remove = reader.getByRole('button', { name: 'Delete', exact: true });
       await expect(remove).toHaveText('Delete');
       await expect(remove).toHaveClass(/n-button--error-type/);
-      await expect(remove).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(remove).toHaveCSS('background-color', 'rgb(255, 111, 165)');
       const details = page.locator('.mail-details-modal');
       if (layout.name === 'desktop split') {
         await more.focus();
@@ -327,7 +324,7 @@ for (const layout of [
       const item = page.getByRole('listitem').filter({ hasText: subject });
       const preview = item.locator('.mail-summary-preview');
       const ellipsis = preview.locator('.n-ellipsis');
-      await expect(ellipsis).toHaveCSS('-webkit-line-clamp', '1');
+      await expect(ellipsis).toHaveCSS('-webkit-line-clamp', '2');
       await expect(item).toHaveCSS('padding', '12px 14px');
       await expect(item.locator('.mail-summary-subject')).toHaveCSS('margin-top', '4px');
       await expect(preview).toHaveCSS('margin-top', '8px');
@@ -338,11 +335,9 @@ for (const layout of [
           .toBeLessThan(320);
       }
 
-      for (const lines of [1, 2, 5, 0]) {
-        if (lines !== 1) {
-          await page.evaluate(value => localStorage.setItem('mailListPreviewLineClamp', String(value)), lines);
-          await page.reload();
-        }
+      for (const lines of [2, 1, 5, 0]) {
+        await page.evaluate(value => localStorage.setItem('mailListPreviewLineClamp', String(value)), lines);
+        await page.reload();
         await expect(item.locator('.mail-summary-subject')).toHaveText(subject);
         expect(await page.evaluate(() => localStorage.getItem('mailListPreviewLineClamp'))).toBe(String(lines));
         if (lines === 0) {

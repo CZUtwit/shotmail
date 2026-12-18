@@ -33,12 +33,11 @@ const toggleFaq = (key) => {
     <div class="home-sections">
         <!-- How it works -->
         <section class="home-section" aria-labelledby="home-how-title">
-            <div class="section-bar section-bar--pink" id="home-how-title">{{ t('stepsTitle') }}</div>
+            <h2 class="section-bar section-bar--pink" id="home-how-title">{{ t('stepsTitle') }}</h2>
             <div class="steps-grid">
                 <div v-for="step in steps" :key="step.num" class="step-card">
-                    <div class="step-strip" :style="{ background: step.color }"></div>
+                    <div class="step-num" :style="{ background: step.color }">{{ step.num }}</div>
                     <div class="step-body">
-                        <div class="step-num">{{ step.num }}</div>
                         <div class="step-title">{{ t(step.titleKey) }}</div>
                         <p class="step-desc">{{ t(step.descKey) }}</p>
                     </div>
@@ -48,7 +47,7 @@ const toggleFaq = (key) => {
 
         <!-- Features -->
         <section class="home-section" aria-labelledby="home-features-title">
-            <div class="section-bar section-bar--mint" id="home-features-title">{{ t('featuresTitle') }}</div>
+            <h2 class="section-bar section-bar--mint" id="home-features-title">{{ t('featuresTitle') }}</h2>
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon feature-icon--yellow">
@@ -102,7 +101,7 @@ const toggleFaq = (key) => {
 
         <!-- FAQ -->
         <section class="home-section" aria-labelledby="home-faq-title">
-            <div class="section-bar section-bar--blue" id="home-faq-title">{{ t('faqTitle') }}</div>
+            <h2 class="section-bar section-bar--blue" id="home-faq-title">{{ t('faqTitle') }}</h2>
             <div class="faq-list">
                 <div v-for="faq in faqs" :key="faq.qKey" class="faq-card" :class="{ open: openFaq === faq.qKey }">
                     <button type="button" class="faq-head" :aria-expanded="openFaq === faq.qKey"
@@ -148,7 +147,7 @@ const toggleFaq = (key) => {
     font-weight: 900;
     font-size: 18px;
     color: #111111;
-    margin-bottom: 16px;
+    margin: 0 0 16px;
 }
 
 .section-bar--pink {
@@ -165,11 +164,15 @@ const toggleFaq = (key) => {
 
 .steps-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
 
 .step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px 18px;
     background: var(--nb-surface, #ffffff);
     border: 3px solid var(--nb-line, #111111);
     border-radius: 16px;
@@ -177,23 +180,21 @@ const toggleFaq = (key) => {
     overflow: hidden;
 }
 
-.step-strip {
-    height: 12px;
-    border-bottom: 3px solid var(--nb-line, #111111);
-}
-
-.step-body {
-    padding: 14px 18px 18px;
-}
-
 .step-num {
-    font-size: 34px;
-    font-weight: 900;
-    line-height: 1;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--nb-line, #111111);
-    margin-bottom: 8px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 3px solid var(--nb-line);
+    box-shadow: 3px 3px 0 var(--nb-line);
+    font: 900 21px/1 ui-monospace, monospace;
+    color: var(--nb-line);
+    transform: rotate(-4deg);
 }
+
+.step-card:nth-child(2) .step-num { transform: rotate(4deg); }
 
 .step-title {
     font-weight: 900;
@@ -412,6 +413,10 @@ const toggleFaq = (key) => {
     }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+    .step-card { flex-direction: column; }
+}
+
 @media (max-width: 1023px) {
     .features-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -419,6 +424,8 @@ const toggleFaq = (key) => {
 }
 
 @media (max-width: 767px) {
+    .step-card { padding: 16px; }
+
     .steps-grid,
     .features-grid {
         grid-template-columns: 1fr;

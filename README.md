@@ -36,6 +36,15 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ## 更新日志
 
+**v1.2.0** · 首页重新排列登录和创建入口，手机端支持多选下载和删除。收件箱可按发件人、主题或正文筛选当前页，阅读时可直接看到附件数量。[开发日志](CHANGELOG.md#main)
+
+<p align="center">
+  <a href="assets/v1.2.0/home.png"><img src="assets/v1.2.0/home.png" width="76%" alt="闪邮箱首页"></a>
+  <a href="assets/v1.2.0/mobile.png"><img src="assets/v1.2.0/mobile.png" width="20%" alt="手机收件箱"></a>
+</p>
+
+[桌面阅读页](assets/v1.2.0/inbox.png) · [手机多选](assets/v1.2.0/select.png)
+
 **v1.1.0** · 新增 [域名健康与防滥用](vitepress-docs/docs/zh/guide/feature/domain-health.md)。管理员可定时检查 MX，连续两次异常后自动暂停创建，恢复时通过 Telegram 接收通知。已有邮箱仍可收信。详见 [开发日志](CHANGELOG.md#main)。
 
 ## 在线体验

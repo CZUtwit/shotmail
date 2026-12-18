@@ -1,15 +1,17 @@
 <script setup>
-import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
+import { watch, onMounted, ref, onBeforeUnmount, computed, nextTick } from "vue";
+import { createReusableTemplate } from '@vueuse/core'
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled } from '@vicons/material'
+import { SearchOutlined, RefreshRound, CloudDownloadRound } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
 import MailContentRenderer from "./MailContentRenderer.vue";
 import MailSummary from "./MailSummary.vue";
 
+const [DefineMailList, MailList] = createReusableTemplate()
 const message = useMessage()
 const themeVars = useThemeVars()
 const isMobile = useIsMobile()
@@ -66,6 +68,24 @@ const props = defineProps({
 })
 
 const localFilterKeyword = ref('')
+const filterTerm = computed(() => localFilterKeyword.value?.trim().toLowerCase() || '')
+const updatingSelection = ref(false)
+const filterInput = ref(null)
+const filterButton = ref(null)
+const showMobileFilter = ref(false)
+
+const toggleMobileFilter = async () => {
+  showMobileFilter.value = !showMobileFilter.value
+  if (!showMobileFilter.value) localFilterKeyword.value = ''
+  await nextTick()
+  if (showMobileFilter.value) filterInput.value?.focus()
+  else filterButton.value?.$el.focus()
+}
+
+const clearFilter = () => {
+  localFilterKeyword.value = ''
+  if (isMobile.value && showMobileFilter.value) toggleMobileFilter()
+}
 
 const {
   isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
@@ -99,21 +119,13 @@ const mailListPreviewLineClampValue = computed(() => {
   return Math.min(5, Math.max(0, Math.round(value)))
 })
 
-// Computed property for filtered data (only filter current page)
+// Keep filtering local to the loaded page, including when viewing admin mail.
 const data = computed(() => {
-  if (!localFilterKeyword.value || localFilterKeyword.value.trim() === '') {
-    return rawData.value;
-  }
-  const keyword = localFilterKeyword.value.toLowerCase();
-  return rawData.value.filter(mail => {
-    // Search in subject, text, message fields
-    const searchFields = [
-      mail.subject || '',
-      mail.text || '',
-      mail.message || ''
-    ].map(field => field.toLowerCase());
-    return searchFields.some(field => field.includes(keyword));
-  });
+  const keyword = filterTerm.value
+  if (!keyword) return rawData.value
+  return rawData.value.filter(mail =>
+    [mail.source, mail.subject, mail.text, mail.message].some(field => field?.toLowerCase().includes(keyword))
+  )
 })
 
 const openMail = (mail) => {
@@ -142,13 +154,13 @@ const toggleCurrentMailUnread = async () => {
 const canGoPrevMail = computed(() => {
   if (!curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex > 0 || page.value > 1
+  return currentIndex > 0 || (!filterTerm.value && page.value > 1)
 })
 
 const canGoNextMail = computed(() => {
   if (!curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex < data.value.length - 1 || count.value > page.value * pageSize.value
+  return currentIndex < data.value.length - 1 || (!filterTerm.value && count.value > page.value * pageSize.value)
 })
 
 const prevMail = async () => {
@@ -182,14 +194,29 @@ const nextMail = async () => {
 }
 
 const curMail = ref(null);
+watch(localFilterKeyword, () => {
+  if (data.value.some(mail => mail.id === curMail.value?.id)) return
+  curMail.value = !isMobile.value && !mailListView.value ? data.value[0] || null : null
+})
+// A desktop preview should not open a modal drawer when the layout narrows.
+watch(isMobile, mobile => {
+  if (mobile) {
+    curMail.value = null
+    showMobileFilter.value = Boolean(filterTerm.value)
+  }
+})
 
 const multiActionMode = ref(false)
+const selectedIds = computed(() => data.value.filter(row => row.checked).map(row => row.id))
 const showMultiActionDownload = ref(false)
 const showMultiActionDelete = ref(false)
 const multiActionDownloadZip = ref({})
 const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
+
+const refreshPaused = computed(() => multiActionMode.value || Boolean(filterTerm.value) || page.value > 1
+  || Boolean(curMail.value && (mailListView.value || isMobile.value)))
 
 const setupAutoRefresh = async (autoRefresh) => {
   // auto refresh every configAutoRefreshInterval seconds
@@ -198,7 +225,11 @@ const setupAutoRefresh = async (autoRefresh) => {
   if (autoRefresh) {
     clearInterval(timer.value);
     timer.value = setInterval(async () => {
-      if (loading.value) return;
+      if (refreshPaused.value) {
+        autoRefreshCountdown.value = null
+        return
+      }
+      if (loading.value || requestedPage) return
       autoRefreshInterval.value--;
       autoRefreshCountdown.value = autoRefreshInterval.value;
       if (autoRefreshInterval.value <= 0) {
@@ -232,43 +263,37 @@ const refresh = async () => {
   try {
     const { results, count: totalCount } = await props.fetchMailData(
       pagination.pageSize, (pagination.page - 1) * pagination.pageSize
-    );
-    loading.value = true;
-    rawData.value = await Promise.all(results.map(async (item) => {
-      item.checked = false;
-      return await processItem(item);
-    }));
+    )
+    if (requestedPage !== pagination) return
+    const parsed = await Promise.all(results.map(item => processItem({ ...item, checked: false })))
+    if (requestedPage !== pagination) return
+    rawData.value = parsed
     loadedPage = pagination
-    if (totalCount > 0) {
-      count.value = totalCount;
-    }
-    curMail.value = null;
-    if (!isMobile.value && !mailListView.value && data.value.length > 0) {
-      curMail.value = data.value[0];
+    if (pagination.page === 1 || totalCount > 0) count.value = totalCount
+    curMail.value = null
+    if (!multiActionMode.value && !isMobile.value && !mailListView.value && data.value.length > 0) {
+      curMail.value = data.value[0]
     }
     return true
   } catch (error) {
-    message.error(error.message || "error");
-    console.error(error);
-    if (requestedPage === pagination && page.value === pagination.page && pageSize.value === pagination.pageSize) {
-      page.value = loadedPage.page
-      pageSize.value = loadedPage.pageSize
-    }
+    if (requestedPage !== pagination) return
+    message.error(error.message || 'error')
+    page.value = loadedPage.page
+    pageSize.value = loadedPage.pageSize
   } finally {
     if (requestedPage === pagination) requestedPage = null
-    loading.value = false;
   }
-};
+}
 
 const backFirstPageAndRefresh = async () => {
-  page.value = 1;
-  await refresh();
+  page.value = 1
+  await refresh()
 }
 
 const clickRow = (row) => {
+  if (updatingSelection.value) return
   if (multiActionMode.value) {
     row.checked = !row.checked;
-    curMail.value = row;
     return;
   }
   if (mailListView.value && curMail.value?.id === row.id) {
@@ -280,12 +305,15 @@ const clickRow = (row) => {
 
 
 const mailItemClass = (row) => {
+  if (multiActionMode.value) return row.checked ? 'mail-selected' : ''
   return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
 };
 
 const deleteMail = async () => {
   try {
     await props.deleteMail(curMail.value.id);
+    count.value = Math.max(0, count.value - 1)
+    if (rawData.value.length === 1 && page.value > 1) page.value--
     message.success(t("success"));
     curMail.value = null;
     await refresh();
@@ -313,17 +341,10 @@ const saveToS3Proxy = async (filename, blob) => {
 }
 
 const multiActionModeClick = (enableMulti) => {
-  if (enableMulti) {
-    data.value.forEach((item) => {
-      item.checked = false;
-    });
-    multiActionMode.value = true;
-  } else {
-    multiActionMode.value = false;
-    data.value.forEach((item) => {
-      item.checked = false;
-    });
-  }
+  multiActionMode.value = enableMulti
+  if (enableMulti) curMail.value = null
+  else if (!isMobile.value && !mailListView.value) curMail.value = data.value[0] || null
+  multiActionSelectAll(false)
 }
 
 const multiActionSelectAll = (checked) => {
@@ -333,6 +354,8 @@ const multiActionSelectAll = (checked) => {
 }
 
 const multiActionDeleteMail = async () => {
+  if (updatingSelection.value) return
+  updatingSelection.value = true
   const deletedIds = new Set()
   try {
     loading.value = true;
@@ -353,6 +376,9 @@ const multiActionDeleteMail = async () => {
         tip: `${index + 1}/${selectedMails.length}`
       };
     }
+    count.value = Math.max(0, count.value - deletedIds.size)
+    if (selectedMails.length === rawData.value.length && page.value > 1) page.value--
+    multiActionModeClick(false)
     showMultiActionDelete.value = true;
     message.success(t("success"));
     await refresh();
@@ -362,11 +388,19 @@ const multiActionDeleteMail = async () => {
     if (deletedIds.has(curMail.value?.id)) curMail.value = null
     message.error(error.message || "error");
   } finally {
+    updatingSelection.value = false
     loading.value = false;
   }
 }
 
+const releaseDownload = () => {
+  if (multiActionDownloadZip.value.url) URL.revokeObjectURL(multiActionDownloadZip.value.url)
+  multiActionDownloadZip.value = {}
+}
+
 const multiActionDownload = async () => {
+  if (updatingSelection.value) return
+  updatingSelection.value = true
   try {
     loading.value = true;
     const selectedMails = data.value.filter((item) => item.checked);
@@ -374,8 +408,7 @@ const multiActionDownload = async () => {
       message.error(t('pleaseSelectMail'));
       return;
     }
-    const JSZipModlue = await import('jszip');
-    const JSZip = JSZipModlue.default;
+    const { default: JSZip } = await import('jszip')
     const zip = new JSZip();
     for (const mail of selectedMails) {
       zip.file(`${mail.id}.eml`, mail.raw);
@@ -388,6 +421,7 @@ const multiActionDownload = async () => {
   } catch (error) {
     message.error(error.message || "error");
   } finally {
+    updatingSelection.value = false
     loading.value = false;
   }
 }
@@ -397,53 +431,79 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  releaseDownload()
+  requestedPage = null
+  if (autoRefreshCountdown.value === null) autoRefreshCountdown.value = configAutoRefreshInterval.value
   clearInterval(timer.value)
 })
 </script>
 
 <template>
   <div>
-    <div v-if="!isMobile" class="left">
-      <div v-if="count > 0" style="margin-bottom: 12px;">
-        <n-space v-if="multiActionMode" align="center" :size="[12, 12]">
-          <n-button @click="multiActionModeClick(false)" tertiary>
-            {{ t('cancelMultiAction') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(true)" tertiary>
-            {{ t('selectAll') }}
-          </n-button>
-          <n-button @click="multiActionSelectAll(false)" tertiary>
-            {{ t('unselectAll') }}
-          </n-button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
-            <template #trigger>
-              <n-button tertiary type="error">{{ t('delete') }}</n-button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
-          <n-button @click="multiActionDownload" tertiary type="info">
-            <template #icon>
-              <n-icon :component="CloudDownloadRound" />
-            </template>
-            {{ t('downloadMail') }}
-          </n-button>
-        </n-space>
-        <div v-else class="mail-toolbar">
-          <n-space align="center" :size="[12, 12]">
-            <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
-              {{ t('multiAction') }}
-            </n-button>
-            <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
-              show-size-picker />
-            <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
-              {{ t('refresh') }}
-            </n-button>
-          </n-space>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword" class="mail-toolbar-filter"
-            :placeholder="t('keywordQueryTip')"
-            clearable />
-        </div>
-      </div>
+    <DefineMailList>
+      <n-list hoverable clickable :show-divider="false">
+        <n-list-item v-for="row in data" :key="row.id" tabindex="0"
+          @click="clickRow(row)" @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
+          :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
+          <template #prefix v-if="multiActionMode">
+            <n-checkbox v-model:checked="row.checked" :aria-label="row.subject || row.source"
+              :disabled="updatingSelection" @click.stop />
+          </template>
+          <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
+            :previewLineClamp="mailListPreviewLineClampValue" />
+        </n-list-item>
+      </n-list>
+    </DefineMailList>
+
+    <div v-if="multiActionMode" class="mail-toolbar mail-selection">
+      <strong role="status">{{ t('selected', { count: selectedIds.length }) }}</strong>
+      <n-button :disabled="updatingSelection" @click="multiActionModeClick(false)">
+        {{ t('cancelMultiAction') }}
+      </n-button>
+      <n-button :disabled="updatingSelection" @click="multiActionSelectAll(selectedIds.length !== data.length)">
+        {{ t(selectedIds.length === data.length ? 'unselectAll' : 'selectAll') }}
+      </n-button>
+      <n-button @click="multiActionDownload" :disabled="!selectedIds.length || updatingSelection" type="info">
+        <template #icon><n-icon :component="CloudDownloadRound" /></template>
+        {{ t('downloadMail') }}
+      </n-button>
+      <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
+        <template #trigger>
+          <n-button type="error" :disabled="!selectedIds.length || updatingSelection">{{ t('delete') }}</n-button>
+        </template>
+        {{ t('deleteMailTip') }}
+      </n-popconfirm>
+    </div>
+
+    <div v-else-if="count > 0 || filterTerm" class="mail-toolbar">
+      <strong class="mail-count" role="status">
+        {{ filterTerm ? t('matches', { count: data.length }) : t('total', { count }) }}
+      </strong>
+      <n-button v-if="showFilterInput && isMobile" ref="filterButton" class="filter-button"
+        :aria-label="t('keywordQueryTip')" :aria-expanded="showMobileFilter"
+        :type="showMobileFilter ? 'success' : 'default'" @click="toggleMobileFilter">
+        <template #icon><n-icon :component="SearchOutlined" /></template>
+      </n-button>
+      <n-input v-if="showFilterInput && (!isMobile || showMobileFilter)" ref="filterInput"
+        v-model:value="localFilterKeyword" class="mail-toolbar-filter"
+        :input-props="{ 'aria-label': t('keywordQueryTip') }" :placeholder="t('keywordQueryTip')" clearable
+        @keydown.esc="clearFilter">
+        <template #prefix><n-icon :component="SearchOutlined" /></template>
+      </n-input>
+      <n-button v-if="data.length" :disabled="loading" @click="multiActionModeClick(true)">{{ t('multiAction') }}</n-button>
+      <n-button type="primary" class="refresh-button" :aria-label="t('refresh')" @click="refresh()">
+        <template #icon><n-icon :component="RefreshRound" /></template>
+        <span v-if="!isMobile">{{ t('refresh') }}</span>
+      </n-button>
+      <n-pagination v-if="count > 20" v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+        :page-sizes="[20, 50, 100]" :simple="isMobile" :show-size-picker="!isMobile" />
+    </div>
+    <div v-if="filterTerm && !data.length" class="nb-empty mail-empty">
+      <n-icon size="48" :component="SearchOutlined" />
+      <div class="nb-empty-title">{{ t('noMatches') }}</div>
+      <n-button type="primary" @click="clearFilter">{{ t('clearFilters') }}</n-button>
+    </div>
+    <div v-else-if="!isMobile" class="left">
       <!-- Empty mailbox: full-width guided empty state instead of an empty split -->
       <n-card v-if="count === 0" :bordered="false" embedded class="mail-item mail-empty-card">
         <div class="nb-empty">
@@ -472,16 +532,7 @@ onBeforeUnmount(() => {
         <template #1>
           <div class="mail-list-pane">
             <div class="mail-list-scroll mail-list-compact mail-list-flex">
-              <n-list hoverable clickable>
-                <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-                  :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
-                  <template #prefix v-if="multiActionMode">
-                    <n-checkbox v-model:checked="row.checked" @click.stop />
-                  </template>
-                  <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
-                    :previewLineClamp="mailListPreviewLineClampValue" />
-                </n-list-item>
-              </n-list>
+              <MailList />
             </div>
             <div class="mail-tip-card">
               <div class="mail-tip-title">{{ t('tipTitle') }}</div>
@@ -519,29 +570,10 @@ onBeforeUnmount(() => {
         </template>
       </n-split>
       <div v-else class="mail-list-scroll mail-list-compact">
-        <n-list hoverable clickable>
-          <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-            :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
-            <template #prefix v-if="multiActionMode">
-              <n-checkbox v-model:checked="row.checked" @click.stop />
-            </template>
-            <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
-              :previewLineClamp="mailListPreviewLineClampValue" />
-          </n-list-item>
-        </n-list>
+        <MailList />
       </div>
     </div>
     <div class="left" v-else>
-      <n-space justify="space-between" align="center" :size="[8, 8]">
-        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
-        <n-button @click="backFirstPageAndRefresh" tertiary type="primary">
-          {{ t('refresh') }}
-        </n-button>
-      </n-space>
-      <div v-if="showFilterInput" style="margin-top: 12px;">
-        <n-input v-model:value="localFilterKeyword"
-          :placeholder="t('keywordQueryTip')" clearable />
-      </div>
       <div v-if="data.length === 0" class="nb-empty mail-empty">
         <div class="nb-empty-sticker nb-empty-sticker--small">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -558,13 +590,7 @@ onBeforeUnmount(() => {
         </n-space>
       </div>
       <div v-else class="mail-list-scroll mail-list-compact">
-        <n-list hoverable clickable>
-          <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
-            :class="{ 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }">
-            <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
-              :previewLineClamp="mailListPreviewLineClampValue" />
-          </n-list-item>
-        </n-list>
+        <MailList />
       </div>
       <n-drawer v-model:show="curMail" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
         style="height: 80vh;">
@@ -580,20 +606,19 @@ onBeforeUnmount(() => {
         </n-drawer-content>
       </n-drawer>
     </div>
-    <n-modal v-model:show="showMultiActionDownload" preset="dialog" :title="t('downloadMail')">
-      <n-tag type="info">
-        {{ multiActionDownloadZip.filename }}
-      </n-tag>
+    <n-modal v-model:show="showMultiActionDownload" preset="dialog" :title="t('downloadMail')"
+      style="max-width: calc(100vw - 24px)" @after-leave="releaseDownload">
+      <p class="zip-filename">{{ multiActionDownloadZip.filename }}</p>
       <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="multiActionDownloadZip.filename"
         :href="multiActionDownloadZip.url">
         <n-icon :component="CloudDownloadRound" />
-        {{ t('downloadMail') + " zip" }}
+        {{ t('downloadMail') }} (.zip)
       </n-button>
     </n-modal>
-    <n-modal v-model:show="showMultiActionDelete" preset="dialog" :title="t('delete') + t('success')"
-      negative-text="OK">
+    <n-modal v-model:show="showMultiActionDelete" preset="dialog" :title="t('deleted')"
+      style="max-width: calc(100vw - 24px)" negative-text="OK">
       <n-space justify="center">
-        <n-progress type="circle" status="error" :percentage="multiActionDeleteProgress.percentage">
+        <n-progress type="circle" status="success" :percentage="multiActionDeleteProgress.percentage">
           <span style="text-align: center">
             {{ multiActionDeleteProgress.tip }}
           </span>
@@ -662,19 +687,35 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 
-/* toolbar: controls left, filter stretched to the right edge so the
-   row no longer ends halfway across the column */
 .mail-toolbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px;
+  margin: 2px 4px 18px 0;
+  flex-wrap: wrap;
 }
 
-.mail-toolbar-filter {
-  flex: 0 1 320px;
-  margin-left: auto;
-  min-width: 180px;
+.zip-filename { overflow-wrap: anywhere; }
+.mail-count { margin-right: auto; font-size: 16px; }
+.mail-toolbar :deep(.n-input__input-el) { font-size: 16px; }
+.mail-toolbar :deep(.n-button), .mail-toolbar :deep(.n-input) { min-height: 44px; }
+.mail-toolbar-filter { flex: 1 1 200px; max-width: 350px; min-width: 0; }
+.mail-list-scroll :deep(.n-list-item.mail-selected) { background-color: var(--nb-mint) !important; }
+.mail-list-scroll :deep(.n-list-item:focus-visible) {
+  outline: 3px solid #2457d6;
+  outline-offset: -6px;
+}
+
+@media (max-width: 767px) {
+  .mail-toolbar { gap: 10px; margin-bottom: 14px; }
+  .mail-toolbar-filter { flex-basis: 100%; max-width: none; order: 1; }
+  .mail-toolbar .filter-button, .mail-toolbar .refresh-button { width: 44px; font-size: 17px; }
+  .mail-toolbar :deep(.n-pagination) { margin: 0 auto; order: 2; }
+  .mail-toolbar :deep(.n-button) { padding: 0 10px; }
+  .mail-selection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mail-selection > strong { grid-column: 1 / -1; }
+  .mail-selection :deep(.n-button__content) { white-space: normal; line-height: 1.2; }
+  .mail-count { font-size: 14px; }
 }
 
 /* guided empty state: sticker envelope, one clear next step */
@@ -870,6 +911,7 @@ onBeforeUnmount(() => {
   overflow-x: hidden;
   min-height: clamp(280px, 45vh, 480px);
   max-height: 100vh;
+  padding-right: 5px;
 }
 
 .mail-list-compact :deep(.n-list-item) {

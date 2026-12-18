@@ -6,6 +6,7 @@ import { User, ExchangeAlt } from '@vicons/fa'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import MailIllustration from './MailIllustration.vue'
 import Login from '../common/Login.vue'
 import TelegramAddress from './TelegramAddress.vue'
 import LocalAddress from './LocalAddress.vue'
@@ -50,9 +51,9 @@ onMounted(async () => {
                 <div class="address-main">
                     <AddressSelect class="address-bar-select">
                         <template #actions>
-                            <n-button class="address-manage" size="small" tertiary type="primary"
+                            <n-button class="address-manage" size="medium"
                                 @click="showAddressManage = true">
-                                <n-icon :component="ExchangeAlt" />
+                                <template #icon><n-icon :component="ExchangeAlt" /></template>
                                 {{ t('addressManage') }}
                             </n-button>
                         </template>
@@ -69,20 +70,27 @@ onMounted(async () => {
                 <AddressManagement />
             </n-card>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
+        <div v-else class="mail-entry">
+            <div class="entry-intro">
+                <MailIllustration />
+                <div class="entry-copy">
+                    <h1>{{ t('headline') }} <span>{{ t('highlight') }}</span></h1>
+                    <p>{{ t('intro') }}</p>
+                </div>
+            </div>
+            <div class="entry-panel">
                 <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
                 </n-alert>
-                <Login />
-                <n-divider v-if="showUserSystem" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
-                    <template #icon>
-                        <n-icon :component="User" />
+                <Login>
+                    <template v-if="showUserSystem" #account>
+                        <n-button text @click="onUserLogin">
+                            <template #icon><n-icon :component="User" /></template>
+                            {{ t('userCenter') }}
+                        </n-button>
                     </template>
-                    {{ t('userCenter') }}
-                </n-button>
-            </n-card>
+                </Login>
+            </div>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />
@@ -116,7 +124,95 @@ onMounted(async () => {
     margin: 20px 0;
 }
 
+.mail-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 60px);
+    align-items: center;
+    padding: 24px 2% 16px;
+    color: var(--nb-line);
+}
+
+.entry-intro {
+    text-align: center;
+    min-width: 0;
+}
+
+.mail-art {
+    width: min(92%, 440px);
+    display: block;
+    margin: 0 auto 20px;
+}
+
+.entry-copy h1 {
+    margin: 0;
+    font-size: clamp(32px, 3.4vw, 52px);
+    line-height: 1.27;
+    font-weight: 900;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+
+.entry-copy h1 span {
+    display: inline-block;
+    background: linear-gradient(transparent 62%, var(--nb-yellow) 62% 94%, transparent 94%);
+}
+
+.entry-copy p {
+    margin: 14px auto 0;
+    max-width: 48ch;
+    font-size: clamp(16px, 1.22vw, 19px);
+    font-weight: 550;
+    line-height: 1.65;
+    text-wrap: balance;
+}
+
+.entry-panel {
+    min-width: 0;
+    background: var(--nb-surface);
+    border: 3px solid var(--nb-line);
+    border-radius: 20px;
+    box-shadow: var(--nb-shadow-lg);
+    padding: 22px clamp(20px, 2.2vw, 36px) 16px;
+}
+
+@media (max-width: 1000px) {
+    .mail-entry {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 650px;
+        margin: auto;
+        padding: 12px 0;
+        gap: 20px;
+    }
+
+    .entry-intro {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        gap: 8px;
+    }
+
+    .mail-art {
+        flex: 0 0 30%;
+        width: 30%;
+        margin: 0;
+    }
+
+    .entry-copy h1 { font-size: clamp(23px, 5.9vw, 36px); }
+    .entry-copy p { margin: 6px 0 0; font-size: 15px; }
+}
+
+@media (max-width: 540px) {
+    .mail-entry { padding: 10px 0 0; gap: 16px; }
+    .entry-panel { padding: 14px 16px 8px; border-radius: 16px; }
+    .entry-copy p { font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+    .mail-art { flex-basis: 31%; width: 31%; }
+}
+
 .address-manage {
+    min-height: 44px;
     flex: 0 0 auto;
     white-space: nowrap;
 }
@@ -159,6 +255,7 @@ onMounted(async () => {
     font-size: 13px;
     white-space: nowrap;
     max-width: 100%;
+    box-sizing: border-box;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -182,11 +279,24 @@ onMounted(async () => {
     color: #333333;
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) and (max-width: 1100px) {
     .address-card {
         flex-direction: column;
         align-items: stretch;
-        padding: 14px 16px;
+        gap: 14px;
+    }
+    .address-side { flex: none; flex-direction: row; align-items: center; }
+    .address-main { border: none; padding-left: 0; }
+}
+
+@media (max-width: 767px) {
+    .address-note { display: none; }
+
+    .address-card {
+        margin: 14px 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
     }
 
     .address-side {
@@ -194,15 +304,17 @@ onMounted(async () => {
         flex-direction: row;
         align-items: center;
         padding-right: 0;
-        padding-bottom: 12px;
+        padding-bottom: 0;
     }
 
+    .address-domain-capsule { min-width: 0; }
     .address-main {
         border-left: none;
-        border-top: 3px dashed var(--nb-line, #111111);
         padding-left: 0;
-        padding-top: 12px;
+        padding-top: 10px;
     }
+
+    .address-main :deep(.address-select) { flex: 0 0 100%; }
 
     .address-main :deep(.address-row .n-button) {
         flex: 1 1 auto;

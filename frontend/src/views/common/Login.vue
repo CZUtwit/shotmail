@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed, watch, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 import { NewLabelOutlined, EmailOutlined, RedeemOutlined } from '@vicons/material'
@@ -48,6 +48,7 @@ const {
     showAddressCredential, userSettings, addressPassword
 } = useGlobalState()
 
+const formId = useId()
 const tabValue = ref('signin')
 const credential = ref('')
 const emailName = ref("")
@@ -158,27 +159,17 @@ const addressRegex = computed(() => {
     return /[^a-z0-9]/g;
 });
 
-const generateNameLoading = ref(false);
-const generateName = async () => {
-    try {
-        generateNameLoading.value = true;
-        const { faker } = await import('https://esm.sh/@faker-js/faker');
-        emailName.value = faker.internet.email()
-            .split('@')[0]
-            .toLowerCase()
-            .replace(/\s+/g, '.')
-            .replace(/\.{2,}/g, '.')
-            .replace(addressRegex.value, '');
-        // support maxAddressLen
-        if (emailName.value.length > openSettings.value.maxAddressLen) {
-            emailName.value = emailName.value.slice(0, openSettings.value.maxAddressLen);
-        }
-    } catch (error) {
-        message.error(error.message || "error");
-    } finally {
-        generateNameLoading.value = false;
+// Generate the preview locally so the create form also works with third-party scripts blocked.
+const generateName = () => {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'.replace(addressRegex.value, '')
+    const length = Math.min(openSettings.value.maxAddressLen || 30, Math.max(10, openSettings.value.minAddressLen || 1))
+    if (!alphabet || length < 1 || length > 65536) {
+        message.warning(t('randomHint'))
+        return
     }
-};
+    const bytes = crypto.getRandomValues(new Uint8Array(length))
+    emailName.value = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join('')
+}
 
 const expiryEnabled = computed(() => props.enableExpiry && openSettings.value.enableAddressExpiry);
 
@@ -276,26 +267,29 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
+    <div class="entry-form">
         <n-alert v-if="userSettings.user_email" :show-icon="false" :bordered="false" closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>
         <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
-            <n-tab-pane name="signin" :tab="loginAndBindTag">
+            <n-tab-pane name="signin" :tab="userSettings.user_email ? loginAndBindTag : t('loginTab')">
                 <n-form>
                     <div v-if="loginMethod === 'password'">
-                        <n-form-item-row :label="t('email')" required>
-                            <n-input v-model:value="loginAddress" />
+                        <n-form-item-row :label="t('email')" :label-props="{ for: formId + '-email' }" :show-feedback="false" required>
+                            <n-input v-model:value="loginAddress" placeholder="name@example.com"
+                                :input-props="{ id: formId + '-email', autocomplete: 'username', inputmode: 'email' }" />
                         </n-form-item-row>
-                        <n-form-item-row :label="t('password')" required>
+                        <n-form-item-row :label="t('password')" :label-props="{ for: formId + '-password' }" :show-feedback="false" required>
                             <n-input v-model:value="loginPassword" type="password" show-password-on="click"
+                                :placeholder="t('passwordHint')" :input-props="{ id: formId + '-password', autocomplete: 'current-password' }"
                                 @keyup.enter="login" />
                         </n-form-item-row>
                     </div>
 
                     <div v-else>
-                        <n-form-item-row :label="t('credential')" required>
-                            <n-input v-model:value="credential" type="textarea" :autosize="{ minRows: 3 }" />
+                        <n-form-item-row :label="t('credential')" :label-props="{ for: formId + '-credential' }" :show-feedback="false" required>
+                            <n-input v-model:value="credential" type="textarea" :autosize="{ minRows: 5, maxRows: 8 }"
+                                :placeholder="t('credentialHint')" :input-props="{ id: formId + '-credential', spellcheck: false }" />
                         </n-form-item-row>
                     </div>
 
@@ -305,109 +299,85 @@ onMounted(async () => {
                     <div class="switch-login-button">
                         <n-button v-if="openSettings?.enableAddressPassword && !openSettings.addressPasswordLoginOnly"
                             @click="loginMethod === 'password' ? loginMethod = 'credential' : loginMethod = 'password'"
-                            type="info" quaternary size="tiny">
+                            text class="switch-login">
                             {{ loginMethod === 'password' ? t('credentialLogin') : t('passwordLogin') }}
                         </n-button>
                     </div>
 
-                    <n-button @click="login" :loading="loading" type="primary" block secondary strong>
-                        <template #icon>
-                            <n-icon :component="EmailOutlined" />
-                        </template>
-                        {{ loginAndBindTag }}
-                    </n-button>
-                    <n-button v-if="showNewAddressTab" @click="tabValue = 'register'" block secondary strong>
-                        <template #icon>
-                            <n-icon :component="NewLabelOutlined" />
-                        </template>
-                        {{ t('getNewEmail') }}
-                    </n-button>
-                    <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section">
-                        <n-divider />
-                        <n-text type="info" class="redeem-entry-tip">{{ t('redeemEntryTip') }}</n-text>
-                        <n-button data-testid="redeem-entry" block secondary strong @click="openRedeemPage">
+                    <div class="entry-actions">
+                        <n-button @click="login" :loading="loading" type="primary" block secondary strong>
                             <template #icon>
-                                <n-icon :component="RedeemOutlined" />
+                                <n-icon :component="EmailOutlined" />
                             </template>
-                            {{ t('useRedeemCode') }}
+                            {{ loginAndBindTag }}
                         </n-button>
-                    </div>
-                </n-form>
-            </n-tab-pane>
-            <n-tab-pane v-if="showNewAddressTab" name="register" :tab="t('getNewEmail')">
-                <n-spin :show="generateNameLoading">
-                    <n-form>
-                        <span>
-                            <p v-if="!openSettings.disableCustomAddressName">{{ t("getNewEmailTip1") +
-                                addressRegex.source }}</p>
-                            <p v-if="!openSettings.disableCustomAddressName">{{ t("getNewEmailTip2") }}</p>
-                            <p>{{ t("getNewEmailTip3") }}</p>
-                        </span>
-                        <n-button v-if="!openSettings.disableCustomAddressName" @click="generateName"
-                            style="margin-bottom: 12px;">
-                            {{ t('generateName') }}
-                        </n-button>
-                        <p v-if="openSettings.fetched && !domainsOptions.length" role="status">{{ t('noDomains') }}</p>
-                        <n-input-group class="address-compose">
-                            <n-input-group-label v-if="addressPrefix">
-                                {{ addressPrefix }}
-                            </n-input-group-label>
-                            <n-input v-if="!openSettings.disableCustomAddressName" v-model:value="emailName" show-count
-                                :minlength="openSettings.minAddressLen" :maxlength="openSettings.maxAddressLen" />
-                            <n-input v-else :value="t('autoGeneratedName')" disabled />
-                            <n-input-group-label>@</n-input-group-label>
-                            <n-select v-model:value="emailDomain" :consistent-menu-width="false"
-                                :options="domainsOptions" />
-                        </n-input-group>
-                        <n-form-item-row v-if="canUseRandomSubdomain">
-                            <div style="width: 100%;">
-                                <n-radio-group v-model:value="subdomainMode">
-                                    <n-space vertical>
-                                        <n-radio value="normal">{{ t('normalSubdomain') }}</n-radio>
-                                        <n-radio value="random">{{ t('enableRandomSubdomain') }}</n-radio>
-                                        <n-radio value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
-                                    </n-space>
-                                </n-radio-group>
-                                <p v-if="subdomainMode === 'random'" style="margin: 8px 0 0; opacity: 0.75;">
-                                    {{ t('randomSubdomainTip') }}
-                                </p>
-                                <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
-                                    <n-input v-model:value="customSubdomain" />
-                                    <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
-                                </n-input-group>
-                            </div>
-                        </n-form-item-row>
-                        <n-form-item-row v-if="expiryEnabled" :label="t('expiresAt')">
-                            <div style="width: 100%;">
-                                <n-select v-model:value="expiryMode" :options="expiryOptions" />
-                                <n-date-picker v-if="expiryMode === 'custom'" v-model:value="expiresAt"
-                                    type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable
-                                    :placeholder="t('selectExpiryDateTime')"
-                                    :is-date-disabled="(ts) => ts < new Date().setHours(0, 0, 0, 0)"
-                                    style="width: 100%; margin-top: 8px;" />
-                            </div>
-                        </n-form-item-row>
-                        <Turnstile v-model:value="cfToken" />
-                        <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
-                            :disabled="!domainsOptions.length || (subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
+                        <n-button v-if="showNewAddressTab" @click="tabValue = 'register'" type="success" block secondary strong>
                             <template #icon>
                                 <n-icon :component="NewLabelOutlined" />
                             </template>
                             {{ t('getNewEmail') }}
                         </n-button>
-                        <div v-if="openSettings.enableRedeemCode" class="redeem-entry-section">
-                            <n-divider />
-                            <n-text type="info" class="redeem-entry-tip">{{ t('redeemEntryTip') }}</n-text>
-                            <n-button data-testid="redeem-entry-register" block secondary strong
-                                @click="openRedeemPage">
-                                <template #icon>
-                                    <n-icon :component="RedeemOutlined" />
-                                </template>
-                                {{ t('useRedeemCode') }}
-                            </n-button>
+                    </div>
+                </n-form>
+            </n-tab-pane>
+            <n-tab-pane v-if="showNewAddressTab" name="register" :tab="t('createTab')">
+                <n-form>
+                    <div class="name-row">
+                        <label :for="formId + '-name'">{{ t('mailboxName') }}</label>
+                        <n-button v-if="!openSettings.disableCustomAddressName" @click="generateName" text>
+                            {{ t('generateName') }}
+                        </n-button>
+                    </div>
+                    <p v-if="openSettings.fetched && !domainsOptions.length" role="status">{{ t('noDomains') }}</p>
+                    <n-input-group class="address-compose">
+                        <n-input-group-label v-if="addressPrefix">
+                            {{ addressPrefix }}
+                        </n-input-group-label>
+                        <n-input v-if="!openSettings.disableCustomAddressName" v-model:value="emailName"
+                            :input-props="{ id: formId + '-name', autocomplete: 'off' }" :placeholder="t('randomHint')"
+                            :minlength="openSettings.minAddressLen" :maxlength="openSettings.maxAddressLen" />
+                        <n-input v-else :value="t('autoGeneratedName')" :input-props="{ id: formId + '-name' }" disabled />
+                        <n-input-group-label>@</n-input-group-label>
+                        <n-select v-model:value="emailDomain" :aria-label="t('domain')" :consistent-menu-width="false"
+                            :options="domainsOptions" />
+                    </n-input-group>
+                    <n-form-item-row v-if="canUseRandomSubdomain" :show-feedback="false">
+                        <div style="width: 100%;">
+                            <n-radio-group v-model:value="subdomainMode">
+                                <n-space :size="[14, 4]">
+                                    <n-radio value="normal">{{ t('normalSubdomain') }}</n-radio>
+                                    <n-radio value="random">{{ t('enableRandomSubdomain') }}</n-radio>
+                                    <n-radio value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
+                                </n-space>
+                            </n-radio-group>
+                            <p v-if="subdomainMode === 'random'" style="margin: 8px 0 0; opacity: 0.75;">
+                                {{ t('randomSubdomainTip') }}
+                            </p>
+                            <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
+                                <n-input v-model:value="customSubdomain" />
+                                <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
+                            </n-input-group>
                         </div>
-                    </n-form>
-                </n-spin>
+                    </n-form-item-row>
+                    <n-form-item-row v-if="expiryEnabled" :show-feedback="false" :label="t('expiresAt')">
+                        <div style="width: 100%;">
+                            <n-select v-model:value="expiryMode" :options="expiryOptions" />
+                            <n-date-picker v-if="expiryMode === 'custom'" v-model:value="expiresAt"
+                                type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable
+                                :placeholder="t('selectExpiryDateTime')"
+                                :is-date-disabled="(ts) => ts < new Date().setHours(0, 0, 0, 0)"
+                                style="width: 100%; margin-top: 8px;" />
+                        </div>
+                    </n-form-item-row>
+                    <Turnstile v-model:value="cfToken" />
+                    <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
+                        :disabled="!domainsOptions.length || (subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
+                        <template #icon>
+                            <n-icon :component="NewLabelOutlined" />
+                        </template>
+                        {{ t('getNewEmail') }}
+                    </n-button>
+                </n-form>
             </n-tab-pane>
             <n-tab-pane name="help" :tab="t('help')">
                 <n-alert :show-icon="false" :bordered="false">
@@ -416,6 +386,14 @@ onMounted(async () => {
                 <AdminContact />
             </n-tab-pane>
         </n-tabs>
+        <div v-if="(openSettings.enableRedeemCode && tabValue !== 'help') || $slots.account" class="entry-links">
+            <n-button v-if="openSettings.enableRedeemCode && tabValue !== 'help'" text
+                :data-testid="tabValue === 'signin' ? 'redeem-entry' : 'redeem-entry-register'" @click="openRedeemPage">
+                <template #icon><n-icon :component="RedeemOutlined" /></template>
+                {{ t('useRedeemCode') }}
+            </n-button>
+            <slot name="account" />
+        </div>
     </div>
 </template>
 
@@ -427,32 +405,103 @@ onMounted(async () => {
     text-align: center;
 }
 
-.n-form .n-button {
-    margin-top: 12px;
+.entry-form :deep(.n-tabs-nav) {
+    margin-bottom: 8px;
 }
 
-.redeem-entry-section {
-    margin-top: 16px;
+.entry-form :deep(.n-tabs-tab) {
+    min-height: 44px;
+    box-sizing: border-box;
+    font-weight: 750;
 }
 
-.redeem-entry-section :deep(.n-divider) {
-    margin: 0 0 14px;
+.entry-form :deep(.n-tabs-bar) {
+    height: 4px;
+    border-radius: 4px;
 }
 
-.redeem-entry-tip {
-    display: block;
-    font-size: 12px;
-    line-height: 1.6;
-    text-align: center;
+.entry-form :deep(.n-tabs-tab--active .n-tabs-tab__label) {
+    background: linear-gradient(transparent 60%, var(--nb-yellow) 60%);
+}
+
+.entry-form :deep(.n-tabs-tab:focus-visible) {
+    outline: 3px solid #2457d6;
+    outline-offset: -3px;
+}
+
+.entry-form :deep(.n-form-item) { margin-bottom: 16px; }
+.entry-form :deep(.n-input), .entry-form :deep(.n-base-selection) { min-height: 46px; }
+.entry-form :deep(.n-input__input-el) { font-size: 16px; }
+.entry-form :deep(.n-radio) { min-height: 44px; align-items: center; }
+.entry-form :deep(.n-button) { min-height: 44px; }
+.entry-form .switch-login-button :deep(.n-button),
+.entry-form .entry-links :deep(.n-button),
+.entry-form .name-row :deep(.n-button) {
+    padding: 0 6px;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.entry-form :deep(.n-button:hover) { text-decoration-thickness: 2px; }
+
+.entry-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.entry-actions .n-button {
+    flex: 1 1 max-content;
+    width: auto;
+    font-size: 16px;
+    min-height: 48px;
+}
+
+.name-row, .entry-links, .switch-login-button {
+    display: flex;
+    align-items: center;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+}
+
+.name-row {
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.address-compose { margin-bottom: 16px; }
+.entry-form .address-compose :deep(.n-input),
+.entry-form .address-compose :deep(.n-base-selection) {
+    border-radius: 12px !important;
+}
+.entry-form .address-compose :deep(.n-input-group-label) {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+.entry-links {
+    margin-top: 24px;
+    padding-top: 10px;
+    justify-content: center;
+    border-top: 2px dashed var(--nb-divider);
 }
 
 .switch-login-button {
-    display: flex;
-    justify-content: center;
-    margin: 10px 0;
+    justify-content: flex-end;
+    margin: -10px 0 12px;
 }
 
-.n-form {
-    text-align: left;
+.switch-login-button:empty { display: none; }
+.n-form { text-align: left; }
+
+@media (max-width: 540px) {
+    .entry-form :deep(.n-tabs-tab) { font-size: 14px; }
+    .entry-actions .n-button { font-size: 15px; }
+    .entry-links { column-gap: 14px; }
 }
 </style>

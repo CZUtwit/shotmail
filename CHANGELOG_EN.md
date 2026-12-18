@@ -8,6 +8,16 @@
 
 ## main
 
+### v1.2.0
+
+- style: |Home| Keep ShotMail’s yellow accents, black outlines and offset shadows. Add a lightning envelope illustration and reorganize sign-in, address creation and redemption. Show the three-step guide, features and FAQ only outside the inbox.
+- feat: |Inbox| Filter the current page by sender, subject or body and show the match count. On phones, tap the magnifier to filter or select messages to download a ZIP or confirm deletion. Show the attachment count above the message and group reply, forward and delete below it.
+- fix: |Layout| Keep mailbox tabs clear of refresh controls on small screens. Prevent the mobile reader from opening during selection or when the desktop view narrows. Preserve saved split widths and preview lengths. Pause automatic refresh during selection, filtering and browsing older pages.
+- fix: |Address creation| Generate random names in the browser using site settings without fetching an external script. Add form labels, autofill hints and keyboard focus styles.
+- test: |Frontend| Cover Chinese and English entry forms, narrow layouts, filtering, selection, ZIP downloads, deletion confirmation, keyboard navigation and saved preferences. Update visual assertions for the light yellow selection, colored buttons and default two-line previews.
+- test: |Verification| Passed 133 frontend unit tests, 241 project unit tests, 19 mailbox API tests and 35 Chromium tests. The frontend build, Worker dry run and docs build passed. The standalone Worker `tsc --noEmit` check reports the same 22 errors as v1.1.0.
+- docs: |Project overview| Update the Chinese, English and Japanese READMEs and both documentation introductions. Include screenshots of the home page, reader and mobile selection. The API and database schema are unchanged.
+
 ### v1.1.0
 
 - feat: |Domain health| Admins can check MX manually or on a schedule and review retained mail from the last 24 hours. Optional automatic pauses require two negative checks. Recovery clears automatic pauses, manual pauses take priority and existing inboxes still receive mail. Optional Telegram alerts report transitions.

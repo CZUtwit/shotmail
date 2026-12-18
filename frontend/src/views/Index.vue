@@ -5,7 +5,6 @@ import { useRoute } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
-import { useIsMobile } from '../utils/composables'
 import { FullscreenExitOutlined } from '@vicons/material'
 
 import AddressBar from './index/AddressBar.vue';
@@ -23,7 +22,6 @@ import HomeSections from './index/HomeSections.vue';
 const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, autoRefresh, autoRefreshCountdown } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
-const isMobile = useIsMobile()
 
 const SendMail = defineAsyncComponent(() => {
   loading.value = true;
@@ -122,8 +120,10 @@ onMounted(() => {
         <template #suffix>
           <div class="tab-suffix">
             <div class="refresh-capsule">
-              <n-switch v-model:value="autoRefresh" size="small" />
-              <span>{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshCountdown }) : t('autoRefresh') }}</span>
+              <n-switch v-model:value="autoRefresh" :aria-label="t('autoRefresh')" size="small" />
+              <span v-if="!autoRefresh">{{ t('autoRefresh') }}</span>
+              <span v-else-if="autoRefreshCountdown === null">{{ t('refreshPaused') }}</span>
+              <span v-else>{{ t('refreshAfter', { msg: autoRefreshCountdown }) }}</span>
             </div>
             <n-button @click="useSimpleIndex = true" tertiary size="small">
               <template #icon>
@@ -176,7 +176,7 @@ onMounted(() => {
         </n-tab-pane>
       </n-tabs>
       </div>
-      <HomeSections />
+      <HomeSections v-if="settings.fetched && !settings.address" />
 
     </div>
   </div>
@@ -221,6 +221,29 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-/* mobile: copy/refresh stay reachable at the bottom while scrolling */
+@media (max-width: 1023px) {
+  .mail-card :deep(.n-tabs-nav--top > .n-tabs-nav-scroll-wrapper),
+  .mail-card :deep(.n-tabs-nav--bottom > .n-tabs-nav-scroll-wrapper) {
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+
+  .mail-card :deep(.n-tabs-nav > .n-tabs-nav__suffix) {
+    width: 100%;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .tab-suffix {
+    margin-right: 4px;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 767px) {
+  .mail-card { padding: 12px; margin-top: 14px; }
+  .refresh-capsule { min-height: 44px; padding: 4px 9px; }
+}
 
 </style>

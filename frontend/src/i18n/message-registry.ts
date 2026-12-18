@@ -71,6 +71,30 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "deleted": {
+      "en": "Messages deleted",
+      "zh": "邮件已删除"
+    },
+    "clearFilters": {
+      "en": "Clear filter",
+      "zh": "清除筛选"
+    },
+    "matches": {
+      "en": "Matches {count}",
+      "zh": "匹配 {count} 封"
+    },
+    "noMatches": {
+      "en": "No matches on this page",
+      "zh": "本页没有匹配的邮件"
+    },
+    "total": {
+      "en": "Total {count}",
+      "zh": "共 {count} 封邮件"
+    },
+    "selected": {
+      "en": "{count} selected",
+      "zh": "已选 {count} 封"
+    },
     "emptyInboxTitle": {
       "en": "No mail yet",
       "zh": "还没有邮件"
@@ -145,7 +169,7 @@ export const MESSAGE_REGISTRY = {
     },
     "keywordQueryTip": {
       "en": "Filter current page",
-      "zh": "过滤当前页"
+      "zh": "筛选本页的发件人、主题或正文"
     },
     "multiAction": {
       "en": "Multi Action",
@@ -184,7 +208,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "保存到S3"
     },
     "selectAll": {
-      "en": "Select All of This Page",
+      "en": "Select page",
       "zh": "全选本页"
     },
     "showHtmlMail": {
@@ -560,6 +584,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
+    "refreshPaused": {
+      "en": "Refresh paused",
+      "zh": "已暂停刷新"
+    },
     "autoRefresh": {
       "en": "Auto Refresh",
       "zh": "自动刷新"
@@ -1686,24 +1714,24 @@ export const MESSAGE_REGISTRY = {
       "zh": "生成邮箱"
     },
     "step1Desc": {
-      "en": "Log in and generate a temporary address in one click, or pick one you already have.",
-      "zh": "登录后一键生成临时邮箱地址，也可以从已有地址中选择。"
+      "en": "Create a temporary address or sign in to an existing inbox.",
+      "zh": "创建临时地址，或登录已有邮箱。"
     },
     "step2Title": {
       "en": "Paste it at sign-up",
-      "zh": "填到注册处"
+      "zh": "复制到注册页"
     },
     "step2Desc": {
       "en": "Copy the address into the website you are registering on.",
-      "zh": "把地址复制到要注册的网站，代替你的常用邮箱。"
+      "zh": "把临时地址填到网站的注册表单里。"
     },
     "step3Title": {
       "en": "Come back for the code",
-      "zh": "回这里收信"
+      "zh": "查收验证码"
     },
     "step3Desc": {
-      "en": "Verification emails arrive here in real time. Open one and copy the code.",
-      "zh": "验证码邮件实时到达本页，点开即可复制验证码。"
+      "en": "Open the email and click the detected code to copy it.",
+      "zh": "打开验证邮件，点一下验证码即可复制。"
     },
     "featuresTitle": {
       "en": "Why ShotMail",
@@ -1783,6 +1811,9 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.AddressBar": {
+    "headline": { "zh": "临时邮箱，", "en": "Temporary email," },
+    "highlight": { "zh": "随用随取", "en": "on demand" },
+    "intro": { "zh": "用独立地址注册网站、接收验证码，保护你的常用邮箱。", "en": "Use a separate inbox for sign-ups and verification codes. Keep your everyday address private." },
     "addressLabel": {
       "en": "Temporary email address",
       "zh": "临时邮箱地址"
@@ -3534,6 +3565,13 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Login": {
+    "loginTab": { "zh": "登录邮箱", "en": "Log in" },
+    "createTab": { "zh": "创建邮箱", "en": "Create" },
+    "passwordHint": { "zh": "输入邮箱密码", "en": "Enter your mailbox password" },
+    "credentialHint": { "zh": "粘贴创建邮箱时保存的凭据", "en": "Paste the credential saved when you created this address" },
+    "mailboxName": { "zh": "邮箱名称", "en": "Mailbox name" },
+    "randomHint": { "zh": "留空自动生成", "en": "Leave blank for a random name" },
+    "domain": { "zh": "收信域名", "en": "Receiving domain" },
     "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "expiresAt": {
       "en": "Expiration (Optional)",
@@ -3616,8 +3654,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "使用自定义子域名"
     },
     "generateName": {
-      "en": "Generate Fake Name",
-      "zh": "生成随机名字"
+      "en": "Random name",
+      "zh": "随机生成"
     },
     "getNewEmail": {
       "en": "Create Email Address",

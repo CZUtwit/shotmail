@@ -3,7 +3,7 @@ import { ref, h, computed, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
-import { useIsMobile } from '../utils/composables'
+import { useMediaQuery } from '@vueuse/core'
 import {
     MenuFilled,
     AdminPanelSettingsFilled, MonitorHeartFilled,
@@ -28,7 +28,7 @@ const {
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
-const isMobile = useIsMobile()
+const isMobile = useMediaQuery('(max-width: 1100px)')
 
 const showMobileMenu = ref(false)
 const menuValue = computed(() => {
@@ -229,7 +229,7 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-page-header>
+        <n-page-header class="top-nav">
             <template #title>
                 <div class="header-title-block">
                     <h3>{{ openSettings.title || t('title') }}</h3>
@@ -237,14 +237,14 @@ onMounted(async () => {
                 </div>
             </template>
             <template #avatar>
-                <div @click="logoClick">
+                <button type="button" class="logo-trigger" :aria-label="openSettings.title || t('title')" @click="logoClick">
                     <n-avatar class="header-logo" :size="52" src="/logo.png" />
-                </div>
+                </button>
             </template>
             <template #extra>
                 <n-space align="center" class="header-extra">
                     <n-menu v-if="!isMobile" mode="horizontal" :options="menuOptions" responsive />
-                    <n-button v-else :text="true" @click="showMobileMenu = !showMobileMenu">
+                    <n-button v-else :aria-expanded="showMobileMenu" @click="showMobileMenu = !showMobileMenu">
                         <template #icon>
                             <n-icon :component="MenuFilled" />
                         </template>
@@ -316,6 +316,16 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.logo-trigger {
+    display: flex;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+}
+.logo-trigger:focus-visible { outline: 3px solid #2457d6; outline-offset: 3px; }
+
 .header-logo {
     margin-left: 12px;
     /* neo-brutalist: chunky rounded-square logo with hard shadow. */
@@ -334,17 +344,24 @@ onMounted(async () => {
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.08em;
-    opacity: 0.75;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Preview frame: white capsule buttons with small hard shadows. */
+.header-extra :deep(.n-menu--horizontal),
+.header-extra :deep(.n-menu--horizontal .n-menu-item) {
+    height: 54px;
+}
+
 .header-extra :deep(.n-menu) {
     background: transparent;
 }
 
 .header-extra :deep(.n-menu-item-content) {
-    padding: 0 4px !important;
+    padding: 3px 6px 7px !important;
+    box-sizing: border-box;
     background: transparent !important;
 }
 
@@ -358,7 +375,7 @@ onMounted(async () => {
     border-radius: 999px;
     box-shadow: 3px 3px 0 var(--nb-line, #111111);
     padding: 6px 14px;
-    height: 40px;
+    min-height: 44px;
     font-weight: 800;
     color: #111111;
 }
@@ -370,6 +387,8 @@ onMounted(async () => {
 .header-extra :deep(.header-version-button) {
     background: #dce9ff !important;
 }
+
+.top-nav { margin-top: 16px; }
 
 :deep(.n-page-header) {
     align-items: center;
@@ -451,7 +470,7 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
+    min-height: 44px;
     width: 100%;
     min-width: 0;
     padding: 0 8px;
@@ -500,7 +519,9 @@ onMounted(async () => {
     margin-top: 12px;
 }
 
-@media (width < 768px) {
+@media (max-width: 1100px) {
+    .top-nav { margin-top: 10px; }
+
     :deep(.n-page-header) {
         padding-inline: 16px;
     }
@@ -508,6 +529,10 @@ onMounted(async () => {
     .header-logo {
         margin-left: 0;
     }
+}
+
+@media (max-width: 480px) {
+    .header-subtitle { display: none; }
 }
 
 @media (max-width: 640px) {

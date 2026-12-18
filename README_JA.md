@@ -57,6 +57,15 @@ ShotMail は Cloudflare 上で自分で運用できるオープンソースの�
 
 ## 変更履歴
 
+**v1.2.0** ではログインとアドレス作成の画面を一新しました。受信トレイの表示中のページを送信者・件名・本文で絞り込めます。スマートフォンでも複数のメールを選択してダウンロードや削除ができます。[変更履歴](CHANGELOG_EN.md#main)
+
+<p align="center">
+  <a href="assets/v1.2.0/home.png"><img src="assets/v1.2.0/home.png" width="76%" alt="中国語版のホーム画面"></a>
+  <a href="assets/v1.2.0/mobile.png"><img src="assets/v1.2.0/mobile.png" width="20%" alt="スマートフォンの受信トレイ"></a>
+</p>
+
+[PC の閲覧画面](assets/v1.2.0/inbox.png) · [スマートフォンの複数選択](assets/v1.2.0/select.png)
+
 **v1.1.0** では [ドメイン監視と不正利用対策](vitepress-docs/docs/en/guide/feature/domain-health.md) を追加しました。MX を定期的に確認し、2 回連続で異常を検出すると新規発行を自動停止できます。障害と復旧を Telegram で通知します。既存のアドレスは引き続き受信できます。[変更履歴](CHANGELOG_EN.md#main)
 
 ## ライブデモ

@@ -57,6 +57,15 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 ## Changelog
 
+**v1.2.0** refreshes sign-in and address creation. Filter the current page by sender, subject or body, see the attachment count above each message and select multiple emails on a phone to download or delete. [Changelog](CHANGELOG_EN.md#main)
+
+<p align="center">
+  <a href="assets/v1.2.0/home.png"><img src="assets/v1.2.0/home.png" width="76%" alt="ShotMail home page in Chinese"></a>
+  <a href="assets/v1.2.0/mobile.png"><img src="assets/v1.2.0/mobile.png" width="20%" alt="Mobile inbox in Chinese"></a>
+</p>
+
+[Desktop reader](assets/v1.2.0/inbox.png) · [Mobile selection](assets/v1.2.0/select.png)
+
 **v1.1.0** adds [domain health and abuse prevention](vitepress-docs/docs/en/guide/feature/domain-health.md). Schedule MX checks, pause new addresses after two confirmed failures and receive Telegram alerts on failure and recovery. Existing inboxes continue receiving mail. See the [changelog](CHANGELOG_EN.md#main).
 
 ## Live Demo
