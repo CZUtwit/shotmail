@@ -1,9 +1,39 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Hono } from 'hono';
 import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
 import mailApi, { telegramRecording } from './mail-api';
 
+// Fixture DNS checks must never query the public resolver.
+const mxMock = new AsyncLocalStorage<string>();
+const realFetch = globalThis.fetch;
+globalThis.fetch = (input, init) => {
+  if (!(input instanceof URL) || input.hostname !== 'cloudflare-dns.com') return realFetch(input, init);
+  const mode = mxMock.getStore();
+  if (!mode || input.searchParams.get('type') !== 'MX') return Promise.reject(new Error('Unexpected DNS lookup'));
+  if (input.searchParams.get('name') === 'test.example.com') {
+    if (mode === 'missing') return Promise.resolve(Response.json({ Status: 0 }));
+    if (mode === 'offline') return Promise.reject(new Error('Simulated DNS outage'));
+  }
+  return Promise.resolve(Response.json({ Status: 0, Answer: [{ type: 15, data: '10 mx.example.com.' }] }));
+};
+
 const testApi = new Hono<HonoCustomType>();
+testApi.post('/health_cron', async c => {
+  const key = 'mail-quota:createPerDay:1000000000:expired';
+  await c.env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, '1')").bind(key).run();
+  const calls: { method: string; payload: unknown }[] = [];
+  await mxMock.run('missing', () => telegramRecording.run({ calls }, () =>
+    worker.scheduled({ cron: '*/15 * * * *' } as ScheduledEvent, c.env, c.executionCtx)));
+  const expired = await c.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+  return c.json({ cleaned: !expired, alerts: calls.length });
+});
+testApi.post('/reset_domain_health', async c => {
+  await c.env.DB.prepare(
+    "DELETE FROM settings WHERE key IN ('domain_health_checks', 'domain_health_settings') OR key GLOB 'mail-quota:*'"
+  ).run();
+  return c.json({ success: true });
+});
 testApi.post('/seed_mail', c => mailApi.seedMail(c.req.raw, c.env));
 testApi.post('/receive_mail', c => mailApi.receiveMail(c.req.raw, c.env, c.executionCtx as ExecutionContext));
 testApi.post('/expire_redeem_code', async c => {
@@ -65,8 +95,18 @@ app.all('*', async c => {
   const sitePasswords = c.req.header('x-test-site-passwords');
   const bindings = {
     ...env, DB, KV,
+    ...(c.req.header('x-test-enforce-admin') ? { DISABLE_ADMIN_PASSWORD_CHECK: false } : {}),
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
   };
+  const mx = c.req.header('x-test-mx');
+  if (mx && c.req.path === '/admin/domain_health/check') {
+    const calls: { method: string; payload: unknown }[] = [];
+    const response = await mxMock.run(mx, () => telegramRecording.run(
+      { calls, failMethod: c.req.header('x-test-alert-failure') },
+      () => worker.fetch(c.req.raw, bindings, c.executionCtx)));
+    response.headers.set('x-test-alert-count', String(calls.length));
+    return response;
+  }
   const newsMock = c.req.header('x-test-news-mock');
   if (newsMock) {
     const calls: { method: string; payload: unknown }[] = [];

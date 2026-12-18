@@ -22,7 +22,7 @@ const { locale, t } = useScopedI18n('views.Redeem')
 const {
     jwt,
     settings,
-    openSettings,
+    openSettings, creationDomains,
     userSettings,
     addressPassword,
     showAddressCredential,
@@ -74,8 +74,8 @@ const redeemCodeUrl = computed(() => {
 const domainsOptions = computed(() => {
     const allowed = openSettings.value.defaultDomains?.length
         ? openSettings.value.defaultDomains
-        : openSettings.value.domains.map((item) => item.value)
-    return openSettings.value.domains.filter((item) => allowed.includes(item.value))
+        : creationDomains.value.map((item) => item.value)
+    return creationDomains.value.filter((item) => allowed.includes(item.value))
 })
 
 const canUseRandomSubdomain = computed(() => (
@@ -409,6 +409,7 @@ onMounted(loadContext)
                                 {{ t('viewResult') }}
                             </n-button>
                             <n-form v-else-if="codeInfo.status === 'unused'">
+                                <p v-if="openSettings.fetched && !domainsOptions.length" role="status">{{ t('noDomains') }}</p>
                                 <n-form-item :label="t('address')">
                                     <n-input-group>
                                         <n-input-group-label v-if="codeInfo.value">{{ codeInfo.value }}</n-input-group-label>

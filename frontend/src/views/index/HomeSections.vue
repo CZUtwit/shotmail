@@ -3,10 +3,10 @@ import { computed, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 
-const { openSettings } = useGlobalState()
+const { creationDomains } = useGlobalState()
 const { t } = useScopedI18n('views.index.HomeSections')
 
-const domains = computed(() => (openSettings.value.domains || []).map(
+const domains = computed(() => (creationDomains.value || []).map(
     (d) => (typeof d === 'string' ? d : (d.label || d.value))
 ).filter(Boolean))
 

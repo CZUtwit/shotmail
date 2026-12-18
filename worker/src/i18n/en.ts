@@ -70,6 +70,9 @@ const messages: LocaleMessages = {
     // Address related
     NameTooShortMsg: "Name is too short",
     NameTooLongMsg: "Name is too long",
+    DomainPausedMsg: "New addresses are paused for this domain",
+    CreationLimitMsg: "Too many address creation requests. Please try again later.",
+    MissingClientIpMsg: "Client IP is required",
     InvalidDomainMsg: "Invalid domain",
     RandomSubdomainNotAllowedMsg: "Random subdomain is not enabled for this domain",
     AddressAlreadyExistsMsg: "Address already exists",

@@ -4,6 +4,8 @@
 
 ShotMail is an open-source temporary email service you can host on Cloudflare. Generate a separate address for a signup or app test and copy verification codes directly from the inbox. The project is maintained independently by dawn and builds on Dream Hunter’s MIT-licensed work.
 
+In v1.1.0, [domain health and abuse prevention](./feature/domain-health.md) lets admins check MX, pause new addresses on affected domains, receive Telegram alerts and set per-IP creation and per-inbox delivery and storage limits.
+
 In v1.0.1, a failed mail insert stops forwarding and rejects the message. If you use the Telegram announcement bot, check and save the destination group ID in the admin panel.
 
 Live demo: [shotmail.pages.dev](https://shotmail.pages.dev/), community: [Telegram group](https://t.me/dawn_shotmail).

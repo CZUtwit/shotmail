@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/en/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.0.1',
+            text: process.env.TAG_NAME || 'v1.1.0',
             items: [
                 {
                     text: 'CHANGELOG',
@@ -190,6 +190,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             collapsed: false,
             items: [
                 { text: 'Admin Console', link: 'feature/admin' },
+                { text: 'Domain Health and Abuse Prevention', link: 'feature/domain-health' },
                 { text: 'Admin User Management', link: 'feature/admin-user-management' },
             ]
         },

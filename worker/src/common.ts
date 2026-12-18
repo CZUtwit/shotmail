@@ -1,4 +1,5 @@
 import { Context } from 'hono';
+import { getPausedDomains, isPaused } from './domain_health';
 import { createAddressToken } from './address_auth';
 import { WorkerMailerOptions } from 'worker-mailer';
 
@@ -245,7 +246,12 @@ export const newAddress = async (
         name = trimLower(c.env.PREFIX) + name;
     }
     // check domain
-    const allowDomains = checkAllowDomains ? await getAllowDomains(c) : getDomains(c);
+    const paused = await getPausedDomains(c, c.get?.('healthSettings'));
+    const configured = checkAllowDomains ? await getAllowDomains(c) : getDomains(c);
+    const allowDomains = configured.filter(base => !isPaused(base, paused));
+    if ((domain && isPaused(domain, paused)) || (!domain && configured.length && !allowDomains.length)) {
+        throw new Error(msgs.DomainPausedMsg);
+    }
     // if domain is not set, select domain based on environment configuration
     if (!domain && allowDomains.length > 0) {
         const createAddressDefaultDomainFirst = getBooleanValue(c.env.CREATE_ADDRESS_DEFAULT_DOMAIN_FIRST);
@@ -278,6 +284,7 @@ export const newAddress = async (
         const addressDomain = enableRandomSubdomain
             ? `${generateRandomSubdomain(c)}.${domain}`
             : domain;
+        if (isPaused(addressDomain, paused)) continue;
         const address = `${name}@${addressDomain}`;
 
         try {

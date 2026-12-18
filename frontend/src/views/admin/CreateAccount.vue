@@ -9,7 +9,7 @@ import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 import BatchCreate from './BatchCreate.vue'
 
 const {
-    loading, openSettings,
+    loading, openSettings, creationDomains,
 } = useGlobalState()
 const message = useMessage()
 
@@ -149,7 +149,7 @@ onMounted(async () => {
     if (openSettings.prefix) {
         enablePrefix.value = true
     }
-    emailDomain.value = openSettings.value.domains?.[0]?.value || ""
+    emailDomain.value = creationDomains.value?.[0]?.value || ""
 })
 </script>
 
@@ -158,6 +158,7 @@ onMounted(async () => {
         <AddressCredentialModal v-model:show="showReultModal" :address="createdAddress" :jwt="result"
             :address-password="addressPassword" />
         <n-card :bordered="false" embedded style="max-width: 600px;">
+            <p v-if="openSettings.fetched && !creationDomains.length" role="status">{{ t('noDomains') }}</p>
             <n-form-item-row :label="t('creationMode')">
                 <n-radio-group v-model:value="creationMode" name="admin-creation-mode" :disabled="busy || generateNameLoading">
                     <n-space>
@@ -182,7 +183,7 @@ onMounted(async () => {
                             <n-input v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
                             <n-input-group-label v-if="creationMode === 'single'">@</n-input-group-label>
                             <n-select :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
-                                :options="openSettings.domains" />
+                                :options="creationDomains" />
                         </n-input-group>
                     </div>
                 </n-spin>

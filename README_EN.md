@@ -38,6 +38,7 @@
 
 ShotMail is an open-source temporary email service you can host on Cloudflare. Generate an address on one of your domains to test a signup flow or receive a verification code without sharing your everyday email. Maintained independently by dawn, ShotMail builds on Dream Hunter’s MIT-licensed project.
 
+- **Domain controls** — Check MX, pause new addresses on affected domains and set per-IP creation and per-inbox delivery and storage limits.
 - **Verification codes** — Copy codes from the inbox. Local rules run on the Worker without an AI model.
 - **Optional expiry** — Addresses with a deadline reject new mail at expiry when enabled. Scheduled cleanup runs separately.
 - **Telegram** — Receive mail alerts, manage group entry and publish announcements to subscribers or an admin-selected group.
@@ -56,7 +57,7 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 ## Changelog
 
-**v1.0.1** rejects mail on storage failure or address expiry and reports Telegram delivery and pinning results separately. See the [changelog](CHANGELOG_EN.md#main).
+**v1.1.0** adds [domain health and abuse prevention](vitepress-docs/docs/en/guide/feature/domain-health.md). Schedule MX checks, pause new addresses after two confirmed failures and receive Telegram alerts on failure and recovery. Existing inboxes continue receiving mail. See the [changelog](CHANGELOG_EN.md#main).
 
 ## Live Demo
 

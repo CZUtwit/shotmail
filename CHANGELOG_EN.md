@@ -8,6 +8,14 @@
 
 ## main
 
+### v1.1.0
+
+- feat: |Domain health| Admins can check MX manually or on a schedule and review retained mail from the last 24 hours. Optional automatic pauses require two negative checks. Recovery clears automatic pauses, manual pauses take priority and existing inboxes still receive mail. Optional Telegram alerts report transitions.
+- feat: |Abuse prevention| Add per-IP minute and daily creation limits, per-inbox delivery and storage limits, active over-limit counts and individual IP resets. All limits default to off and use the existing D1 schema.
+- feat: |Address creation| Hide paused domains in the web app and Telegram welcome message. Show when no domains are available. Anonymous and signed-in random creation share IP limits. Accept equivalent IPv6 spellings for counter resets.
+- test: |Domain health and limits| Cover admin authentication, cron, transient DNS errors, failed alerts, concurrent creation and delivery, reclaimed space and mixed gzip storage. Browser tests verify that manual pauses can be saved without Telegram in Chinese and English.
+- docs: |Project overview| Update the Chinese, English and Japanese READMEs and bilingual guides with setup, admin APIs, counter behavior and permanent rejection details.
+
 ### v1.0.1
 
 - fix: |Inbound mail| Log and reject unconfirmed or failed D1 inserts before forwarding, notifications or auto-replies. Failure at one internal destination does not block other destinations.

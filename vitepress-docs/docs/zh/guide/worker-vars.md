@@ -1,5 +1,7 @@
 # Worker 变量说明
 
+v1.1.0 的 [域名健康与防滥用](./feature/domain-health.md) 在后台配置。定时检查与计数清理需要 Cron Trigger，Telegram 告警复用 `TELEGRAM_BOT_TOKEN`。
+
 > [!NOTE] 注意
 > 通过 CLI 部署时的写法请参考 `worker/wrangler.toml.template`
 

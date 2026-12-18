@@ -43,6 +43,7 @@ export const useGlobalState = createGlobalState(
             randomSubdomainDomains: [],
             /** @type {Array<{label: string, value: string}>} */
             domains: [],
+            pausedDomains: [],
             copyright: 'dawn - shotmail（基于 Dream Hunter 开源项目）',
             cfTurnstileSiteKey: '',
             enableWebhook: false,
@@ -180,6 +181,11 @@ export const useGlobalState = createGlobalState(
             sendMailModel,
             announcement,
             openSettings,
+            creationDomains: computed(() => {
+                const paused = openSettings.value.pausedDomains || []
+                return openSettings.value.domains.filter(({ value }) =>
+                    !paused.some(base => value === base || value.endsWith('.' + base)))
+            }),
             showAuth,
             showAddressCredential,
             auth,

@@ -1,4 +1,6 @@
 import { Context } from 'hono';
+import { checkDomains, getHealthSettings } from './domain_health';
+import { cleanLimitCounters } from './abuse_limits';
 import { cleanup } from './common'
 import { CONSTANTS } from './constants'
 import { getBooleanValue, getJsonSetting } from './utils';
@@ -32,6 +34,18 @@ export async function scheduled(event: ScheduledEvent, env: Bindings, ctx: any) 
         } catch (error) {
             console.error("Verify sweep failed:", error);
         }
+    }
+    try {
+        await cleanLimitCounters(env);
+    } catch (error) {
+        console.error('Quota cleanup failed', error);
+    }
+    try {
+        const context = { env } as Context<HonoCustomType>;
+        const settings = await getHealthSettings(context);
+        if (settings.scheduled) await checkDomains(context, settings);
+    } catch (error) {
+        console.error('Domain health check failed', error);
     }
     const autoCleanupSetting = await getJsonSetting<CleanupSettings>(
         { env: env, } as Context<HonoCustomType>,

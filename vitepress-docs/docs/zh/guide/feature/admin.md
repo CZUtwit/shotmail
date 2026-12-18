@@ -1,5 +1,7 @@
 # 管理后台
 
+进入 [域名健康与防滥用](./domain-health.md) 可查看 MX 与近期收信情况、设置告警、暂停新建邮箱和管理限额。
+
 > [!NOTE]
 > 需要配置 `ADMIN_PASSWORDS` 或者 `ADMIN_USER_ROLE` 才可以访问管理后台
 > 管理员角色配置：如果用户角色等于 `ADMIN_USER_ROLE`，则可以访问管理后台

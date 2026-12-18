@@ -1,5 +1,7 @@
 import { Context } from "hono";
 
+import { allowDelivery } from "../abuse_limits";
+import { getHealthSettings } from "../domain_health";
 import { getJsonSetting, normalizeAddressDomain } from "../utils";
 import { isAddressExpired, isAddressExpiryEnabled } from "../utils/address_expiry";
 import { sendMailToTelegram } from "../telegram_api";
@@ -69,6 +71,18 @@ async function receiveEmail(
         }
     }
 
+    const limits = await getHealthSettings(context);
+    try {
+        if (!await allowDelivery(context, toAddress, limits.receivePerMinute)) {
+            message.setReject("Mailbox delivery rate exceeded");
+            return;
+        }
+    } catch (error) {
+        console.error("Mailbox limit check failed", error);
+        message.setReject("Mailbox limit check failed");
+        return;
+    }
+
     // remove attachment if configured or size > 2MB
     try {
         await remove_attachment_if_need(env, parsedEmailContext, message.from, toAddress, message.rawSize);
@@ -80,8 +94,13 @@ async function receiveEmail(
     let storedMailId: number;
     try {
         const result = await storeRawMail(
-            env, message.from, toAddress, message.headers.get("Message-ID"), parsedEmailContext.rawEmail
+            env, message.from, toAddress, message.headers.get("Message-ID"), parsedEmailContext.rawEmail,
+            limits.storageMiB
         );
+        if (limits.storageMiB && result.success && result.meta?.changes === 0) {
+            message.setReject("Mailbox storage limit exceeded");
+            return;
+        }
         if (!result.success || !result.meta?.last_row_id) {
             throw new Error("D1 did not confirm the mail insert");
         }

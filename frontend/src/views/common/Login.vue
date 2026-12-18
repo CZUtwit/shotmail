@@ -44,7 +44,7 @@ const notification = useNotification()
 const router = useRouter()
 
 const {
-    jwt, loading, openSettings,
+    jwt, loading, openSettings, creationDomains,
     showAddressCredential, userSettings, addressPassword
 } = useGlobalState()
 
@@ -246,22 +246,10 @@ watch(canUseRandomSubdomain, (enabled) => {
 });
 
 const domainsOptions = computed(() => {
-    // if user has role, return role domains
-    if (userSettings.value.user_role) {
-        const allDomains = userSettings.value.user_role.domains;
-        if (!allDomains) return openSettings.value.domains;
-        return openSettings.value.domains.filter((domain) => {
-            return allDomains.includes(domain.value);
-        });
-    }
-    // if user has no role, return default domains
-    if (!openSettings.value.defaultDomains) {
-        return openSettings.value.domains;
-    }
-    // if user has no role and no default domains, return all domains
-    return openSettings.value.domains.filter((domain) => {
-        return openSettings.value.defaultDomains.includes(domain.value);
-    });
+    const roleDomains = userSettings.value.user_role?.domains;
+    const allowed = roleDomains?.length ? roleDomains : openSettings.value.defaultDomains;
+    if (!allowed?.length) return creationDomains.value;
+    return creationDomains.value.filter(domain => allowed.includes(domain.value));
 });
 
 const showNewAddressTab = computed(() => {
@@ -273,11 +261,16 @@ const showNewAddressTab = computed(() => {
     return openSettings.value.enableUserCreateEmail;
 });
 
+watch(domainsOptions, (options) => {
+    if (!options.some(item => item.value === emailDomain.value)) {
+        emailDomain.value = options[0]?.value || "";
+    }
+}, { immediate: true });
+
 onMounted(async () => {
-    if (!openSettings.value.domains || openSettings.value.domains.length === 0) {
+    if (!openSettings.value.fetched) {
         await api.getOpenSettings(message, notification);
     }
-    emailDomain.value = domainsOptions.value ? domainsOptions.value[0]?.value : "";
     initLoginMethod();
 });
 </script>
@@ -354,6 +347,7 @@ onMounted(async () => {
                             style="margin-bottom: 12px;">
                             {{ t('generateName') }}
                         </n-button>
+                        <p v-if="openSettings.fetched && !domainsOptions.length" role="status">{{ t('noDomains') }}</p>
                         <n-input-group class="address-compose">
                             <n-input-group-label v-if="addressPrefix">
                                 {{ addressPrefix }}
@@ -395,7 +389,7 @@ onMounted(async () => {
                         </n-form-item-row>
                         <Turnstile v-model:value="cfToken" />
                         <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
-                            :disabled="(subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
+                            :disabled="!domainsOptions.length || (subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
                             <template #icon>
                                 <n-icon :component="NewLabelOutlined" />
                             </template>

@@ -11,7 +11,7 @@ const emit = defineEmits(['created', 'open'])
 
 const message = useMessage()
 const { toClipboard } = useClipboard()
-const { openSettings, userSettings } = useGlobalState()
+const { openSettings, creationDomains, userSettings } = useGlobalState()
 const { t } = useScopedI18n('views.user.QuickAddress')
 
 const domain = ref(null)
@@ -22,7 +22,7 @@ const result = ref(null)
 
 // Same rule as the backend: the role's domains first, otherwise the default domains.
 const domainOptions = computed(() => {
-    const all = openSettings.value.domains || []
+    const all = creationDomains.value || []
     const roleDomains = userSettings.value.user_role?.domains
     const allowed = roleDomains?.length ? roleDomains : openSettings.value.defaultDomains
     if (!allowed?.length) return all
@@ -65,11 +65,12 @@ const copy = async (text) => {
 
 <template>
     <div class="quick-address">
+        <p v-if="openSettings.fetched && !domainOptions.length" role="status">{{ t('noDomains') }}</p>
         <div class="quick-address-row">
             <n-select v-if="domainOptions.length > 1" v-model:value="domain" class="quick-address-domain"
                 size="large" :options="domainOptions" :disabled="creating" />
             <n-button class="quick-address-create" type="primary" size="large" :loading="creating"
-                :disabled="creating" data-testid="quick-address-create" @click="create">
+                :disabled="creating || !domainOptions.length" data-testid="quick-address-create" @click="create">
                 {{ t('generate') }}
             </n-button>
         </div>

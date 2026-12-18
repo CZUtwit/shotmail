@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 
+import { checkCreationLimits } from '../abuse_limits';
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants';
 import { UserSettings } from '../models';
@@ -53,6 +54,8 @@ export default {
         if (await isAddressCountLimitReached(c, user_id, role)) {
             return c.text(msgs.MaxAddressCountReachedMsg, 400)
         }
+        const limited = await checkCreationLimits(c);
+        if (limited) return limited;
         const settings = new UserSettings(await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY));
         const maxCount = await getMaxAddressCount(c, role, settings);
 

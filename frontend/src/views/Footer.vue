@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import DOMPurify from 'dompurify'
-const { openSettings } = useGlobalState()
+const { openSettings, creationDomains } = useGlobalState()
 
 
 const { t, locale } = useScopedI18n('views.Footer')
 
 const docsUrl = computed(() => `https://shotmail-study.pages.dev/${locale.value === 'zh' ? 'zh' : 'en'}/`)
 
-const domains = computed(() => (openSettings.value.domains || []).map(
+const domains = computed(() => (creationDomains.value || []).map(
     (d) => (typeof d === 'string' ? d : (d.label || d.value))
 ).filter(Boolean))
 

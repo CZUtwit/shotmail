@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/zh/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.0.1',
+            text: process.env.TAG_NAME || 'v1.1.0',
             items: [
                 {
                     text: '更新日志',
@@ -190,6 +190,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
             collapsed: false,
             items: [
                 { text: 'Admin 控制台', link: 'feature/admin' },
+                { text: '域名健康与防滥用', link: 'feature/domain-health' },
                 { text: 'Admin 用户管理', link: 'feature/admin-user-management' },
             ]
         },

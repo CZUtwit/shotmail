@@ -27,11 +27,12 @@ export const storeRawMail = async (
     address: string,
     messageId: string | null,
     raw: string,
+    storageMiB = 0,
 ): Promise<D1Result> => {
     const gzipEnabled = getBooleanValue(env.ENABLE_MAIL_GZIP);
     const readStatusEnabled = getBooleanValue(env.ENABLE_MAIL_READ_STATUS);
     const requiredColumns: string[] = [];
-    if (gzipEnabled) requiredColumns.push('raw_blob');
+    if (gzipEnabled || storageMiB) requiredColumns.push('raw_blob');
     if (readStatusEnabled) requiredColumns.push('is_unread');
 
     let tableColumns = new Set<string>();
@@ -49,24 +50,23 @@ export const storeRawMail = async (
     }
 
     const storeUnreadStatus = readStatusEnabled && tableColumns.has('is_unread');
-    if (rawBlob) {
-        if (!storeUnreadStatus) {
-            return env.DB.prepare(
-                `INSERT INTO raw_mails (source, address, raw_blob, message_id) VALUES (?, ?, ?, ?)`
-            ).bind(source, address, rawBlob, messageId).run();
-        }
-        return env.DB.prepare(
-            `INSERT INTO raw_mails (source, address, raw_blob, message_id, is_unread) VALUES (?, ?, ?, ?, 1)`
-        ).bind(source, address, rawBlob, messageId).run();
+    const columns = `source, address, ${rawBlob ? 'raw_blob' : 'raw'}, message_id${storeUnreadStatus ? ', is_unread' : ''}`;
+    const values = `?, ?, ?, ?${storeUnreadStatus ? ', 1' : ''}`;
+    const insert = `INSERT INTO raw_mails (${columns})`;
+    const args = [source, address, rawBlob ?? raw, messageId];
+    if (!storageMiB) {
+        return env.DB.prepare(`${insert} VALUES (${values})`).bind(...args).run();
     }
-    if (!storeUnreadStatus) {
-        return env.DB.prepare(
-            `INSERT INTO raw_mails (source, address, raw, message_id) VALUES (?, ?, ?, ?)`
-        ).bind(source, address, raw, messageId).run();
-    }
+
+    // Check stored bytes in the same statement as the insert, including mixed
+    // gzip/plaintext mailboxes and older schemas without raw_blob.
+    const blobBytes = tableColumns.has('raw_blob') ? ' + coalesce(length(raw_blob), 0)' : '';
+    const size = rawBlob?.byteLength ?? new TextEncoder().encode(raw).byteLength;
     return env.DB.prepare(
-        `INSERT INTO raw_mails (source, address, raw, message_id, is_unread) VALUES (?, ?, ?, ?, 1)`
-    ).bind(source, address, raw, messageId).run();
+        `${insert} SELECT ${values} WHERE
+         (SELECT coalesce(sum(coalesce(length(CAST(raw AS BLOB)), 0)${blobBytes}), 0)
+          FROM raw_mails WHERE address = ?) + ? <= ?`
+    ).bind(...args, address, size, storageMiB * 1024 * 1024).run();
 }
 
 export const deleteRawMail = async (

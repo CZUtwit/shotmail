@@ -9,6 +9,7 @@ import { getRouterPathWithLang, hashPassword } from '../utils'
 import Turnstile from '../components/Turnstile.vue'
 
 import SenderAccess from './admin/SenderAccess.vue'
+import DomainHealth from "./admin/DomainHealth.vue"
 import Statistics from "./admin/Statistics.vue"
 import SendBox from './admin/SendBox.vue';
 import Account from './admin/Account.vue';
@@ -198,6 +199,9 @@ onMounted(async () => {
       </n-tab-pane>
       <n-tab-pane name="telegram" :tab="t('telegram')">
         <Telegram />
+      </n-tab-pane>
+      <n-tab-pane name="domainHealth" :tab="t('domainHealth')">
+        <DomainHealth />
       </n-tab-pane>
       <n-tab-pane name="statistics" :tab="t('statistics')">
         <Statistics />

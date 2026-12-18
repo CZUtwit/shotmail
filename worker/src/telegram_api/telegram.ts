@@ -4,6 +4,7 @@ import { Telegraf, Context as TgContext, Markup } from "telegraf";
 import { callbackQuery } from "telegraf/filters";
 
 import { CONSTANTS } from "../constants";
+import { getPausedDomains, isPaused } from '../domain_health';
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
 import { loadTelegramSettings } from "./settings";
 import { registerVerifyHandlers } from "./verify";
@@ -173,7 +174,8 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
     bot.command("start", async (ctx: TgContext) => {
         const msgs = await getTgMessages(c, ctx);
         const prefix = trimLower(c.env.PREFIX)
-        const domains = getDomains(c);
+        const paused = await getPausedDomains(c);
+        const domains = getDomains(c).filter(domain => !isPaused(domain, paused));
         const commands = getTelegramCommands(c);
         return await ctx.reply(
             `${msgs.TgWelcomeMsg}\n\n`

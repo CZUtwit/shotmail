@@ -1,6 +1,7 @@
 import { Context, Hono } from 'hono'
 
 import { getUserRoles } from '../utils'
+import domain_health from './domain_health'
 import address_api from './address_api'
 import address_sender_api from './address_sender_api'
 import sendbox_api from './sendbox_api'
@@ -45,6 +46,11 @@ api.delete('/admin/address_sender/:id', address_sender_api.remove)
 // sendbox
 api.get('/admin/sendbox', sendbox_api.list)
 api.delete('/admin/sendbox/:id', sendbox_api.remove)
+
+api.get('/admin/domain_health', domain_health.get)
+api.post('/admin/domain_health/settings', domain_health.save)
+api.post('/admin/domain_health/check', domain_health.check)
+api.post('/admin/domain_health/reset_ip', domain_health.reset)
 
 // statistics
 api.get('/admin/statistics', statistics_api.get)

@@ -1,5 +1,7 @@
 # Create New Email Address API
 
+In v1.1.0, automatic selection skips paused domains. Explicitly selecting a paused domain or having no active allowed domains returns `400`. On `429`, wait for the `Retry-After` interval. See [domain health and abuse prevention](./domain-health.md).
+
 ::: warning Note: Address JWT vs User JWT
 This page describes **Address JWT**, which is different from **User JWT**:
 

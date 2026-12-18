@@ -149,6 +149,7 @@ type UserPayload = {
 }
 
 type Variables = {
+    healthSettings?: import('./domain_health').HealthSettings,
     userPayload: UserPayload,
     userRolePayload: string | undefined | null,
     jwtPayload: JwtPayload,

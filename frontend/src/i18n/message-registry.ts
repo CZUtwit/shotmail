@@ -778,6 +778,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Admin": {
+    "domainHealth": { "zh": "域名健康", "en": "Domain health" },
     "about": {
       "en": "About",
       "zh": "关于"
@@ -1230,6 +1231,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.user.QuickAddress": {
+    "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "generate": { "en": "Generate temporary address", "zh": "一键生成临时邮箱" },
     "created": { "en": "Address created", "zh": "邮箱已生成" },
     "copy": { "en": "Copy address", "zh": "复制邮箱" },
@@ -2418,6 +2420,51 @@ export const MESSAGE_REGISTRY = {
       "zh": "暂不可用"
     }
   },
+  "views.admin.DomainHealth": {
+    "title": { "zh": "域名健康与防滥用", "en": "Domain health and abuse prevention" },
+    "refresh": { "zh": "刷新", "en": "Refresh" },
+    "check": { "zh": "检查 MX", "en": "Check MX" },
+    "checked": { "zh": "本次检查了 {count} 个域名", "en": "Checked {count} domains" },
+    "alertFailed": { "zh": "已保存检查结果，Telegram 告警发送失败", "en": "Results saved. Telegram alert failed." },
+    "summary": { "zh": "{active} / {total} 个域名开放创建", "en": "{active} of {total} domains open for new addresses" },
+    "hint": { "zh": "每次优先检查最久未检查的 20 个域名。暂停仅影响新建邮箱及其子域名，已有邮箱仍可收信。", "en": "Each run checks up to 20 domains, oldest checks first. Pausing blocks new addresses on the domain and its subdomains. Existing mailboxes still receive mail." },
+    "active": { "zh": "开放创建", "en": "Open" },
+    "paused": { "zh": "暂停创建", "en": "Paused" },
+    "pending": { "zh": "尚未检查", "en": "Unchecked" },
+    "unknown": { "zh": "查询失败", "en": "Lookup failed" },
+    "ok": { "zh": "已配置", "en": "Configured" },
+    "missing": { "zh": "无 MX 记录", "en": "No MX record" },
+    "nullMx": { "zh": "明确拒收邮件", "en": "Null MX" },
+    "nxdomain": { "zh": "域名不存在", "en": "Domain does not exist" },
+    "lastCheck": { "zh": "上次检查", "en": "Last check" },
+    "received": { "zh": "24 小时留存邮件", "en": "Retained in 24 h" },
+    "latest": { "zh": "24 小时内最近收信", "en": "Last mail in 24 h" },
+    "manualPause": { "zh": "手动暂停创建", "en": "Pause manually" },
+    "monitoring": { "zh": "检查与告警", "en": "Monitoring and alerts" },
+    "scheduled": { "zh": "随 Worker 定时任务检查 MX", "en": "Check MX on Worker cron triggers" },
+    "autoPause": { "zh": "连续两次确认异常时自动暂停创建", "en": "Pause after two confirmed failures in a row" },
+    "recovery": { "zh": "查询失败不触发暂停。MX 恢复后自动解除暂停，手动暂停的域名需手动恢复。", "en": "A failed lookup cannot trigger a pause. Valid MX restores automatic pauses. Manual pauses stay in place." },
+    "telegram": { "zh": "接收告警的 Telegram 聊天 ID", "en": "Telegram alert chat ID" },
+    "optional": { "zh": "留空关闭告警", "en": "Leave blank to disable alerts" },
+    "alertHint": { "zh": "仅在确认异常或恢复时通知，请先确认机器人有发送权限。", "en": "Alerts are sent on confirmed failure and recovery. The bot needs permission to send messages." },
+    "noBot": { "zh": "请先在 Worker 中配置 TELEGRAM_BOT_TOKEN", "en": "Configure TELEGRAM_BOT_TOKEN on your Worker to enable alerts." },
+    "limits": { "zh": "创建与收信限额", "en": "Creation and delivery limits" },
+    "limitHint": { "zh": "填 0 关闭对应限额。超限来信会被永久拒收，请谨慎设置。", "en": "Use 0 to disable a limit. Mail over the limit is permanently rejected." },
+    "createPerMinute": { "zh": "每 IP 每分钟创建请求", "en": "Creation requests per IP per minute" },
+    "createPerDay": { "zh": "每 IP 每日创建请求（UTC）", "en": "Creation requests per IP per UTC day" },
+    "receivePerMinute": { "zh": "每邮箱每分钟来信", "en": "Deliveries per inbox per minute" },
+    "storageMiB": { "zh": "每邮箱容量（MiB）", "en": "Storage per inbox (MiB)" },
+    "over": { "zh": "当前时段超限数 {count}", "en": "{count} over limit this window" },
+    "resetLabel": { "zh": "重置指定 IP 的分钟及每日创建计数", "en": "Clear minute and daily creation counters for one IP" },
+    "reset": { "zh": "重置计数", "en": "Reset counts" },
+    "resetDone": { "zh": "已重置创建计数", "en": "Creation counters reset" },
+    "required": { "zh": "必填", "en": "Required" },
+    "invalid": { "zh": "请检查聊天 ID 和限额", "en": "Check the chat ID and limits." },
+    "dirty": { "zh": "有未保存的更改，保存后生效", "en": "Save to apply your changes." },
+    "discard": { "zh": "放弃更改", "en": "Discard" },
+    "save": { "zh": "保存设置", "en": "Save settings" },
+    "saved": { "zh": "设置已保存", "en": "Settings saved" },
+  },
   "views.admin.IpBlacklistSettings": {
     "asn_blacklist": {
       "en": "ASN Organization Blacklist",
@@ -2924,6 +2971,7 @@ export const MESSAGE_REGISTRY = {
     },
   },
   "views.admin.CreateAccount": {
+    "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "expiresAt": {
       "en": "Expiration (Optional)",
       "zh": "过期时间（可选）"
@@ -3486,6 +3534,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Login": {
+    "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "expiresAt": {
       "en": "Expiration (Optional)",
       "zh": "过期时间（可选）"
@@ -3632,6 +3681,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Redeem": {
+    "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "address": {
       "en": "Email address",
       "zh": "邮箱地址"

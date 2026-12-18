@@ -1,5 +1,7 @@
 # Admin Console
 
+Use [domain health and abuse prevention](./domain-health.md) to review MX and recent mail, configure alerts, pause new addresses and manage limits.
+
 > [!NOTE]
 > You need to configure `ADMIN_PASSWORDS` or `ADMIN_USER_ROLE` to access the admin console
 > Admin role configuration: if the user role equals ADMIN_USER_ROLE, they can access the admin console

@@ -19,6 +19,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 [在线体验](https://shotmail.pages.dev/) · [部署指南](https://shotmail-study.pages.dev/zh/guide/quick-start) · [开发日志](CHANGELOG.md) · [Telegram 社区](https://t.me/dawn_shotmail)
 
+- **管理域名** — 检查 MX，暂停异常域名的新地址分配，按 IP 限制创建频率，按邮箱控制收信量和容量。
 - **管理多个邮箱** — 登录后可一键生成并绑定随机地址，也可为邮箱设置独立密码。
 - **复制验证码** — 本地规则在 Worker 中识别验证码，无需调用 AI 模型。可选 Workers AI 提取认证链接。
 - **设置有效期** — 启用 `ENABLE_ADDRESS_EXPIRY` 后，可为地址指定期限。到期立即拒收，定时任务分批清理。
@@ -35,7 +36,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ## 更新日志
 
-**v1.0.1** · 收信写入失败时明确拒收并停止转发，过期邮箱在清理前即拒收。Telegram 通告群由管理员指定，后台分别显示订阅者、群消息和置顶结果。详见 [开发日志](CHANGELOG.md#main)。
+**v1.1.0** · 新增 [域名健康与防滥用](vitepress-docs/docs/zh/guide/feature/domain-health.md)。管理员可定时检查 MX，连续两次异常后自动暂停创建，恢复时通过 Telegram 接收通知。已有邮箱仍可收信。详见 [开发日志](CHANGELOG.md#main)。
 
 ## 在线体验
 

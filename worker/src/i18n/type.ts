@@ -68,6 +68,9 @@ export type LocaleMessages = {
     // Address related
     NameTooShortMsg: string
     NameTooLongMsg: string
+    DomainPausedMsg: string
+    CreationLimitMsg: string
+    MissingClientIpMsg: string
     InvalidDomainMsg: string
     RandomSubdomainNotAllowedMsg: string
     AddressAlreadyExistsMsg: string

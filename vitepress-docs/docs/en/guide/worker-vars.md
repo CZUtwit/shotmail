@@ -1,5 +1,7 @@
 # Worker Variables
 
+Configure [domain health and abuse prevention](./feature/domain-health.md) in the v1.1.0 admin console. Scheduled checks and counter cleanup need a Cron Trigger. Telegram alerts use `TELEGRAM_BOT_TOKEN`.
+
 > [!NOTE] Note
 > For CLI deployment syntax, please refer to `worker/wrangler.toml.template`
 
