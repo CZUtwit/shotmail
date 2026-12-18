@@ -4,7 +4,7 @@ import { Telegram, Telegraf } from "telegraf";
 import { CONSTANTS } from "../constants";
 import i18n from "../i18n";
 import { LocaleMessages } from "../i18n/type";
-import { loadTelegramSettings, updateTelegramSettings } from "./settings";
+import { loadTelegramSettings } from "./settings";
 
 export type NewsSubscriber = {
     userId: number;
@@ -69,21 +69,11 @@ export function newNewsBot(c: Context<HonoCustomType>, token: string): Telegraf 
             if (!update) return;
             const chat = update.chat;
             if (chat.type !== "group" && chat.type !== "supergroup") return;
-            const status = update.new_chat_member.status;
-            const settings = await loadTelegramSettings(c);
-            if (status === "member" || status === "administrator" || status === "restricted") {
-                if (settings.newsGroupChatId !== String(chat.id)) {
-                    await updateTelegramSettings(c, { newsGroupChatId: String(chat.id) });
-                }
-                if (status === "administrator") {
-                    const msgs = i18n.getMessages(c.env.DEFAULT_LANG || "zh");
-                    await ctx.telegram.sendMessage(chat.id, msgs.TgNewsGroupReadyMsg);
-                }
-            } else if (
-                (status === "left" || status === "kicked")
-                && settings.newsGroupChatId === String(chat.id)
-            ) {
-                await updateTelegramSettings(c, { newsGroupChatId: "" });
+            // Membership events must never change the admin-selected destination.
+            if (update.new_chat_member.status === "administrator"
+                && update.old_chat_member.status !== "administrator") {
+                const msgs = i18n.getMessages(c.env.DEFAULT_LANG || "zh");
+                await ctx.telegram.sendMessage(chat.id, msgs.TgNewsGroupReadyMsg.replace("{id}", String(chat.id)));
             }
         } catch (error) {
             console.error(`News bot group membership update failed: ${error}`);
@@ -175,7 +165,7 @@ const isUnreachableSubscriberError = (error: unknown): boolean => {
 export const broadcastAnnouncement = async (
     c: Context<HonoCustomType>,
     token: string,
-    options: { text: string; toSubscribers: boolean; toGroup: boolean; pin: boolean }
+    options: { text: string; toSubscribers: boolean; groupChatId?: string; pin: boolean }
 ): Promise<AnnounceResult> => {
     const telegram = new Telegram(token);
     const result: AnnounceResult = {
@@ -208,28 +198,17 @@ export const broadcastAnnouncement = async (
         }
     }
 
-    if (options.toGroup) {
-        const settings = await loadTelegramSettings(c);
-        const groupChatId = Number(settings.newsGroupChatId);
-        if (!settings.newsGroupChatId || !Number.isFinite(groupChatId)) {
-            result.groupError = "news group chat id is not configured yet";
-        } else {
-            try {
-                const sent = await telegram.sendMessage(groupChatId, options.text);
-                result.groupSent = true;
-                if (options.pin && settings.newsPinAnnouncement) {
-                    try {
-                        await telegram.pinChatMessage(groupChatId, sent.message_id, {
-                            disable_notification: true,
-                        });
-                        result.groupPinned = true;
-                    } catch (error) {
-                        result.groupError = `pin failed: ${error}`;
-                    }
-                }
-            } catch (error) {
-                result.groupError = String(error);
+    if (options.groupChatId) {
+        const groupChatId = Number(options.groupChatId);
+        try {
+            const sent = await telegram.sendMessage(groupChatId, options.text);
+            result.groupSent = true;
+            if (options.pin) {
+                await telegram.pinChatMessage(groupChatId, sent.message_id, { disable_notification: true });
+                result.groupPinned = true;
             }
+        } catch {
+            result.groupError = result.groupSent ? "pin failed" : "group delivery failed";
         }
     }
 

@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "ShotMail 闪邮箱"
-  tagline: "免费临时邮箱：多域名收信、验证码一键提取、Telegram 推送，基于 Cloudflare 零成本部署"
+  tagline: "用独立地址接收验证邮件，一键复制验证码。支持多域名，可在 Cloudflare 上自托管。"
   actions:
     - theme: brand
       text: 立即试用
@@ -20,16 +20,16 @@ hero:
       link: /zh/guide/quick-start
 
 features:
-  - title: 仅需域名即可私有部署, 免费托管在 CloudFlare，无需服务器
-    details: 支持 password 登录邮箱, 用户注册，使用访问密码可作为私人站点，支持附件功能。
-  - title:  使用 rust wasm 解析邮件
-    details: 使用 rust wasm 解析邮件，支持邮件各种RFC标准，支持附件, 速度极快
-  - title: AI 邮件识别
-    details: 使用 Cloudflare Workers AI 自动提取验证码、认证链接等关键信息，收件箱一键复制
-  - title:  支持 Telegram Bot 和 Webhook
-    details: 邮件可转发到 Telegram 或者 webhook, Telegram Bot 支持绑定邮箱，查看邮件, Telegram 小程序，并带群组人机验证与广告清理
-  - title: 一键生成与地址过期
-    details: 登录用户一键生成随机地址并绑定账号；可选地址过期开关，过期自动清理
-  - title: 支持发送邮件(UI/API/SMTP)
-    details: 支持通过域名邮箱发送 txt 或者 html 邮件，支持 DKIM 签名, UI/API/SMTP 发送邮件
+  - title: 用自己的域名收信
+    details: 在 Cloudflare 上部署邮箱，为不同网站和测试环境生成独立地址。
+  - title: 在收件箱复制验证码
+    details: 使用 Worker 本地规则提取验证码，也可选用 Workers AI 识别认证链接。
+  - title: 为邮箱设置期限
+    details: 启用过期功能后，设有期限的邮箱到期立即拒收。定时任务分批清理关联数据。
+  - title: 用 Telegram 接收通知
+    details: 绑定邮箱接收新邮件提醒。管理员可向订阅者或指定群组发送通告并查看投递结果。
+  - title: 管理邮件和附件
+    details: 按关键词筛选邮件，查看和下载附件，或配置 S3 存储。
+  - title: 接入应用和邮件客户端
+    details: 通过 API 或 Webhook 接入应用，也可部署 SMTP/IMAP 代理连接邮件客户端。
 ---

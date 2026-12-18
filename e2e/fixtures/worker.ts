@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import worker from '../../worker/src/worker';
 import { CONSTANTS } from '../../worker/src/constants';
-import mailApi from './mail-api';
+import mailApi, { telegramRecording } from './mail-api';
 
 const testApi = new Hono<HonoCustomType>();
 testApi.post('/seed_mail', c => mailApi.seedMail(c.req.raw, c.env));
@@ -67,6 +67,15 @@ app.all('*', async c => {
     ...env, DB, KV,
     ...(sitePasswords !== undefined ? { PASSWORDS: JSON.parse(sitePasswords) } : {}),
   };
+  const newsMock = c.req.header('x-test-news-mock');
+  if (newsMock) {
+    const calls: { method: string; payload: unknown }[] = [];
+    const response = await telegramRecording.run({ calls, failMethod: newsMock }, () =>
+      worker.fetch(c.req.raw, { ...bindings, TELEGRAM_NEWS_BOT_TOKEN: 'e2e-news-mock' }, c.executionCtx));
+    response.headers.set('x-test-news-calls', JSON.stringify(calls.map(({ method, payload }) =>
+      [method, (payload as { chat_id?: number })?.chat_id])));
+    return response;
+  }
   if (!c.req.header('x-test-await-background')) return worker.fetch(c.req.raw, bindings, c.executionCtx);
 
   const tasks: Promise<unknown>[] = [];

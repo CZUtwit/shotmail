@@ -140,8 +140,10 @@ The announcement bot is a second bot, separate from the main bot, used to publis
 1. Create another bot in BotFather with `/newbot` (e.g. `ShotMailNewsBot`), enable Allow Groups (`/setjoingroups` -> Enable); Group Privacy can stay on.
 2. Store the new bot token as the Worker secret `TELEGRAM_NEWS_BOT_TOKEN`.
 3. In the admin `Settings` -> `Telegram` page, click `Init Announcement Bot`. The webhook is registered at `https://<webhook domain>/telegram/news/webhook` and the announcement bot username is filled in automatically.
-4. Add the announcement bot to the group as an administrator with the `Pin messages` permission. The group chat ID is recorded automatically when the bot joins (it can also be filled in manually).
-5. Send an announcement: write it in the `Announcement Bot` section of the Telegram settings page, choose `Broadcast to subscribers` / `Post to group` / `Pin in group`, and click `Send Announcement`. The result shows success/failure counts; subscribers who blocked the bot are removed automatically.
+4. Promote the bot to group administrator and grant pinning permission if needed. On promotion, the bot posts the Chat ID in the group. Verify this negative ID and save it under **Announcement Group Chat ID** in the admin panel. Joining or leaving a group no longer changes this setting. Check existing IDs after upgrading.
+5. Select subscribers, the group, or both. Uncheck **Post to group** for private delivery only. The panel reports subscriber deliveries, failures and removals separately from group posting and pinning. If only pinning failed, pin the existing message manually to avoid duplicate deliveries.
+
+For `POST /admin/telegram/news/announce`, `toGroup` and `toSubscribers` default to `true`. At least one must be enabled. When posting to a group, pass the optional string `expectedGroupChatId` to check the saved destination. A missing or mismatched group returns `409` before any delivery.
 
 ### Require Following the Announcement Bot to Join
 

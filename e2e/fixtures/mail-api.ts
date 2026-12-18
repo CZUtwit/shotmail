@@ -1,12 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Telegram } from 'telegraf';
 
-const telegramRecording = new AsyncLocalStorage<{ method: string; payload: unknown }[] | undefined>();
+export const telegramRecording = new AsyncLocalStorage<{
+    calls: { method: string; payload: unknown }[];
+    failMethod?: string;
+} | undefined>();
 const callApi = Telegram.prototype.callApi;
 // Keep the shared transport stable and record only the current request.
 Telegram.prototype.callApi = function (this: Telegram, ...args: Parameters<typeof callApi>) {
-    const calls = telegramRecording.getStore();
-    if (!calls) return callApi.apply(this, args);
+    const recording = telegramRecording.getStore();
+    if (!recording) return callApi.apply(this, args);
+    const { calls, failMethod } = recording;
+    if (args[0] === failMethod) return Promise.reject(new Error('Simulated Telegram error'));
     calls.push({ method: args[0], payload: args[1] });
     return Promise.resolve({ message_id: calls.length });
 } as typeof callApi;
@@ -97,7 +102,7 @@ const receiveMail = async (request: Request, env: Bindings, ctx: ExecutionContex
         prepare(sql: string) {
             const statement = env.DB.prepare(sql);
             const write = forwardFailure.startsWith('write-') && sql.startsWith('INSERT INTO raw_mails ');
-            const reject = forwardFailure === 'reject' && sql === 'SELECT id FROM address where name = ? ';
+            const reject = forwardFailure === 'reject' && /FROM address WHERE name = \?/i.test(sql);
             if (!write && !reject) return statement;
             return {
                 bind(...values: unknown[]) {
@@ -116,7 +121,7 @@ const receiveMail = async (request: Request, env: Bindings, ctx: ExecutionContex
     } as D1Database : env.DB;
     const telegramCalls: { method: string; payload: unknown }[] = [];
     const workerCalls: unknown[] = [];
-    await telegramRecording.run(record_telegram ? telegramCalls : undefined,
+    await telegramRecording.run(record_telegram ? { calls: telegramCalls } : undefined,
         () => emailHandler(mockMessage, {
             ...emailEnv, DB,
             ...(record_telegram ? { TELEGRAM_BOT_TOKEN: 'e2e-record-only-token' } : {}),

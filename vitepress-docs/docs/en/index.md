@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "ShotMail"
-  tagline: "Free temporary email: multi-domain receiving, one-click code extraction, Telegram push — zero-cost on Cloudflare"
+  tagline: "Use a separate address for signups and copy verification codes from the inbox. Host multiple domains on Cloudflare."
   actions:
     - theme: brand
       text: Try it now
@@ -20,16 +20,16 @@ hero:
       link: /en/guide/quick-start
 
 features:
-  - title: Private deployment with only a domain name, free hosting on CloudFlare, no server required
-    details: Support password login for mailboxes, user registration, access password for private sites, attachment support.
-  - title: Email parsing using Rust WASM
-    details: Parse emails with Rust WASM, support various RFC email standards, support attachments, extremely fast
-  - title: AI mail extraction
-    details: Cloudflare Workers AI extracts verification codes and auth links automatically, one-click copy in the inbox
-  - title: Telegram Bot and Webhook support
-    details: Forward emails to Telegram or webhook, Telegram Bot supports mailbox binding, view emails, Telegram Mini App, plus group join verification and ad cleanup
-  - title: One-click addresses and expiry
-    details: Signed-in users generate a random address bound to their account in one click; optional address expiry with automatic cleanup
-  - title: Send emails (UI/API/SMTP)
-    details: Send txt or html emails via domain mailboxes, DKIM signature support, send via UI/API/SMTP
+  - title: Receive mail on your own domains
+    details: Deploy on Cloudflare and generate a separate address for each site or test environment.
+  - title: Copy codes from the inbox
+    details: Local rules extract verification codes on the Worker. Optionally use Workers AI to identify authentication links.
+  - title: Set an address lifetime
+    details: With expiry enabled, addresses reject new mail at their deadline. Scheduled jobs remove expired data in batches.
+  - title: Receive Telegram notifications
+    details: Link a mailbox for new mail alerts. Admins can announce updates to subscribers or a selected group and check delivery results.
+  - title: Manage mail and attachments
+    details: Search by keyword, view or download attachments, and optionally store them in S3.
+  - title: Connect apps and email clients
+    details: Integrate with the API or webhooks, or run the SMTP/IMAP proxy for an email client.
 ---

@@ -46,6 +46,27 @@ for (const [name, base] of [['plaintext', WORKER_URL], ['gzip', WORKER_GZIP_URL]
       if (base) await setRules(request, base);
     });
 
+    for (const failure of ['write-throw', 'write-false']) {
+      test(`rejects inbound mail and stops processing on ${failure}`, async ({ request }) => {
+        const source = await createTestAddress(request, 'storefail', TEST_DOMAIN, base);
+        try {
+          const response = await request.post(`${base}/__test/receive_mail`, {
+            headers: { 'x-test-forward-failure': failure, 'x-test-forward-failure-address': source.address },
+            data: {
+              from: 'sender@outside.example', to: source.address, raw: makeRaw(source.address),
+              forward_address_list: ['archive@outside.example'], record_another_worker: true,
+            },
+          });
+          expect(await response.json()).toMatchObject({
+            success: false, rejected: 'Mail storage failed', forwardedTo: [], workerCalls: [], replyCalled: false,
+          });
+          expect(await listMails(request, base, source.jwt)).toHaveLength(0);
+        } finally {
+          await request.delete(`${base}/api/delete_address`, { headers: { Authorization: `Bearer ${source.jwt}` } });
+        }
+      });
+    }
+
     test('stores an independently processed copy under the target mailbox', async ({ request }) => {
       const source = await createTestAddress(request, 'internalsource', TEST_DOMAIN, base);
       const target = await createTestAddress(request, 'internaltarget', name === 'plaintext' ? 'manual.example.com' : TEST_DOMAIN, base);
@@ -319,7 +340,7 @@ for (const [name, base] of [['plaintext', WORKER_URL], ['gzip', WORKER_GZIP_URL]
               success: true, forwardedTo: [external],
             });
             expect(result.workerCalls.map((mail: { to: string }) => mail.to)).toEqual([
-              ...(failure.startsWith('write-') ? [failed.address] : []), target.address, source.address,
+              target.address, source.address,
             ]);
             expect(await listMails(request, base, source.jwt)).toHaveLength(1);
             expect(await listMails(request, base, target.jwt)).toHaveLength(1);

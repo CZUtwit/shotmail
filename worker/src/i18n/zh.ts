@@ -212,7 +212,8 @@ const messages: LocaleMessages = {
     TgNewsUnsubscribedMsg: "已退订，不会再收到通告。想重新订阅随时发送 /start。",
     TgNewsHelpMsg: "📬 ShotMail 通告机器人\n\n/start 订阅通告\n/stop 退订\n/help 查看帮助\n\n官网：https://shotmail.pages.dev",
     TgNewsFollowContinuedMsg: "关注成功 ✅ 正在为你继续入群验证，请回到验证机器人的对话完成答题。",
-    TgNewsGroupReadyMsg: "📬 通告机器人已就绪：以后项目通告会发到这里并置顶，关注通告机器人还能第一时间在私聊收到。",
+    TgNewsGroupReadyMsg: "本群 Chat ID 为 {id}。如需在这里发布通告，请在 ShotMail 后台核对并保存该 ID。",
+    TgNewsGroupMismatchMsg: "通告群未设置或已变更。请刷新设置并核对群 ID，本次通告尚未发送。",
 }
 
 export default messages;

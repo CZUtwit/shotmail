@@ -8,6 +8,14 @@
 
 ## main
 
+### v1.0.1
+
+- fix: |Inbound mail| Log and reject unconfirmed or failed D1 inserts before forwarding, notifications or auto-replies. Failure at one internal destination does not block other destinations.
+- fix: |Mailbox| With `ENABLE_ADDRESS_EXPIRY` enabled, reject direct and internally forwarded mail at expiry. The unknown-recipient policy applies after deletion. The database version remains `v0.0.11`.
+- fix: |Telegram| Admins select the announcement group. Membership changes cannot overwrite it. Check the destination before delivery and distinguish success, partial failure, total failure and empty subscriber lists, including separate pinning feedback.
+- test: |Regression| Cover failed writes, expired recipients, group changes, announcement delivery, pinning failures and UI feedback.
+- docs: |Introduction| Refresh the Chinese, English and Japanese READMEs, bilingual docs and homepage copy for local code extraction, address expiry and announcement settings.
+
 ### Improvements
 
 - feat: |Telegram| Add an announcement bot: users subscribe with /start to receive project announcements in private chat; the admin panel can broadcast to subscribers and post + pin to the group; join verification gains a follow-the-announcement-bot gate (dual check: follow + math question), toggleable in the admin panel

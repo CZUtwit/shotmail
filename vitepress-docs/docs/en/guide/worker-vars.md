@@ -20,7 +20,7 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | No       | Whether to allow users to create mailboxes                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | No       | Whether to allow users to delete emails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | No       | Enables read/unread mail state. Upgrade the database schema before enabling | `false` | `true` |
-| `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | No       | Enables optional per-address expiration (`expiresAt`), expiry enforcement, and cron cleanup. Upgrade database to `v0.0.11` before enabling; disabling pauses enforcement and cleanup without erasing saved deadlines | `false` | `true` |
+| `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | No       | Enables optional per-address expiration (`expiresAt`), expiry checks on access and delivery, and cron cleanup. Upgrade database to `v0.0.11` before enabling; disabling pauses enforcement and cleanup without erasing saved deadlines | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | No       | Enables the redemption page, public redemption APIs, and Admin redemption management | `false` | `true` |
 | `REDEEM_CODE_URL`          | Text        | No       | External URL for obtaining redemption codes                           | Empty; link hidden   | `https://example.com/redeem-codes` |
 
@@ -200,6 +200,8 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 > Refer to [Configure worker to use wasm for email parsing](/en/guide/feature/mail_parser_wasm_worker)
 
 ## Email Forwarding Related Variables
+
+Starting with v1.0.1, if recipient lookup fails or D1 does not confirm the insert, the Worker logs the error and rejects delivery before forwarding, notifications or auto-replies. Cloudflare’s `setReject` returns a permanent SMTP error and does not schedule a retry. A failed internal forward does not delete the original or stop other rules.
 
 Admin or `SUBDOMAIN_FORWARD_ADDRESS_LIST` rules targeting addresses under domains listed in `DOMAINS` reuse receive processing for storage, extraction and notifications, but do not forward or auto-reply again. Unknown addresses follow the existing recipient-rejection setting. Originals are kept by default; enable “Delete original after forwarding” in a rule to delete the current original at the end of mail processing after successful delivery. `FORWARD_ADDRESS_LIST` only forwards to external addresses through Cloudflare and does not use internal mailbox delivery. No database migration is required.
 

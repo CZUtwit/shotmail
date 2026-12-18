@@ -110,7 +110,9 @@ export const normalizeTelegramSettings = (raw: Partial<TelegramSettings> | null 
     const newsGroupChatId = typeof raw.newsGroupChatId === "string" || typeof raw.newsGroupChatId === "number"
         ? String(raw.newsGroupChatId).trim()
         : "";
-    settings.newsGroupChatId = /^-?\d{1,20}$/.test(newsGroupChatId) ? newsGroupChatId : "";
+    settings.newsGroupChatId = /^-[1-9]\d*$/.test(newsGroupChatId) && Number.isSafeInteger(Number(newsGroupChatId))
+        ? newsGroupChatId
+        : "";
     settings.newsPinAnnouncement = raw.newsPinAnnouncement === undefined
         ? true
         : !!raw.newsPinAnnouncement;
@@ -137,7 +139,11 @@ async function getTelegramSettings(c: Context<HonoCustomType>): Promise<Response
 }
 
 async function saveTelegramSettings(c: Context<HonoCustomType>): Promise<Response> {
-    const settings = normalizeTelegramSettings(await c.req.json<Partial<TelegramSettings>>());
+    const input = await c.req.json<Partial<TelegramSettings>>();
+    const settings = normalizeTelegramSettings(input);
+    if (String(input.newsGroupChatId ?? "").trim() && !settings.newsGroupChatId) {
+        return c.text("Invalid announcement group Chat ID", 400);
+    }
     await c.env.KV.put(CONSTANTS.TG_KV_SETTINGS_KEY, JSON.stringify(settings));
     return c.json({ success: true })
 }

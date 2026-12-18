@@ -212,7 +212,8 @@ const messages: LocaleMessages = {
     TgNewsUnsubscribedMsg: "Unsubscribed. Send /start anytime to subscribe again.",
     TgNewsHelpMsg: "📬 ShotMail announcement bot\n\n/start Subscribe\n/stop Unsubscribe\n/help Show help\n\nWebsite: https://shotmail.pages.dev",
     TgNewsFollowContinuedMsg: "Followed ✅ Continuing your join verification — please head back to the verification bot to answer the question.",
-    TgNewsGroupReadyMsg: "📬 Announcement bot is ready: project announcements will be posted and pinned here. Follow the announcement bot to also get them in private chat.",
+    TgNewsGroupReadyMsg: "This group’s Chat ID is {id}. To post announcements here, verify and save this ID in ShotMail admin.",
+    TgNewsGroupMismatchMsg: "The announcement group is missing or has changed. Reload settings and check the group ID. Nothing was sent.",
 }
 
 export default messages;

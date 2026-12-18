@@ -139,20 +139,36 @@ api.post("/admin/telegram/news/announce", async (c) => {
         text?: string;
         toSubscribers?: boolean;
         toGroup?: boolean;
+        expectedGroupChatId?: string;
         pin?: boolean;
     }>();
-    const text = (body.text || "").trim();
+    if (!body || typeof body.text !== "string"
+        || [body.toSubscribers, body.toGroup, body.pin].some(value => value !== undefined && typeof value !== "boolean")) {
+        return c.text(i18n.getMessagesbyContext(c).InvalidRequestBodyMsg, 400);
+    }
+    const text = body.text.trim();
     if (!text) {
         return c.text("announcement text is required", 400);
     }
     if (text.length > 4096) {
         return c.text("announcement text too long", 400);
     }
+    const toSubscribers = body.toSubscribers !== false;
+    const toGroup = body.toGroup !== false;
+    if (!toSubscribers && !toGroup) {
+        return c.text("Select at least one announcement destination", 400);
+    }
+    // Resolve the group once, before delivering any copies to subscribers.
+    const group = toGroup ? await loadTelegramSettings(c) : undefined;
+    if (group && (!group.newsGroupChatId
+        || (body.expectedGroupChatId !== undefined && body.expectedGroupChatId !== group.newsGroupChatId))) {
+        return c.text(i18n.getMessagesbyContext(c).TgNewsGroupMismatchMsg, 409);
+    }
     const result = await broadcastAnnouncement(c, c.env.TELEGRAM_NEWS_BOT_TOKEN as string, {
         text,
-        toSubscribers: body.toSubscribers !== false,
-        toGroup: body.toGroup !== false,
-        pin: body.pin !== false,
+        toSubscribers,
+        groupChatId: group?.newsGroupChatId,
+        pin: body.pin !== false && !!group?.newsPinAnnouncement,
     });
     return c.json(result);
 });

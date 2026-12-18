@@ -20,7 +20,7 @@
 | `ENABLE_USER_CREATE_EMAIL` | 文本/JSON   | 否       | 是否允许用户创建邮箱                       | `false`         | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | 文本/JSON   | 否       | 是否允许用户删除邮件                       | `false`         | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | 文本/JSON   | 否       | 启用邮件已读/未读状态。启用前需要升级数据库 Schema | `false` | `true` |
-| `ENABLE_ADDRESS_EXPIRY`    | 文本/JSON   | 否       | 启用邮箱过期时间（`expiresAt`）、鉴权过期校验及定时清理。启用前需先升级数据库至 `v0.0.11`；关闭后暂停校验与清理，不会清除已保存的过期时间 | `false` | `true` |
+| `ENABLE_ADDRESS_EXPIRY`    | 文本/JSON   | 否       | 启用邮箱过期时间（`expiresAt`）、鉴权与收件过期校验及定时清理。启用前需先升级数据库至 `v0.0.11`；关闭后暂停校验与清理，不会清除已保存的过期时间 | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | 文本/JSON   | 否       | 启用兑换码页面、用户兑换 API 和管理端兑换码功能 | `false` | `true` |
 | `REDEEM_CODE_URL`          | 文本        | 否       | 获取兑换码的外部平台链接                   | 空，不展示入口  | `https://example.com/redeem-codes` |
 
@@ -195,6 +195,8 @@
 > 参考 [配置 worker 使用 wasm 解析邮件](/zh/guide/feature/mail_parser_wasm_worker)
 
 ## 邮件转发相关变量
+
+从 v1.0.1 开始，若无法查询收件地址或 D1 未确认邮件写入，Worker 会记录错误、拒收并停止该次投递的转发、推送和自动回复。Cloudflare 的 `setReject` 返回永久 SMTP 错误，不会安排自动重试。站内转发失败不会删除原件，也不会阻止其他规则继续执行。
 
 Admin 或 `SUBDOMAIN_FORWARD_ADDRESS_LIST` 规则将转发目标设为 `DOMAINS` 中域名下的地址，即可复用收件流程入库并独立提取和推送，但不再转发或自动回复；未知地址仍按原收件配置决定是否拒收。默认保留原邮件；规则可开启“转发成功后删除原邮件”，在收件流程最后删除本次原件。`FORWARD_ADDRESS_LIST` 仅支持通过 Cloudflare 转发到外部地址，不走站内收件流程。无需数据库迁移。
 

@@ -2,18 +2,20 @@
 
 ## ShotMail
 
-ShotMail is an independently developed free temporary email service (current version v1.0.0), evolved from Dream Hunter's open-source project (MIT) and running on Cloudflare (Pages + Workers + D1/KV + Email Routing) at zero cost.
+ShotMail is an open-source temporary email service you can host on Cloudflare. Generate a separate address for a signup or app test and copy verification codes directly from the inbox. The project is maintained independently by dawn and builds on Dream Hunter’s MIT-licensed work.
+
+In v1.0.1, a failed mail insert stops forwarding and rejects the message. If you use the Telegram announcement bot, check and save the destination group ID in the admin panel.
 
 Live demo: [shotmail.pages.dev](https://shotmail.pages.dev/), community: [Telegram group](https://t.me/dawn_shotmail).
 
 Highlights:
 
 - Multi-domain receiving and random addresses; signed-in users generate and bind an address in one click
-- AI extraction of verification codes and auth links, one-click copy in the inbox
-- Optional address expiry (`ENABLE_ADDRESS_EXPIRY`) with automatic cleanup
+- Local verification code extraction and optional Workers AI for authentication links
+- Optional address expiry (`ENABLE_ADDRESS_EXPIRY`) with immediate rejection at expiry and scheduled cleanup
 - Telegram Bot push, group join verification and ad cleanup
 - Sending (UI/API/SMTP, DKIM), attachments with S3 storage, Webhook
-- Neo-brutalist branded UI: three-step home guide, FAQ, mobile fixed action bar
+- Neo-brutalist branded UI: three-step home guide, FAQ, responsive reading pane
 
 See [Quick Start](/en/guide/quick-start) to deploy your own.
 

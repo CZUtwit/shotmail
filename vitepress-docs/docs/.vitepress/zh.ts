@@ -3,11 +3,11 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 export const zh = defineConfig({
     title: "ShotMail 闪邮箱文档",
     lang: 'zh-Hans',
-    description: 'CloudFlare 免费收发临时域名邮箱，支持多域名、附件、Telegram Bot、Webhook、SMTP/IMAP',
+    description: '在 Cloudflare 上部署 ShotMail 闪邮箱，使用多域名收信、本地验证码提取、地址过期和 Telegram 通知。',
 
     head: [
         ['meta', { property: 'og:locale', content: 'zh_CN' }],
-        ['meta', { property: 'og:description', content: 'CloudFlare 免费收发临时域名邮箱，支持多域名、附件、Telegram Bot、Webhook、SMTP/IMAP' }],
+        ['meta', { property: 'og:description', content: '在 Cloudflare 上部署 ShotMail 闪邮箱，使用多域名收信、本地验证码提取、地址过期和 Telegram 通知。' }],
     ],
 
     themeConfig: {
@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/zh/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.0.0',
+            text: process.env.TAG_NAME || 'v1.0.1',
             items: [
                 {
                     text: '更新日志',

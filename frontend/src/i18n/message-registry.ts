@@ -1720,8 +1720,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "验证码一键提取"
     },
     "featureCodeDesc": {
-      "en": "Codes and links are extracted from incoming mail automatically. One click to copy.",
-      "zh": "邮件里的验证码和链接会自动提取出来，点一下就能复制。"
+      "en": "Copy a detected verification code directly from the inbox. Local mode uses rules on the server.",
+      "zh": "在收件箱直接复制识别出的验证码。本地模式使用服务器端规则提取。"
     },
     "featurePrivacyTitle": {
       "en": "Protect your real inbox",
@@ -1756,8 +1756,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "邮箱地址会过期吗？"
     },
     "faq2A": {
-      "en": "Addresses do not expire automatically and can be reused. For important accounts, we still recommend binding your own long-term email.",
-      "zh": "目前地址不会自动过期，可以长期使用。不过重要账号还是建议绑定自己的常用邮箱。"
+      "en": "If expiry is enabled, an address with a deadline stops accepting mail at that time. Use a long-term email for important accounts.",
+      "zh": "启用过期功能后，设有期限的邮箱到期即停止收信。重要账号请绑定自己的常用邮箱。"
     },
     "faq3Q": {
       "en": "How long is mail kept?",
@@ -1790,8 +1790,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "当前域名"
     },
     "addressNote": {
-      "en": "Paste the address where you sign up — verification mail arrives here in real time. Addresses do not expire automatically.",
-      "zh": "把地址填到注册处，验证码会实时到达这里；地址不会自动过期。"
+      "en": "Paste this address into the signup form and check this inbox for the verification code.",
+      "zh": "把地址填到注册页面，在这里查收验证码。"
     },
     "addressCredential": {
       "en": "Mail Address Credential",
@@ -2633,6 +2633,50 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Telegram": {
+    "announceTargetRequired": {
+      "en": "Select subscribers or a group",
+      "zh": "请至少选择一个发送目标"
+    },
+    "announceSaveGroup": {
+      "en": "Save the announcement group Chat ID before posting",
+      "zh": "请先填写并保存通告群 Chat ID"
+    },
+    "announceSuccess": {
+      "en": "Announcement sent",
+      "zh": "通告发送成功"
+    },
+    "announcePartial": {
+      "en": "Some deliveries or pinning failed. Check the results before retrying.",
+      "zh": "通告部分成功，请核对结果后再决定是否重发"
+    },
+    "announceFailed": {
+      "en": "Announcement delivery failed",
+      "zh": "通告发送失败"
+    },
+    "announceEmpty": {
+      "en": "No subscribers to notify",
+      "zh": "暂无订阅者，未发送通告"
+    },
+    "announceCounts": {
+      "en": "Subscribers — sent {sent}, failed {failed}, removed {removed}",
+      "zh": "订阅者发送成功 {sent} 人，失败 {failed} 人，已移除 {removed} 人"
+    },
+    "announcePosted": {
+      "en": "Posted to group",
+      "zh": "群消息已发送"
+    },
+    "announcePinned": {
+      "en": "Posted and pinned in group",
+      "zh": "群消息已发送并置顶"
+    },
+    "announcePinFailed": {
+      "en": "Pinning failed. Check the bot permissions.",
+      "zh": "置顶失败，请检查机器人的置顶权限"
+    },
+    "announceGroupFailed": {
+      "en": "Group delivery failed. Check the Chat ID and bot permissions.",
+      "zh": "群消息发送失败，请检查群 ID 和机器人权限"
+    },
     "announcePin": {
       "en": "Pin in group",
       "zh": "在群里置顶"
@@ -2742,8 +2786,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "通告群组 Chat ID"
     },
     "newsGroupChatIdPlaceholder": {
-      "en": "Filled automatically when the announcement bot joins the group",
-      "zh": "通告机器人加入群组后自动填入"
+      "en": "Enter the negative group Chat ID and save",
+      "zh": "填写通告群的负数 Chat ID 后保存"
     },
     "newsInit": {
       "en": "Init Announcement Bot",

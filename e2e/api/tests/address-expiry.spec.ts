@@ -121,7 +121,7 @@ test.describe('Address Expiration', () => {
     }
   });
 
-  test('enforces expiry in shared auth, keeps pre-cleanup inbound mail & mixed lists, and cleans up', async ({ request }) => {
+  test('rejects expired access and inbound mail immediately, then cleans up prior mail', async ({ request }) => {
     const userSettingsRes = await request.get(`${WORKER_URL}/admin/user_settings`);
     expect(userSettingsRes.ok()).toBe(true);
     const originalUserSettings = await userSettingsRes.json();
@@ -178,6 +178,14 @@ test.describe('Address Expiration', () => {
       });
       expect(permSeedRes.ok()).toBe(true);
 
+      const activeMail = await request.post(`${WORKER_URL}/__test/receive_mail`, {
+        data: {
+          from: 'sender@outside.example', to: addrBody.address,
+          raw: 'Subject: Active mailbox\r\n\r\nReceived before expiry',
+        },
+      });
+      expect(await activeMail.json()).toMatchObject({ success: true });
+
       const waitMs = Math.max(0, Date.parse(expiresAt) - Date.now() + 1200);
       await new Promise((resolve) => setTimeout(resolve, waitMs));
 
@@ -224,7 +232,7 @@ test.describe('Address Expiration', () => {
       });
       expect(pausedAccessRes.ok()).toBe(true);
 
-      // Pre-cleanup inbound mail still delivers for expired registered addresses under both unknown-address modes
+      // Expiry takes precedence over both unknown-recipient policies until cleanup.
       const originalSettingsRes = await request.get(`${WORKER_URL}/admin/account_settings`);
       expect(originalSettingsRes.ok()).toBe(true);
       originalSettings = await originalSettingsRes.json();
@@ -245,13 +253,30 @@ test.describe('Address Expiration', () => {
           data: {
             from: 'sender@outside.example',
             to: addrBody.address,
-            raw: `From: sender@outside.example\r\nTo: ${addrBody.address}\r\nSubject: Pre-cleanup ${blockUnknown}\r\n\r\nBody`,
+            forward_address_list: ['archive@outside.example'],
+            record_another_worker: true,
+            raw: `From: sender@outside.example\r\nTo: ${addrBody.address}\r\nSubject: Pre-cleanup ${blockUnknown}\r\n\r\nOriginal body`,
           },
         });
         expect(receiveRes.ok()).toBe(true);
         const receiveBody = await receiveRes.json();
-        expect(receiveBody.rejected).toBeFalsy();
+        expect(receiveBody).toMatchObject({
+          success: false, rejected: 'Expired address', forwardedTo: [], workerCalls: [], replyCalled: false,
+        });
       }
+
+      // A rejected internal forward must not trigger deleteOriginal on the source.
+      const forwarded = await request.post(`${WORKER_URL}/__test/receive_mail`, {
+        data: {
+          from: 'sender@outside.example', to: permBody.address,
+          raw: 'Subject: Keep this original\r\n\r\nOriginal body',
+          subdomain_forward_address_list: [{ forward: addrBody.address, deleteOriginal: true }],
+          record_another_worker: true,
+        },
+      });
+      expect(await forwarded.json()).toMatchObject({
+        success: true, workerCalls: [{ to: permBody.address }], forwardedTo: [],
+      });
 
       // Unfiltered mixed-mailbox user list retains both expired and permanent mails before cleanup
       const preCleanupMixedRes = await request.get(`${WORKER_URL}/user_api/mails`, {
@@ -283,8 +308,9 @@ test.describe('Address Expiration', () => {
       });
       expect(postCleanupMixedRes.ok()).toBe(true);
       const postCleanupMixedBody = await postCleanupMixedRes.json();
-      expect(postCleanupMixedBody.count).toBe(1);
-      expect(postCleanupMixedBody.results[0].address).toBe(permBody.address);
+      expect(postCleanupMixedBody.count).toBe(2);
+      expect(postCleanupMixedBody.results.map((mail: { address: string }) => mail.address))
+        .toEqual([permBody.address, permBody.address]);
 
       const postCleanupUnknownRes = await request.post(`${WORKER_URL}/__test/receive_mail`, {
         data: {

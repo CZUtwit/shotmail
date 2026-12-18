@@ -3,11 +3,11 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 export const en = defineConfig({
     title: "ShotMail Docs",
     lang: 'en-US',
-    description: 'Free temporary domain email powered by CloudFlare Workers, with multi-domain, attachments, Telegram Bot, Webhook, SMTP/IMAP support',
+    description: 'Host ShotMail on Cloudflare with multiple domains, local code extraction, address expiry and Telegram notifications.',
 
     head: [
         ['meta', { property: 'og:locale', content: 'en_US' }],
-        ['meta', { property: 'og:description', content: 'Free temporary domain email powered by CloudFlare Workers, with multi-domain, attachments, Telegram Bot, Webhook, SMTP/IMAP support' }],
+        ['meta', { property: 'og:description', content: 'Host ShotMail on Cloudflare with multiple domains, local code extraction, address expiry and Telegram notifications.' }],
     ],
 
     themeConfig: {
@@ -74,11 +74,11 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/en/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.0.0',
+            text: process.env.TAG_NAME || 'v1.0.1',
             items: [
                 {
                     text: 'CHANGELOG',
-                    link: 'https://github.com/CZUtwit/shotmail/blob/main/CHANGELOG.md'
+                    link: 'https://github.com/CZUtwit/shotmail/blob/main/CHANGELOG_EN.md'
                 },
                 {
                     text: 'Contribute',

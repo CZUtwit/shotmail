@@ -50,7 +50,7 @@ This feature is controlled by `ENABLE_ADDRESS_EXPIRY` (default `false`):
 When `ENABLE_ADDRESS_EXPIRY = true`, both `/api/new_address` and `/admin/new_address` accept the optional `expiresAt` field:
 - Omit or pass `null` (default) so the address never expires.
 - `expiresAt`: Pass future Unix epoch milliseconds or an ISO 8601 timestamp with a time zone (e.g. `"2026-12-31T23:59:59Z"`). The database format `YYYY-MM-DD HH:mm:ss` is also accepted as UTC. The deadline must be before `2100-01-01T00:00:00Z`. The web UI converts duration presets to this field at submission.
-- Once expired, shared mailbox authentication/login and single-address user actions reject access immediately. Inbound mail still follows `blockReceiveUnknowAddressEmail` until cleanup removes the address.
+- Once expired, shared mailbox authentication/login and single-address user actions reject access immediately. Incoming mail and internal forwards are rejected before storage, extraction, notifications or auto-replies. After cleanup deletes the address, the unknown-recipient policy `blockReceiveUnknowAddressEmail` applies.
 - Actual deletion of expired addresses and their mails happens in bounded batches during the scheduled cron (`expiredAddress`) when `[triggers]` `crons` is enabled in `wrangler.toml` (commented out by default in `wrangler.toml.template`), so exact removal timing depends on your cron schedule and backlog progress.
 
 ### Create a Subdomain Mailbox Address

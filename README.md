@@ -1,11 +1,13 @@
 <!-- markdownlint-disable-file MD033 MD045 -->
-# ShotMail （闪邮箱）- 免费搭建临时邮件服务
+# ShotMail（闪邮箱）
 
 <p align="center">
   <img src="assets/shotmail-logo.png" alt="ShotMail 闪邮箱" width="260">
 </p>
 
-ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream Hunter 的开源项目（MIT 协议）演进而来，含闪邮箱品牌与界面优化。
+ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮箱。选择域名生成地址，注册网站或测试应用时就能在独立收件箱查看邮件、一键复制验证码，无需提供常用邮箱。
+
+项目由 dawn 独立维护，基于 Dream Hunter 的 MIT 开源项目演进而来。
 
 <p align="center">
   <a href="README.md">中文文档</a> |
@@ -15,18 +17,13 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 
 > 本项目仅供学习和个人用途，请勿将其用于任何违法行为，否则后果自负。
 
-**一个功能完整的临时邮箱服务！**
+[在线体验](https://shotmail.pages.dev/) · [部署指南](https://shotmail-study.pages.dev/zh/guide/quick-start) · [开发日志](CHANGELOG.md) · [Telegram 社区](https://t.me/dawn_shotmail)
 
-- **完全免费** - 基于 Cloudflare 免费服务构建，零成本运行
-- **高性能** - Rust WASM 邮件解析，响应速度极快
-- **现代化界面** - 响应式设计，支持多语言，操作简便
-- **地址密码** - 支持为邮箱地址设置独立密码，增强安全性
-- **Agent 友好** - 提供 [Agent 使用邮箱](vitepress-docs/docs/zh/guide/feature/agent-email.md) 接口与说明，方便 AI agent 使用邮箱
-- **移动端管理** - 社区客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)，支持 Android 管理后台和邮箱管理
-- **一键生成** - 登录用户在用户中心一键生成随机地址并绑定账号，API `POST /user_api/random_address`
-- **地址过期** - 可选开关 `ENABLE_ADDRESS_EXPIRY`，为地址设置过期时间并自动清理
-- **Telegram 群守护** - 入群人机验证与广告自动清理，拦截广告机器人
-- **新粗野主义界面** - 品牌化 UI：首页三步引导、常见问题、阅读面板底部操作行与移动端固定操作条
+- **管理多个邮箱** — 登录后可一键生成并绑定随机地址，也可为邮箱设置独立密码。
+- **复制验证码** — 本地规则在 Worker 中识别验证码，无需调用 AI 模型。可选 Workers AI 提取认证链接。
+- **设置有效期** — 启用 `ENABLE_ADDRESS_EXPIRY` 后，可为地址指定期限。到期立即拒收，定时任务分批清理。
+- **接收通知** — 通过 Telegram 或 Webhook 接收邮件提醒。独立通告机器人支持订阅、群组发布和入群验证。
+- **接入其他工具** — 提供 [Agent 邮箱 API](vitepress-docs/docs/zh/guide/feature/agent-email.md)、SMTP/IMAP 代理和社区 Android 客户端 [CloudMail](https://github.com/Lur1N77777/CloudMail)。
 
 ## 部署文档 - 快速开始
 
@@ -38,9 +35,7 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 
 ## 更新日志
 
-当前版本 **v1.0.0**（首个独立正式版），发布说明见 [GitHub Release](https://github.com/CZUtwit/shotmail/releases/tag/v1.0.0)。
-
-查看 [CHANGELOG](CHANGELOG.md) 了解最新更新内容。
+**v1.0.1** · 收信写入失败时明确拒收并停止转发，过期邮箱在清理前即拒收。Telegram 通告群由管理员指定，后台分别显示订阅者、群消息和置顶结果。详见 [开发日志](CHANGELOG.md#main)。
 
 ## 在线体验
 
@@ -72,7 +67,7 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 <details open>
 <summary>目录（点击收缩/展开）</summary>
 
-- [Cloudflare 临时邮箱 - 免费搭建临时邮件服务](#cloudflare-临时邮箱---免费搭建临时邮件服务)
+- [ShotMail（闪邮箱）](#shotmail闪邮箱)
   - [部署文档 - 快速开始](#部署文档---快速开始)
   - [更新日志](#更新日志)
   - [在线体验](#在线体验)
@@ -97,8 +92,8 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 
 ### 邮件处理
 
-- [x] 使用 `rust wasm` 解析邮件，解析速度快，几乎所有邮件都能解析，node 的解析模块解析邮件失败的邮件，rust wasm 也能解析成功
-- [x] **AI 邮件识别** - 使用 Cloudflare Workers AI 自动提取邮件中的验证码、认证链接、服务链接等重要信息
+- [x] 使用 PostalMime 解析来信，可选 Rust WASM 解析器
+- [x] 支持本地规则提取验证码，可选 Cloudflare Workers AI 提取认证链接等信息
 - [x] 支持为指定基础域名创建随机二级域名邮箱地址，更适合收件隔离场景
 - [x] 支持发送邮件，支持 `DKIM` 验证
 - [x] 支持 `SMTP` 和 `Resend` 等多种发送方式 
@@ -116,7 +111,7 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 - [x] 用户角色管理，支持多角色域名和前缀配置
 - [x] 用户收件箱查看，支持地址和关键词过滤
 - [x] 用户中心一键生成临时邮箱（`POST /user_api/random_address`），并发请求不超地址上限
-- [x] 地址过期开关 `ENABLE_ADDRESS_EXPIRY`：创建时可设 `expiresAt`，过期自动校验与清理（需数据库 v0.0.11）
+- [x] 地址过期开关 `ENABLE_ADDRESS_EXPIRY`：创建时可设 `expiresAt`，到期拒收，启用 cron 后分批清理（需数据库 v0.0.11）
 
 ### 管理功能
 
@@ -130,7 +125,7 @@ ShotMail（闪邮箱）是独立开发的免费临时邮箱服务，基于 Dream
 ### 多语言与界面
 
 - [x] 前后台均支持多语言
-- [x] 新粗野主义品牌界面：首页三步引导与常见问题、钉底三列页脚、空状态引导、阅读面板底部操作行、移动端固定操作条，支持响应式布局
+- [x] 新粗野主义品牌界面：首页三步引导与常见问题、钉底三列页脚、空状态引导、阅读面板底部操作行，支持响应式布局
 - [x] 支持 Google Ads 集成
 - [x] 使用 shadow DOM 防止样式污染
 - [x] 支持 URL JWT 参数自动登录

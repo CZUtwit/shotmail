@@ -1,6 +1,7 @@
 import { Context } from "hono";
 
 import { getJsonSetting, normalizeAddressDomain } from "../utils";
+import { isAddressExpired, isAddressExpiryEnabled } from "../utils/address_expiry";
 import { sendMailToTelegram } from "../telegram_api";
 import { auto_reply } from "./auto_reply";
 import { isBlocked } from "./black_list";
@@ -42,23 +43,30 @@ async function receiveEmail(
         console.error("check junk mail error", error);
     }
 
-    // check if unknown address mail
-    try {
-        const emailRuleSettings = await getJsonSetting<EmailRuleSettings>(
-            { env: env } as Context<HonoCustomType>, CONSTANTS.EMAIL_RULE_SETTINGS_KEY
-        );
-        if (emailRuleSettings?.blockReceiveUnknowAddressEmail) {
-            const db_address_id = await env.DB.prepare(
-                `SELECT id FROM address where name = ? `
-            ).bind(toAddress).first("id");
-            if (!db_address_id) {
-                message.setReject("Unknown address");
-                console.log(`Unknown address mail from ${message.from} to ${toAddress}`);
-                return;
-            }
+    const context = { env } as Context<HonoCustomType>;
+    const rules = await getJsonSetting<EmailRuleSettings>(context, CONSTANTS.EMAIL_RULE_SETTINGS_KEY);
+    const checkExpiry = isAddressExpiryEnabled(context);
+    if (checkExpiry || rules?.blockReceiveUnknowAddressEmail) {
+        // Deployments with expiry disabled may not have the expires_at column yet.
+        const query = checkExpiry
+            ? "SELECT id, expires_at FROM address WHERE name = ?"
+            : "SELECT id FROM address WHERE name = ?";
+        let recipient;
+        try {
+            recipient = await env.DB.prepare(query).bind(toAddress).first<{ expires_at?: string | null }>();
+        } catch (error) {
+            console.error("Inbound recipient lookup failed", error);
+            message.setReject("Recipient lookup failed");
+            return;
         }
-    } catch (error) {
-        console.error("check unknown address mail error", error);
+        if (!recipient && rules?.blockReceiveUnknowAddressEmail) {
+            message.setReject("Unknown address");
+            return;
+        }
+        if (isAddressExpired(context, recipient?.expires_at)) {
+            message.setReject("Expired address");
+            return;
+        }
     }
 
     // remove attachment if configured or size > 2MB
@@ -68,21 +76,22 @@ async function receiveEmail(
         console.error("remove attachment error", error);
     }
 
-    const message_id = message.headers.get("Message-ID");
-    // save email
-    const storedMailId = await storeRawMail(
-        env, message.from, toAddress, message_id, parsedEmailContext.rawEmail
-    ).then(({ success, meta }) => {
-        if (!success) {
-            message.setReject(`Failed save message to ${toAddress}`);
-            console.error(`Failed save message from ${message.from} to ${toAddress}`);
+    // Only a confirmed insert may trigger forwarding, notifications or replies.
+    let storedMailId: number;
+    try {
+        const result = await storeRawMail(
+            env, message.from, toAddress, message.headers.get("Message-ID"), parsedEmailContext.rawEmail
+        );
+        if (!result.success || !result.meta?.last_row_id) {
+            throw new Error("D1 did not confirm the mail insert");
         }
-        return success ? meta.last_row_id : undefined;
-    }).catch((error) => {
-        console.error("save email error", error);
-        return undefined;
-    });
-    if (storedMailId) onStored?.();
+        storedMailId = result.meta.last_row_id;
+    } catch (error) {
+        console.error("Inbound mail storage failed", error);
+        message.setReject("Mail storage failed");
+        return;
+    }
+    onStored?.();
 
     // forward email
     const { deleteOriginal: deleteAfterForward } = allowForward
@@ -96,7 +105,7 @@ async function receiveEmail(
     // send email to telegram
     try {
         await sendMailToTelegram(
-            { env: env } as Context<HonoCustomType>,
+            context,
             toAddress, parsedEmailContext, storedMailId, aiExtractResult);
     } catch (error) {
         console.error("send mail to telegram error", error);
@@ -105,7 +114,7 @@ async function receiveEmail(
     // send webhook
     try {
         await triggerWebhook(
-            { env: env } as Context<HonoCustomType>,
+            context,
             toAddress, parsedEmailContext, storedMailId, aiExtractResult
         );
     } catch (error) {
@@ -122,7 +131,7 @@ async function receiveEmail(
             rawEmail: rawEmail,
             headers: message.headers
         }
-        await triggerAnotherWorker({ env: env } as Context<HonoCustomType>, rpcEmail, parsedText);
+        await triggerAnotherWorker(context, rpcEmail, parsedText);
     } catch (error) {
         console.error("trigger another worker error", error);
     }
@@ -131,7 +140,7 @@ async function receiveEmail(
     if (allowForward) await auto_reply(message, env, toAddress);
 
     const shouldDeleteMail = deleteAfterForward;
-    if (shouldDeleteMail && storedMailId) await deleteRawMail(env, storedMailId, toAddress);
+    if (shouldDeleteMail) await deleteRawMail(env, storedMailId, toAddress);
 }
 
 async function email(message: ForwardableEmailMessage, env: Bindings, ctx: ExecutionContext): Promise<void> {

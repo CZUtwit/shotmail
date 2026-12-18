@@ -2,18 +2,20 @@
 
 ## ShotMail（闪邮箱）
 
-ShotMail（闪邮箱）是独立开发的免费临时邮箱服务（当前版本 v1.0.0），基于 Dream Hunter 的开源项目（MIT 协议）演进而来，运行在 Cloudflare（Pages + Workers + D1/KV + Email Routing）上，零成本私有部署。
+ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮箱。注册网站或测试应用时，你可以生成独立地址，直接在收件箱复制验证码。项目由 dawn 独立维护，基于 Dream Hunter 的 MIT 开源项目演进而来。
+
+v1.0.1 在邮件保存失败时明确拒收并停止后续转发。使用 Telegram 通告机器人时，请在后台核对并保存目标群 ID。
 
 在线体验：[shotmail.pages.dev](https://shotmail.pages.dev/)，社区：[Telegram 群](https://t.me/dawn_shotmail)。
 
 主要能力：
 
 - 多域名收信与随机地址，用户中心一键生成并绑定账号
-- AI 自动提取验证码与认证链接，收件箱一键复制
-- 可选地址过期（`ENABLE_ADDRESS_EXPIRY`），过期自动清理
+- 本地规则提取验证码，可选 Workers AI 提取认证链接
+- 可选地址过期（`ENABLE_ADDRESS_EXPIRY`），到期拒收，由定时任务分批清理
 - Telegram Bot 推送、群组人机验证与广告清理
 - 发信（UI/API/SMTP，DKIM）、附件与 S3 存储、Webhook
-- 新粗野主义品牌界面：首页三步引导、常见问题、移动端固定操作条
+- 新粗野主义品牌界面：首页三步引导、常见问题、响应式阅读面板
 
 部署方式见 [快速开始](/zh/guide/quick-start)。
 

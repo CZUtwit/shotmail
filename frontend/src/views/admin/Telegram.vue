@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { announcementOutcome, type AnnouncementResult } from '@/utils/announcement'
 import { useScopedI18n } from '@/i18n/app'
 
-// @ts-ignore
-import { useGlobalState } from '../../store'
 // @ts-ignore
 import { api } from '../../api'
 // @ts-ignore
@@ -67,12 +66,24 @@ const announceText = ref('')
 const announceToSubscribers = ref(true)
 const announceToGroup = ref(true)
 const announcePin = ref(true)
-const announceResult = ref<Record<string, unknown> | null>(null)
+const announceResult = ref<AnnouncementResult | null>(null)
+const savedGroupId = ref('')
+const savedPinEnabled = ref(false)
 const announcing = ref(false)
 
 const sendAnnouncement = async () => {
+    if (announcing.value) return
+    announceResult.value = null
     if (!announceText.value.trim()) {
         message.error(t('announceTextRequired'))
+        return
+    }
+    if (!announceToSubscribers.value && !announceToGroup.value) {
+        message.error(t('announceTargetRequired'))
+        return
+    }
+    if (announceToGroup.value && (!savedGroupId.value || savedGroupId.value !== settings.value.newsGroupChatId.trim())) {
+        message.error(t('announceSaveGroup'))
         return
     }
     announcing.value = true
@@ -83,11 +94,17 @@ const sendAnnouncement = async () => {
                 text: announceText.value,
                 toSubscribers: announceToSubscribers.value,
                 toGroup: announceToGroup.value,
-                pin: announcePin.value,
+                pin: announcePin.value && announceToGroup.value && savedPinEnabled.value,
+                expectedGroupChatId: announceToGroup.value ? savedGroupId.value : undefined,
             }),
         })
         announceResult.value = res
-        message.success(t('successTip'))
+        switch (announcementOutcome(res)) {
+            case 'success': message.success(t('announceSuccess')); break
+            case 'partial': message.warning(t('announcePartial')); break
+            case 'failed': message.error(t('announceFailed')); break
+            case 'empty': message.warning(t('announceEmpty')); break
+        }
     } catch (error) {
         message.error((error as Error).message || "error");
     } finally {
@@ -133,6 +150,8 @@ const getSettings = async () => {
     try {
         const res = await api.fetch(`/admin/telegram/settings`)
         Object.assign(settings.value, res)
+        savedGroupId.value = settings.value.newsGroupChatId
+        savedPinEnabled.value = settings.value.newsPinAnnouncement
     } catch (error) {
         message.error((error as Error).message || "error");
     }
@@ -140,10 +159,14 @@ const getSettings = async () => {
 
 const saveSettings = async () => {
     try {
+        const groupId = settings.value.newsGroupChatId.trim()
+        const pinEnabled = settings.value.newsPinAnnouncement
         await api.fetch(`/admin/telegram/settings`, {
             method: 'POST',
             body: JSON.stringify(settings.value),
         })
+        savedGroupId.value = groupId
+        savedPinEnabled.value = pinEnabled
         message.success(t('successTip'))
     } catch (error) {
         message.error((error as Error).message || "error");
@@ -327,9 +350,11 @@ onMounted(async () => {
                         {{ t('announceToSubscribers') }}
                     </n-checkbox>
                     <n-checkbox v-model:checked="announceToGroup">
-                        {{ t('announceToGroup') }}
+                        {{ t('announceToGroup') }} {{ savedGroupId }}
                     </n-checkbox>
-                    <n-checkbox v-model:checked="announcePin">
+                    <n-checkbox :checked="announceToGroup && savedPinEnabled && announcePin"
+                        @update:checked="announcePin = $event"
+                        :disabled="!announceToGroup || !savedPinEnabled">
                         {{ t('announcePin') }}
                     </n-checkbox>
                 </n-flex>
@@ -337,7 +362,15 @@ onMounted(async () => {
                 <n-button @click="sendAnnouncement" type="primary" :loading="announcing">
                     {{ t('sendAnnouncement') }}
                 </n-button>
-                <pre v-if="announceResult">{{ JSON.stringify(announceResult, null, 2) }}</pre>
+                <n-alert v-if="announceResult" style="margin-top: 12px" :show-icon="false">
+                    {{ t('announceCounts', { sent: announceResult.subscriberSuccess, failed: announceResult.subscriberFailed, removed: announceResult.subscriberRemoved }) }}
+                    <div v-if="announceResult.groupSent">
+                        {{ t(announceResult.groupPinned ? 'announcePinned' : 'announcePosted') }}
+                    </div>
+                    <div v-if="announceResult.groupError">
+                        {{ t(announceResult.groupSent ? 'announcePinFailed' : 'announceGroupFailed') }}
+                    </div>
+                </n-alert>
                 <pre v-if="newsStatus.fetched">{{ JSON.stringify(newsStatus, null, 2) }}</pre>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>

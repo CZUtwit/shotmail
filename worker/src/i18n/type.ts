@@ -211,4 +211,5 @@ export type LocaleMessages = {
     TgNewsHelpMsg: string
     TgNewsFollowContinuedMsg: string
     TgNewsGroupReadyMsg: string
+    TgNewsGroupMismatchMsg: string
 }
