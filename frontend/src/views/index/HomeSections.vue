@@ -27,6 +27,14 @@ const faqs = [
     { qKey: 'faq4Q', aKey: 'faq4A' },
 ]
 
+// Feature marquee reuses the existing feature/step labels (no new copy);
+// the track is duplicated once for a seamless -50% loop.
+const marqueeKeys = [
+    'featureCodeTitle', 'featureDomainsTitle', 'featurePrivacyTitle',
+    'stepsTitle', 'featureTgTitle', 'featuresTitle',
+]
+const marqueeItems = computed(() => marqueeKeys.map((key) => t(key)))
+
 const openFaq = ref('')
 const toggleFaq = (key) => {
     openFaq.value = openFaq.value === key ? '' : key
@@ -35,6 +43,13 @@ const toggleFaq = (key) => {
 
 <template>
     <div class="home-sections">
+        <!-- Feature marquee -->
+        <div class="nb-marquee" aria-hidden="true">
+            <div class="nb-marquee-track">
+                <span v-for="(item, i) in [...marqueeItems, ...marqueeItems]" :key="i"
+                    class="nb-marquee-item">{{ item }}</span>
+            </div>
+        </div>
         <!-- How it works -->
         <section class="home-section" aria-labelledby="home-how-title">
             <h2 class="section-bar section-bar--pink" id="home-how-title">{{ t('stepsTitle') }}</h2>

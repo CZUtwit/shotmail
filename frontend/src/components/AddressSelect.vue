@@ -202,10 +202,17 @@ const onAddressChange = async (value) => {
     }
 }
 
+const copyDone = ref(false)
+let copyDoneTimer = null
 const copy = async () => {
     try {
         await toClipboard(settings.value.address)
         message.success(t('copied'));
+        // spring bounce feedback (motion layer)
+        copyDone.value = false
+        requestAnimationFrame(() => { copyDone.value = true })
+        clearTimeout(copyDoneTimer)
+        copyDoneTimer = setTimeout(() => { copyDone.value = false }, 550)
     } catch (e) {
         message.error(e.message || "error");
     }
@@ -226,7 +233,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
-        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
+        <n-button v-if="showCopy" class="address-copy" :class="{ 'nb-copy-done': copyDone }" @click="copy" :size="size" tertiary type="primary">
             <template #icon><n-icon :component="Copy" /></template>
             {{ t('copy') }}
         </n-button>

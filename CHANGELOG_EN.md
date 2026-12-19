@@ -8,6 +8,10 @@
 
 ## main
 
+### Improvements
+
+- style: |UI| Added a motion layer to the home page: per-character headline reveal, border-beam glow on the address card, spotlight hover on mail cards, a feature marquee, spring button presses and a pop on the verification-code badge. The neo-brutalist layout and palette are unchanged, and all effects respect reduced motion.
+
 ### v1.4.0
 
 - style: |User center| Put the account and navigation on one row on wide screens. Pair the mailbox form with credential guidance, password help or an address preview. Stack the form first on narrow screens and give the domain selector its own row.

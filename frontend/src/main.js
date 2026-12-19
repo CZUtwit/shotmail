@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createHead } from '@unhead/vue/client'
 import './styles/neo-brutalist.css'
 import './styles/responsive.css'
+import './styles/motion.css'
 
 import App from './App.vue'
 import router from './router'

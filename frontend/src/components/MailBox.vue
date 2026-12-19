@@ -521,6 +521,16 @@ const multiActionDownload = async () => {
   }
 }
 
+// Spotlight hover (motion layer): feed the pointer position to the
+// radial-gradient in styles/motion.css via CSS variables.
+const onListPointerMove = (event) => {
+  const item = event.target.closest?.('.n-list-item');
+  if (!item) return;
+  const rect = item.getBoundingClientRect();
+  item.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+  item.style.setProperty('--my', `${event.clientY - rect.top}px`);
+};
+
 onMounted(async () => {
   await refresh();
 });
@@ -537,7 +547,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <DefineMailList>
-      <n-list hoverable clickable :show-divider="false">
+      <n-list hoverable clickable :show-divider="false" @pointermove="onListPointerMove">
         <n-list-item v-for="row in data" :key="row.id" tabindex="0"
           @click="clickRow(row)" @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
           :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">

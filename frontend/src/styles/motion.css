@@ -1,0 +1,178 @@
+/**
+ * Motion layer for the ShotMail frontend.
+ *
+ * Approved preview effects (React Bits / Libraries.dev / Aceternity /
+ * Motion Primitives / Animate UI style), recreated in plain CSS so the
+ * neo-brutalist layout and palette stay untouched. Every animation is
+ * disabled under prefers-reduced-motion.
+ */
+
+:root {
+  --nb-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ---- 1. per-character headline reveal (React Bits style) ---- */
+.nb-char {
+  display: inline-block;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nb-char {
+    animation: nb-char-in .45s var(--nb-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  @keyframes nb-char-in {
+    from { opacity: 0; transform: translateY(.45em) rotate(4deg); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+}
+
+/* ---- 2. border beam on the address card (Libraries.dev style) ---- */
+@property --nb-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.address-card {
+  position: relative;
+}
+.address-card::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  padding: 3px;
+  pointer-events: none;
+  background: conic-gradient(from var(--nb-beam-angle),
+      transparent 0deg, transparent 250deg,
+      var(--nb-pink) 300deg, var(--nb-yellow) 335deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .address-card::after {
+    animation: nb-beam-spin 4.5s linear infinite;
+  }
+  @keyframes nb-beam-spin {
+    to { --nb-beam-angle: 360deg; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .address-card::after { display: none; }
+}
+
+/* ---- 3. mail card spotlight hover (Aceternity style) ---- */
+@media (hover: hover) and (pointer: fine) {
+  html.nb-light .mail-list-scroll .n-list-item {
+    position: relative;
+  }
+  html.nb-light .mail-list-scroll .n-list-item:hover {
+    background-color: var(--nb-soft-cream) !important;
+    background-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 210, 31, .38), rgba(255, 111, 165, .14) 45%, transparent 70%) !important;
+  }
+  html.nb-light .mail-list-scroll .n-list-item.mail-selected:hover {
+    background-color: var(--nb-mint) !important;
+  }
+}
+
+/* ---- 4. feature marquee (Motion Primitives style) ---- */
+.nb-marquee {
+  overflow: hidden;
+  border: 3px solid var(--nb-line, #111111);
+  border-radius: 12px;
+  background: var(--nb-yellow, #ffd21f);
+  box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
+  margin-bottom: var(--nb-section-gap, 28px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #fff 4%, #fff 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #fff 4%, #fff 96%, transparent);
+}
+.nb-marquee-track {
+  display: flex;
+  width: max-content;
+  padding: 9px 0;
+}
+.nb-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+  font-weight: 900;
+  font-size: 15px;
+  color: #111111;
+  white-space: nowrap;
+}
+.nb-marquee-item::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--nb-pink, #ff6fa5);
+  border: 2px solid #111111;
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nb-marquee-track {
+    animation: nb-marquee-scroll 26s linear infinite;
+  }
+  .nb-marquee:hover .nb-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes nb-marquee-scroll {
+    to { transform: translateX(-50%); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-marquee-track { flex-wrap: wrap; width: auto; }
+}
+
+/* ---- 5. spring micro-interactions (Animate UI style) ---- */
+html.nb-light .n-button {
+  transition: background-color 140ms ease, box-shadow 140ms ease,
+    transform 220ms var(--nb-spring);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.nb-light .n-button:not(.n-button--disabled):active {
+    transform: scale(.95);
+  }
+  /* active tab springs into place (sliding-indicator feel for card tabs) */
+  html.nb-light .n-tabs--card-type > .n-tabs-nav .n-tabs-tab--active {
+    animation: nb-tab-pop .32s var(--nb-spring);
+  }
+  @keyframes nb-tab-pop {
+    0% { transform: scale(.92); }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  /* verification-code badge pops when it appears */
+  .nb-code-pop {
+    animation: nb-code-pop .45s var(--nb-spring) backwards;
+  }
+  @keyframes nb-code-pop {
+    0% { opacity: 0; transform: scale(.6) rotate(-4deg); }
+    60% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  /* copy-success bounce on the copy button */
+  .nb-copy-done {
+    animation: nb-copy-done .5s var(--nb-spring);
+  }
+  @keyframes nb-copy-done {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.14) rotate(-2deg); }
+    70% { transform: scale(.96); }
+    100% { transform: scale(1); }
+  }
+  /* feature / step cards lift with a spring on hover */
+  @media (hover: hover) and (pointer: fine) {
+    .step-card, .feature-card, .faq-card {
+      transition: transform 260ms var(--nb-spring), box-shadow 260ms ease;
+    }
+    .step-card:hover, .feature-card:hover, .faq-card:hover {
+      transform: translate(-2px, -2px);
+    }
+  }
+}
