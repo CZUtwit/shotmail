@@ -288,7 +288,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div style="margin-top: 12px;">
+    <div>
         <n-modal v-model:show="showCreateUser" preset="dialog" :title="t('createUser')">
             <n-form>
                 <n-form-item-row :label="t('email')" required>

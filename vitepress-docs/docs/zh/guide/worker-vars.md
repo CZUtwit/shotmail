@@ -24,6 +24,10 @@ v1.1.0 的 [域名健康与防滥用](./feature/domain-health.md) 在后台配�
 | `ENABLE_MAIL_READ_STATUS`  | 文本/JSON   | 否       | 启用邮件已读/未读状态。启用前需要升级数据库 Schema | `false` | `true` |
 | `ENABLE_ADDRESS_EXPIRY`    | 文本/JSON   | 否       | 启用邮箱过期时间（`expiresAt`）、鉴权与收件过期校验及定时清理。启用前需先升级数据库至 `v0.0.11`；关闭后暂停校验与清理，不会清除已保存的过期时间 | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | 文本/JSON   | 否       | 启用兑换码页面、用户兑换 API 和管理端兑换码功能 | `false` | `true` |
+| `ENABLE_STAR_REWARD` | 文本/JSON | 否 | 启用[账号专属解限码](./feature/redeem-code.md)，需用户系统、兑换码和下列 OAuth 配置 | `false` | `true` |
+| `STAR_GITHUB_CLIENT_ID` | 文本 | 否 | 验证 Star 使用的 GitHub OAuth App 客户端 ID | 空 | OAuth App 的 Client ID |
+| `STAR_GITHUB_CLIENT_SECRET` | Secret | 否 | 仅在 Worker 中设置的 GitHub OAuth App 密钥 | 空 | 使用 `wrangler secret put` |
+| `STAR_GITHUB_REDIRECT_URI` | 文本 | 否 | GitHub 回调地址，使用前端站点根路径下的 `/redeem` | 空 | `https://mail.example.com/redeem` |
 | `REDEEM_CODE_URL`          | 文本        | 否       | 获取兑换码的外部平台链接                   | 空，不展示入口  | `https://example.com/redeem-codes` |
 
 > [!IMPORTANT] DOMAINS 与 DEFAULT_DOMAINS 必须先在 Cloudflare 配置好

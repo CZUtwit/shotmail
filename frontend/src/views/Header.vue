@@ -1,13 +1,14 @@
 <script setup>
-import { ref, h, computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
-import { useIsMobile } from '../utils/composables'
+import { useMediaQuery } from '@vueuse/core'
+import { NDrawer, NDrawerContent } from 'naive-ui'
 import {
     MenuFilled,
     AdminPanelSettingsFilled, MonitorHeartFilled,
-    KeyboardArrowDownOutlined, OpenInNewOutlined
+    KeyboardArrowDownOutlined
 } from '@vicons/material'
 import { Envelope, GithubAlt, Language, User } from '@vicons/fa'
 
@@ -17,7 +18,6 @@ import { getRouterPathWithLang, hashPassword } from '../utils'
 import { DEFAULT_LOCALE, isSupportedLocale, replaceLocaleInFullPath } from '../i18n/utils'
 import { getLocaleLabel, SUPPORTED_LOCALES } from '../i18n/locale-registry'
 import Turnstile from '../components/Turnstile.vue'
-import { NButton, NIcon } from 'naive-ui'
 
 const message = useMessage()
 const notification = useNotification()
@@ -28,15 +28,9 @@ const {
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
-const isMobile = useIsMobile()
+const isMobile = useMediaQuery('(max-width: 1100px)')
 
 const showMobileMenu = ref(false)
-const menuValue = computed(() => {
-    if (route.path.includes("user")) return "user";
-    if (route.path.includes("admin")) return "admin";
-    return "home";
-});
-
 const cfToken = ref('')
 const turnstileRef = ref(null)
 
@@ -110,88 +104,10 @@ const showGithubForCurrentUser = computed(() => {
 });
 
 const menuOptions = computed(() => [
-    {
-        label: () => h(NButton,
-            {
-                text: true,
-                size: "small",
-                type: menuValue.value == "home" ? "primary" : "default",
-                style: "width: 100%",
-                onClick: async () => {
-                    await router.push(getRouterPathWithLang('/', locale.value));
-                    showMobileMenu.value = false;
-                }
-            },
-            {
-                default: () => t('mailbox'),
-                icon: () => h(NIcon, { component: Envelope })
-            }),
-        key: "home"
-    },
-    {
-        label: () => h(
-            NButton,
-            {
-                text: true,
-                size: "small",
-                type: menuValue.value == "user" ? "primary" : "default",
-                style: "width: 100%",
-                onClick: async () => {
-                    await router.push(getRouterPathWithLang("/user", locale.value));
-                    showMobileMenu.value = false;
-                }
-            },
-            {
-                default: () => t('userCenter'),
-                icon: () => h(NIcon, { component: User }),
-            }
-        ),
-        key: "user",
-        show: showUserSystem.value && !isTelegram.value
-    },
-    {
-        label: () => h(
-            NButton,
-            {
-                text: true,
-                size: "small",
-                type: menuValue.value == "admin" ? "primary" : "default",
-                style: "width: 100%",
-                onClick: async () => {
-                    loading.value = true;
-                    await router.push(getRouterPathWithLang('/admin', locale.value));
-                    loading.value = false;
-                    showMobileMenu.value = false;
-                }
-            },
-            {
-                default: () => t('admin'),
-                icon: () => h(NIcon, { component: AdminPanelSettingsFilled }),
-            }
-        ),
-        show: showAdminPage.value,
-        key: "admin"
-    },
-    {
-        label: () => h(
-            NButton,
-            {
-                text: true,
-                size: "small",
-                style: "width: 100%",
-                tag: "a",
-                target: "_blank",
-                href: openSettings.value?.statusUrl,
-            },
-            {
-                default: () => t('status'),
-                icon: () => h(NIcon, { component: MonitorHeartFilled })
-            }
-        ),
-        show: !!openSettings.value?.statusUrl,
-        key: "status"
-    }
-]);
+    { key: 'home', label: t('mailbox'), icon: Envelope, path: '/' },
+    { key: 'user', label: t('userCenter'), icon: User, path: '/user', hidden: !showUserSystem.value || isTelegram.value },
+    { key: 'admin', label: t('admin'), icon: AdminPanelSettingsFilled, path: '/admin', hidden: !showAdminPage.value },
+].filter(item => !item.hidden))
 
 useHead({
     title: () => openSettings.value.title || t('title'),
@@ -228,79 +144,44 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
-        <n-page-header>
-            <template #title>
-                <div class="header-title-block">
-                    <h3>{{ openSettings.title || t('title') }}</h3>
-                    <div class="header-subtitle">{{ t('subtitle') }}</div>
-                </div>
-            </template>
-            <template #avatar>
-                <div @click="logoClick">
-                    <n-avatar class="header-logo" :size="52" src="/logo.png" />
-                </div>
-            </template>
-            <template #extra>
-                <n-space align="center" class="header-extra">
-                    <n-menu v-if="!isMobile" mode="horizontal" :options="menuOptions" responsive />
-                    <n-button v-else :text="true" @click="showMobileMenu = !showMobileMenu">
-                        <template #icon>
-                            <n-icon :component="MenuFilled" />
-                        </template>
-                        {{ t('menu') }}
-                    </n-button>
-                    <n-dropdown v-if="!isMobile" :options="languageOptions" @select="changeLocale" trigger="click" class="header-locale-dropdown">
-                        <n-button text size="small" class="header-locale-button" style="padding: 0 10px;">
-                            <template #icon>
-                                <n-icon :component="Language" />
-                            </template>
-                            {{ currentLocaleLabel }}
-                            <n-icon :component="KeyboardArrowDownOutlined" style="margin-left: 4px;" />
-                        </n-button>
-                    </n-dropdown>
-                    <n-button
-                        v-if="!isMobile && showGithubForCurrentUser"
-                        text
-                        size="small"
-                        class="header-version-button"
-                        tag="a"
-                        target="_blank"
-                        href="https://github.com/CZUtwit/shotmail"
-                    >
-                        <template #icon>
-                            <n-icon :component="GithubAlt" />
-                        </template>
-                        {{ version || 'Github' }}
-                    </n-button>
-                </n-space>
-            </template>
-        </n-page-header>
-        <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100vh;">
-            <n-drawer-content :title="t('menu')" closable>
-                <n-menu :options="menuOptions" />
-                <div class="mobile-menu-actions">
-                    <n-dropdown :options="languageOptions" @select="changeLocale" trigger="click" class="header-locale-dropdown">
-                        <button type="button" class="mobile-menu-utility-button">
-                            <n-icon :component="Language" />
-                            <span class="mobile-menu-action-label">{{ currentLocaleLabel }}</span>
-                            <n-icon :component="KeyboardArrowDownOutlined" class="mobile-menu-action-arrow" />
+    <header class="top-nav">
+        <button type="button" class="brand" :aria-label="openSettings.title || t('title')" @click="logoClick">
+            <img class="header-logo" src="/logo.png" alt="" width="46" height="46" />
+            <span class="brand-text">
+                <strong>{{ openSettings.title || t('title') }}</strong>
+                <small>{{ t('subtitle') }}</small>
+            </span>
+        </button>
+        <button v-if="isMobile" type="button" class="nav-link menu-toggle"
+            :aria-expanded="showMobileMenu" @click="showMobileMenu = true">
+            <n-icon :component="MenuFilled" /> {{ t('menu') }}
+        </button>
+        <component :is="isMobile ? NDrawer : 'div'" v-bind="isMobile ? {
+            show: showMobileMenu, placement: 'right', width: 'min(340px, 92vw)',
+            'onUpdate:show': value => showMobileMenu = value
+        } : {}">
+            <component :is="isMobile ? NDrawerContent : 'div'"
+                v-bind="isMobile ? { title: t('menu'), closable: true } : {}">
+                <nav :class="isMobile ? 'mobile-nav' : 'header-nav'" :aria-label="t('menu')">
+                    <RouterLink v-for="item in menuOptions" :key="item.key" class="nav-link"
+                        :to="getRouterPathWithLang(item.path, locale)" @click="showMobileMenu = false">
+                        <n-icon :component="item.icon" /> {{ item.label }}
+                    </RouterLink>
+                    <a v-if="openSettings.statusUrl" :href="openSettings.statusUrl" class="nav-link" target="_blank"
+                        rel="noopener noreferrer"><n-icon :component="MonitorHeartFilled" />{{ t('status') }}</a>
+                    <n-dropdown :options="languageOptions" @select="changeLocale" trigger="click">
+                        <button type="button" class="nav-link header-locale-button">
+                            <n-icon :component="Language" /> {{ currentLocaleLabel }}
+                            <n-icon :component="KeyboardArrowDownOutlined" />
                         </button>
                     </n-dropdown>
-                    <a
-                        v-if="showGithubForCurrentUser"
-                        class="mobile-menu-utility-button"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="https://github.com/CZUtwit/shotmail"
-                    >
-                        <n-icon :component="GithubAlt" />
-                        <span class="mobile-menu-action-label">{{ version || 'Github' }}</span>
-                        <n-icon :component="OpenInNewOutlined" class="mobile-menu-action-arrow" />
+                    <a v-if="showGithubForCurrentUser" class="nav-link header-version-button"
+                        target="_blank" rel="noopener noreferrer" href="https://github.com/CZUtwit/shotmail">
+                        <n-icon :component="GithubAlt" />{{ version || 'GitHub' }}
                     </a>
-                </div>
-            </n-drawer-content>
-        </n-drawer>
+                </nav>
+            </component>
+        </component>
         <n-modal v-model:show="showAuth" :closable="false" :closeOnEsc="false" :maskClosable="false" preset="dialog"
             :title="t('accessHeader')">
             <p>{{ t('accessTip') }}</p>
@@ -312,219 +193,87 @@ onMounted(async () => {
                 </n-button>
             </template>
         </n-modal>
-    </div>
+    </header>
 </template>
 
 <style scoped>
-.header-logo {
-    margin-left: 12px;
-    /* neo-brutalist: chunky rounded-square logo with hard shadow. */
-    border: 3px solid var(--nb-line, #111);
-    border-radius: 12px;
-    box-shadow: 3px 3px 0 var(--nb-line, #111);
-    overflow: hidden;
-}
-
-.header-title-block h3 {
-    margin: 0;
-    line-height: 1.15;
-}
-
-.header-subtitle {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    opacity: 0.75;
-    white-space: nowrap;
-}
-
-/* Preview frame: white capsule buttons with small hard shadows. */
-.header-extra :deep(.n-menu) {
-    background: transparent;
-}
-
-.header-extra :deep(.n-menu-item-content) {
-    padding: 0 4px !important;
-    background: transparent !important;
-}
-
-.header-extra :deep(.n-menu-item-content::before) {
-    background: transparent !important;
-}
-
-.header-extra :deep(.n-button) {
-    background: #ffffff !important;
-    border: 2.5px solid var(--nb-line, #111111);
-    border-radius: 999px;
-    box-shadow: 3px 3px 0 var(--nb-line, #111111);
-    padding: 6px 14px;
-    height: 40px;
-    font-weight: 800;
-    color: #111111;
-}
-
-.header-extra :deep(.n-button--primary-type) {
-    background: var(--nb-yellow, #ffd21f) !important;
-}
-
-.header-extra :deep(.header-version-button) {
-    background: #dce9ff !important;
-}
-
-:deep(.n-page-header) {
-    align-items: center;
-    flex-wrap: nowrap;
-}
-
-:deep(.n-page-header__main) {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-}
-
-:deep(.n-page-header__title) {
-    min-width: 0;
-    overflow: hidden;
-}
-
-:deep(.n-page-header__title h3) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-:deep(.n-page-header__extra) {
-    flex: 0 0 auto;
-}
-
-.n-layout-header {
+.top-nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    background: var(--nb-yellow);
+    border: 2px solid var(--nb-line);
+    border-radius: 16px;
+    box-shadow: 3px 3px 0 var(--nb-line);
 }
 
-.header-extra {
-    align-items: center;
-    flex-wrap: nowrap;
-}
-
-.header-extra :deep(.n-space-item) {
-    display: flex;
-    align-items: center;
-}
-
-.header-locale-button {
+.brand, .nav-link {
     display: inline-flex;
     align-items: center;
-}
-
-.header-locale-button :deep(.n-button__content) {
-    display: inline-flex;
-    align-items: center;
-}
-
-.header-locale-button :deep(.n-icon) {
-    display: inline-flex;
-    align-items: center;
-}
-
-.header-version-button {
-    display: inline-flex;
-    align-items: center;
-}
-
-.header-version-button :deep(.n-button__content) {
-    display: inline-flex;
-    align-items: center;
-}
-
-.mobile-menu-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(128, 128, 128, 0.16);
-}
-
-.mobile-menu-utility-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    width: 100%;
-    min-width: 0;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: inherit;
     font: inherit;
-    text-decoration: none;
-    opacity: 0.82;
     cursor: pointer;
+    background: transparent;
+    border: 0;
+    color: var(--nb-text);
+    border-radius: 10px;
+    padding: 0;
 }
 
-.mobile-menu-action-label {
-    margin: 0 6px;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.brand { text-align: left; min-width: 0; gap: 12px; }
+.header-logo {
+    flex: none;
+    object-fit: contain;
+    background: white;
+    border: 2px solid;
+    border-radius: 11px;
 }
 
-.mobile-menu-action-arrow {
-    flex: 0 0 auto;
-    margin-left: 4px;
+.brand-text { min-width: 0; }
+.brand-text > * { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.brand strong { font-size: 23px; line-height: 1.18; font-weight: 900; letter-spacing: -.02em; }
+.brand small { font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+
+.header-nav {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(108px, 1fr);
+    gap: 8px;
 }
 
-.n-alert {
-    margin-top: 12px;
-    margin-bottom: 12px;
-    text-align: center;
-}
-
-.n-card {
-    margin-top: 12px;
-}
-
-.center {
-    display: flex;
-    text-align: left;
-    place-items: center;
+.nav-link {
     justify-content: center;
-    margin: 20px;
+    height: var(--nb-control-height);
+    padding: 0 12px;
+    gap: 8px;
+    font-weight: 750;
+    text-align: center;
+    line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    background: #fff9dc;
+    border: 1.5px solid var(--nb-line);
+    transition: background-color .15s;
 }
-
-.n-form .n-button {
-    margin-top: 12px;
+.nav-link .n-icon { font-size: 17px; flex-shrink: 0; }
+.nav-link:hover { background: white; }
+.nav-link.router-link-exact-active { background: var(--nb-line); color: white; }
+.header-version-button { background: var(--nb-soft-blue); }
+.brand:focus-visible, .nav-link:focus-visible { outline: 3px solid #2457d6; outline-offset: 2px; }
+.mobile-nav { display: grid; gap: 10px; }
+.mobile-nav .nav-link { justify-content: flex-start; }
+.menu-toggle { background: white; flex-shrink: 0; }
+@media (max-width: 380px) {
+    .brand:not(:lang(zh)) small { display: none; }
 }
-
-@media (width < 768px) {
-    :deep(.n-page-header) {
-        padding-inline: 16px;
-    }
-
-    .header-logo {
-        margin-left: 0;
-    }
+@media (max-width: 767px) {
+    .top-nav { padding: 9px 10px; gap: 10px; border-radius: 12px; }
+    .header-logo { width: 40px; height: 40px; }
+    .brand { gap: 8px; }
+    .brand strong { font-size: 19px; }
+    .brand small { font-size: 10px; letter-spacing: .04em; }
+    .menu-toggle { padding: 0 10px; gap: 5px; }
 }
-
-@media (max-width: 640px) {
-    :deep(.n-page-header) {
-        padding-block: 10px;
-    }
-
-    :deep(.n-page-header__title) {
-        min-width: 0;
-    }
-
-    :deep(.n-page-header__title h3) {
-        max-width: calc(100vw - 104px);
-        margin: 0;
-        font-size: clamp(16px, 5vw, 20px);
-        line-height: 1.2;
-    }
-}
-
 </style>

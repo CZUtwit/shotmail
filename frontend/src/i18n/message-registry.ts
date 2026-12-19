@@ -71,6 +71,30 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "deleted": {
+      "en": "Messages deleted",
+      "zh": "邮件已删除"
+    },
+    "clearFilters": {
+      "en": "Clear filter",
+      "zh": "清除筛选"
+    },
+    "matches": {
+      "en": "Matches {count}",
+      "zh": "匹配 {count} 封"
+    },
+    "noMatches": {
+      "en": "No matches on this page",
+      "zh": "本页没有匹配的邮件"
+    },
+    "total": {
+      "en": "Total {count}",
+      "zh": "共 {count} 封邮件"
+    },
+    "selected": {
+      "en": "{count} selected",
+      "zh": "已选 {count} 封"
+    },
     "emptyInboxTitle": {
       "en": "No mail yet",
       "zh": "还没有邮件"
@@ -98,14 +122,6 @@ export const MESSAGE_REGISTRY = {
     "selectMailTip": {
       "en": "Select a message on the left to read it here. Verification codes are extracted automatically and can be copied with one click.",
       "zh": "点左侧任意一封邮件，这里会显示全文。验证码会自动提取出来，点一下就能复制。"
-    },
-    "tipTitle": {
-      "en": "Tip",
-      "zh": "小贴士"
-    },
-    "tipText": {
-      "en": "Verification codes are extracted and shown right in the list, ready to copy. If a domain does not receive mail, generate an address on another domain and try again.",
-      "zh": "收到验证码邮件时，列表里会直接显示提取出的验证码，点一下就能复制。某个域名收不到信时，换个域名重新生成地址再试。"
     },
     "attachments": {
       "en": "Show Attachments",
@@ -145,7 +161,7 @@ export const MESSAGE_REGISTRY = {
     },
     "keywordQueryTip": {
       "en": "Filter current page",
-      "zh": "过滤当前页"
+      "zh": "筛选本页的发件人、主题或正文"
     },
     "multiAction": {
       "en": "Multi Action",
@@ -184,7 +200,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "保存到S3"
     },
     "selectAll": {
-      "en": "Select All of This Page",
+      "en": "Select page",
       "zh": "全选本页"
     },
     "showHtmlMail": {
@@ -560,6 +576,10 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
+    "refreshPaused": {
+      "en": "Refresh paused",
+      "zh": "已暂停刷新"
+    },
     "autoRefresh": {
       "en": "Auto Refresh",
       "zh": "自动刷新"
@@ -634,14 +654,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Footer": {
-    "brandName": {
-      "en": "ShotMail",
-      "zh": "闪邮箱 ShotMail"
-    },
-    "tagline": {
-      "en": "Free temporary email. Verification codes arrive in real time, and your real inbox stays private.",
-      "zh": "免费临时邮箱，验证码实时到达，保护你的真实邮箱。"
-    },
     "quickLinks": {
       "en": "Quick links",
       "zh": "快速链接"
@@ -657,14 +669,6 @@ export const MESSAGE_REGISTRY = {
     "docsSite": {
       "en": "Documentation",
       "zh": "使用文档"
-    },
-    "backToTop": {
-      "en": "Back to top",
-      "zh": "回到顶部"
-    },
-    "availableDomains": {
-      "en": "Available domains",
-      "zh": "可用域名"
     },
     "copyright": {
       "en": "Copyright",
@@ -778,6 +782,9 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Admin": {
+    "createShort": { "zh": "创建邮箱", "en": "Create" },
+    "more": { "zh": "更多", "en": "More" },
+    "navigation": { "zh": "管理导航", "en": "Admin navigation" },
     "domainHealth": { "zh": "域名健康", "en": "Domain health" },
     "about": {
       "en": "About",
@@ -912,7 +919,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "电报机器人"
     },
     "unknow": {
-      "en": "Mails with unknow receiver",
+      "en": "Unknown recipients",
       "zh": "无收件人邮件"
     },
     "user": {
@@ -1221,6 +1228,8 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.user.UserBar": {
+    "starReward": { "zh": "领取邮箱解限码", "en": "Get an address unlock code" },
+    "unlimited": { "zh": "邮箱数量已永久解限", "en": "Unlimited addresses" },
     "currentUser": {
       "en": "Current User",
       "zh": "当前用户"
@@ -1686,24 +1695,24 @@ export const MESSAGE_REGISTRY = {
       "zh": "生成邮箱"
     },
     "step1Desc": {
-      "en": "Log in and generate a temporary address in one click, or pick one you already have.",
-      "zh": "登录后一键生成临时邮箱地址，也可以从已有地址中选择。"
+      "en": "Create a temporary address or sign in to an existing inbox.",
+      "zh": "创建临时地址，或登录已有邮箱。"
     },
     "step2Title": {
       "en": "Paste it at sign-up",
-      "zh": "填到注册处"
+      "zh": "复制到注册页"
     },
     "step2Desc": {
       "en": "Copy the address into the website you are registering on.",
-      "zh": "把地址复制到要注册的网站，代替你的常用邮箱。"
+      "zh": "把临时地址填到网站的注册表单里。"
     },
     "step3Title": {
       "en": "Come back for the code",
-      "zh": "回这里收信"
+      "zh": "查收验证码"
     },
     "step3Desc": {
-      "en": "Verification emails arrive here in real time. Open one and copy the code.",
-      "zh": "验证码邮件实时到达本页，点开即可复制验证码。"
+      "en": "Open the email and click the detected code to copy it.",
+      "zh": "打开验证邮件，点一下验证码即可复制。"
     },
     "featuresTitle": {
       "en": "Why ShotMail",
@@ -1783,6 +1792,9 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.AddressBar": {
+    "headline": { "zh": "临时邮箱，", "en": "Temporary email," },
+    "highlight": { "zh": "随用随取", "en": "on demand" },
+    "intro": { "zh": "用独立地址注册网站、接收验证码，保护你的常用邮箱。", "en": "Use a separate inbox for sign-ups and verification codes. Keep your everyday address private." },
     "addressLabel": {
       "en": "Temporary email address",
       "zh": "临时邮箱地址"
@@ -1979,6 +1991,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Account": {
+    "search": { "zh": "搜索邮箱地址", "en": "Search address" },
+    "perPage": { "zh": "{value} / 页", "en": "{value} / page" },
+    "pageSize": { "zh": "每页条数", "en": "Page size" },
+    "sort": { "zh": "排序方式", "en": "Sort by" },
+    "reverseOrder": { "zh": "切换排序方向", "en": "Reverse sort order" },
     "expires_at": {
       "en": "Expires At",
       "zh": "过期时间"
@@ -2036,7 +2053,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "确定要删除这个邮箱吗？"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "mail_count": {
@@ -2092,7 +2109,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "重置密码"
     },
     "selectAll": {
-      "en": "Select All of This Page",
+      "en": "Select page",
       "zh": "全选本页"
     },
     "selectedItems": {
@@ -3074,6 +3091,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.UserSettings": {
+    "rewardSender": { "zh": "兑换码与验证邮件发件地址", "en": "Sender for unlock codes and verification mail" },
     "emailCheckRegex": {
       "en": "Email Check Regex (e.g. ^[^.]+{'@'}.+$ to disallow dots before {'@'})",
       "zh": "邮箱正则校验 (例如 ^[^.]+{'@'}.+$ 禁止{'@'}前面有.)"
@@ -3534,6 +3552,13 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Login": {
+    "loginTab": { "zh": "登录邮箱", "en": "Log in" },
+    "createTab": { "zh": "创建邮箱", "en": "Create" },
+    "passwordHint": { "zh": "输入邮箱密码", "en": "Enter your mailbox password" },
+    "credentialHint": { "zh": "粘贴创建邮箱时保存的凭据", "en": "Paste the credential saved when you created this address" },
+    "mailboxName": { "zh": "邮箱名称", "en": "Mailbox name" },
+    "randomHint": { "zh": "留空自动生成", "en": "Leave blank for a random name" },
+    "domain": { "zh": "收信域名", "en": "Receiving domain" },
     "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "expiresAt": {
       "en": "Expiration (Optional)",
@@ -3616,8 +3641,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "使用自定义子域名"
     },
     "generateName": {
-      "en": "Generate Fake Name",
-      "zh": "生成随机名字"
+      "en": "Random name",
+      "zh": "随机生成"
     },
     "getNewEmail": {
       "en": "Create Email Address",
@@ -3680,7 +3705,40 @@ export const MESSAGE_REGISTRY = {
       "zh": "启用后，创建出来的地址会自动挂在随机子域名下，建议仅用于收件。需要在基础域名 DNS 中配置通配 MX 记录，详见随机子域名文档。"
     }
   },
+  "views.StarReward": {
+    "title": { "zh": "永久解除邮箱数量上限", "en": "Unlock unlimited addresses" },
+    "active": { "zh": "邮箱数量已永久解限", "en": "Unlimited addresses activated" },
+    "scope": { "zh": "仅限当前账号，仍受 IP 限速保护。", "en": "Applies permanently to this account. IP rate limits still apply." },
+    "instructions": { "zh": "在 GitHub 为项目点 Star，再回到这里验证。兑换码将发送至登录邮箱。", "en": "Star the project on GitHub, then return here to verify your Star. We’ll email the code to your sign-in address." },
+    "recipient": { "zh": "登录邮箱", "en": "Sign-in email" },
+    "sent": { "zh": "兑换码已发送至", "en": "Code sent to" },
+    "expiry": { "zh": "请在 15 分钟内将邮件中的兑换码粘贴到下方。重新发码后，旧码失效。", "en": "Paste the code below within 15 minutes. A new code replaces the previous one." },
+    "signIn": { "zh": "登录后领取", "en": "Sign in to continue" },
+    "verify": { "zh": "验证 Star 并发码", "en": "Verify Star & email code" },
+    "resend": { "zh": "重新验证并发码", "en": "Verify & resend" },
+    "wait": { "zh": "{seconds} 秒后可重发", "en": "Resend in {seconds}s" },
+    "manage": { "zh": "管理我的邮箱", "en": "Manage my addresses" },
+    "login": { "zh": "请先登录领取兑换码的账号。", "en": "Sign in to the account that requested this code." },
+    "disabled": { "zh": "站点尚未开启 Star 验证。", "en": "Star verification is disabled on this site." },
+    "sender": { "zh": "站点尚未配置发件邮箱，请联系管理员。", "en": "Ask the site administrator to configure the verification sender." },
+    "email": { "zh": "登录邮箱格式无效，请联系管理员。", "en": "Your sign-in email is invalid. Contact the administrator." },
+    "state": { "zh": "授权链接已失效，请在当前页面重新验证。", "en": "This authorization link is invalid or expired. Verify again here." },
+    "cooldown": { "zh": "请检查登录邮箱，两次发码至少间隔 60 秒。", "en": "Check your inbox. Allow 60 seconds between requests." },
+    "github": { "zh": "暂时无法完成 GitHub 验证，请稍后重试。", "en": "GitHub verification failed. Please try again later." },
+    "notStarred": { "zh": "未检测到 Star。请确认已用当前 GitHub 账号为本项目点星，然后重新验证。", "en": "No Star found. Check that you starred the project with this GitHub account and try again." },
+    "claimed": { "zh": "该 GitHub 账号或登录邮箱已绑定其他兑换记录。", "en": "This GitHub account or sign-in email is already linked to another claim." },
+    "delivery": { "zh": "邮件发送失败，请稍后重试或联系管理员。", "en": "Delivery failed. Try again later or contact the administrator." },
+    "superseded": { "zh": "兑换码已更新，请使用最新邮件中的兑换码。", "en": "Use the code from your most recent email." },
+    "invalid": { "zh": "兑换码无效、已使用或已过期，请检查登录账号和最新邮件。", "en": "This code is invalid, used or expired. Check your account and latest email." },
+    "failed": { "zh": "请求失败，请稍后重试。", "en": "Request failed. Please try again later." },
+    "redirect": { "zh": "GitHub 回调地址与当前站点不符，请联系管理员。", "en": "The GitHub callback does not match this site. Contact the administrator." },
+    "cancelled": { "zh": "已取消 GitHub 授权，未发送兑换码。", "en": "GitHub authorization cancelled. No code was sent." }
+  },
   "views.Redeem": {
+    "otherBenefits": { "zh": "其他可兑换权益", "en": "Other benefits" },
+    "otherCodes": { "zh": "获取其他兑换码", "en": "Get other codes" },
+    "activate": { "zh": "确认永久解限", "en": "Activate unlimited addresses" },
+    "starDisabled": { "zh": "站点未开启邮箱解限兑换。", "en": "Address unlock codes are disabled on this site." },
     "noDomains": { "zh": "暂无可创建邮箱的域名，请稍后重试。", "en": "No domains are available for new addresses. Please try again later." },
     "address": {
       "en": "Email address",

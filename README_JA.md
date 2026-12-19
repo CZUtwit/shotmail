@@ -57,6 +57,28 @@ ShotMail は Cloudflare 上で自分で運用できるオープンソースの�
 
 ## 変更履歴
 
+**v1.3.0** ではアカウント専用の引き換えコードを追加しました。機能が有効なサイトでは、GitHub の Star を読み取り専用で確認し、ログイン中のメールアドレスにのみコードを送信します。15 分以内に引き換えると、そのアカウントのアドレス数の上限が恒久的に解除されます。IP ごとの作成頻度、ドメイン制限、CAPTCHA、送受信のルールは引き続き適用されます。
+
+初期設定では無効です。データベースを `v0.0.12` に移行し、[設定手順と GitHub ポリシーに関する注意点](vitepress-docs/docs/en/guide/feature/redeem-code.md)をご確認ください。[PC 画面](assets/v1.3.0/redeem.png) · [スマートフォン画面](assets/v1.3.0/redeem-mobile.png) · [変更履歴](CHANGELOG_EN.md#main)
+
+PC では管理メニューをサイドバーにまとめ、メール一覧と本文を並べて表示します。スマートフォンでは各アドレスをカードで表示し、受信トレイや送信済みメールを直接開けます。並べ替えや一括操作も利用できます。
+
+<p align="center">
+  <a href="assets/v1.3.0/admin.png"><img src="assets/v1.3.0/admin.png" width="74%" alt="PC 版のメールボックス管理画面（中国語）"></a>
+  <a href="assets/v1.3.0/admin-mobile.png"><img src="assets/v1.3.0/admin-mobile.png" width="23%" alt="スマートフォン版のアドレスカード（中国語）"></a>
+</p>
+
+[PC の閲覧画面](assets/v1.3.0/reader.png) · [スマートフォンの閲覧画面](assets/v1.3.0/reader-mobile.png) · [ドメイン監視](assets/v1.3.0/domain-health.png) · [スマートフォンのドメイン監視](assets/v1.3.0/domain-health-mobile.png)
+
+**v1.2.0** ではログインとアドレス作成の画面を一新しました。受信トレイの表示中のページを送信者・件名・本文で絞り込めます。スマートフォンでも複数のメールを選択してダウンロードや削除ができます。[変更履歴](CHANGELOG_EN.md#main)
+
+<p align="center">
+  <a href="assets/v1.2.0/home.png"><img src="assets/v1.2.0/home.png" width="76%" alt="中国語版のホーム画面"></a>
+  <a href="assets/v1.2.0/mobile.png"><img src="assets/v1.2.0/mobile.png" width="20%" alt="スマートフォンの受信トレイ"></a>
+</p>
+
+[PC の閲覧画面](assets/v1.2.0/inbox.png) · [スマートフォンの複数選択](assets/v1.2.0/select.png)
+
 **v1.1.0** では [ドメイン監視と不正利用対策](vitepress-docs/docs/en/guide/feature/domain-health.md) を追加しました。MX を定期的に確認し、2 回連続で異常を検出すると新規発行を自動停止できます。障害と復旧を Telegram で通知します。既存のアドレスは引き続き受信できます。[変更履歴](CHANGELOG_EN.md#main)
 
 ## ライブデモ
@@ -126,6 +148,7 @@ ShotMail は Cloudflare 上で自分で運用できるオープンソースの�
 
 ### ユーザー管理
 
+- [x] GitHub の Star を読み取り専用で確認し、ログイン用メールアドレスに専用コードを送信。ユーザー画面に上限解除の状態を表示
 - [x] `credentials` を使用して、以前利用したメールボックスへ再ログインできます
 - [x] 完全なユーザー登録・ログイン機能を備えています。メールアドレスを紐付けると、そのアドレスのメール JWT 資格情報を自動取得し、複数のメールボックスを切り替えられます
 - [x] `OAuth2` によるサードパーティログイン（Github、Authentik など）に対応します

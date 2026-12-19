@@ -71,13 +71,17 @@ const apiFetch = async (path, options = {}) => {
             showAuth.value = true;
         }
         if (response.status >= 300) {
-            throw new Error(`[${response.status}]: ${response.data?.message || response.data}`);
+            throw Object.assign(new Error(`[${response.status}]: ${response.data?.message || response.data}`), {
+                reason: response.data?.error,
+            });
         }
         const data = response.data;
         return data;
     } catch (error) {
         if (error.response) {
-            throw new Error(`Code ${error.response.status}: ${error.response.data?.message || error.response.data}`);
+            throw Object.assign(new Error(`Code ${error.response.status}: ${error.response.data?.message || error.response.data}`), {
+                reason: error.response.data?.error,
+            });
         }
         throw error;
     } finally {
@@ -127,6 +131,7 @@ const getOpenSettings = async (message, notification) => {
             addressPasswordLoginOnly: res["addressPasswordLoginOnly"] === true,
             enableAgentEmailInfo: res["enableAgentEmailInfo"] || false,
             enableRedeemCode: res["enableRedeemCode"] || false,
+            enableStarReward: res.enableStarReward === true,
             redeemCodeUrl: res["redeemCodeUrl"] || "",
             smtpImapProxyConfig: res["smtpImapProxyConfig"] || openSettings.value.smtpImapProxyConfig,
             statusUrl: res["statusUrl"] || "",

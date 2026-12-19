@@ -7,15 +7,10 @@
 :root {
   --nb-page-gutter: clamp(12px, 2vw, 28px);
   --nb-mobile-gutter: 12px;
-  /* One control height. The px value mirrors the Naive common heights
-     in App.vue themeOverrides (every size variant is 40px); CSS rules
-     that size controls directly (tabs, query bars, icon buttons)
-     reference these tokens so everything stays level. -sm is only used
-     inside dense data tables. */
-  --nb-control-height: 40px;
-  --nb-control-height-sm: 32px;
+  --nb-control-height: 44px;
+  --nb-control-height-sm: var(--nb-control-height);
   --nb-control-height-lg: var(--nb-control-height);
-  --nb-control-min-height: 40px;
+  --nb-control-min-height: var(--nb-control-height);
   --nb-gap: 12px;
 }
 
@@ -71,7 +66,7 @@ body {
 #app .n-card,
 #app .n-card-header,
 #app .n-card-header__main,
-#app .n-card__content,
+#app .n-card-content,
 #app .n-alert,
 #app .n-form,
 #app .n-form-item,
@@ -125,11 +120,6 @@ body {
   row-gap: 8px;
 }
 
-/* Button heights come from the unified control-height scale in
-   App.vue themeOverrides (tiny 26 / small 32 / medium 40 / large 46),
-   so no blanket min-height floor here: it used to flatten the size
-   variants to one height while their fonts and paddings differed. */
-
 html.nb-light #app .n-button--text-type {
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -146,10 +136,6 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
 @media (max-width: 1024px) {
   :root {
     --nb-page-gutter: 16px;
-  }
-
-  #app .n-page-header {
-    gap: 8px;
   }
 
   #app .n-card {
@@ -206,26 +192,7 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
     overflow-x: clip;
   }
 
-  #app .n-page-header {
-    align-items: center;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-  }
-
-  #app .n-page-header__main,
-  #app .n-page-header__title,
-  #app .n-page-header__extra {
-    min-width: 0;
-  }
-
-  #app .n-page-header__title h3 {
-    max-width: min(58vw, 320px);
-    margin: 0;
-    font-size: clamp(16px, 4.8vw, 20px);
-    line-height: 1.25;
-  }
-
-  #app .n-card > .n-card__content {
+  #app .n-card > .n-card-content {
     padding: 14px !important;
   }
 
@@ -243,12 +210,12 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
     min-width: 0;
   }
 
-  #app .n-button:not(.n-button--text-type) {
+  #app .n-button:not(.n-button--text-type, .n-input .n-button) {
     min-height: var(--nb-control-min-height);
     padding-inline: 12px;
   }
 
-  #app .n-button--icon-only:not(.n-button--text-type) {
+  #app .n-button--icon-only:not(.n-button--text-type, .n-input .n-button) {
     width: var(--nb-control-min-height);
     min-width: var(--nb-control-min-height);
     padding-inline: 0;
@@ -294,43 +261,15 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
     max-width: 100%;
   }
 
-  #app .mail-mobile-reader {
+  .mail-mobile-reader {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  html.nb-light .mobile-menu-utility-button {
-    min-height: var(--nb-control-min-height);
-    border: 3px solid var(--nb-line, #111);
-    border-radius: 12px;
-    background: var(--nb-surface, #fff);
-    box-shadow: var(--nb-shadow-sm);
-    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
-  }
-
-  html.nb-light .mobile-menu-utility-button:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
-    background: var(--nb-soft-yellow, #ffe97a);
   }
 }
 
 @media (max-width: 420px) {
-  #app .n-card > .n-card__content {
+  #app .n-card > .n-card-content {
     padding: 12px !important;
-  }
-
-  #app .n-page-header {
-    padding-inline: 10px;
-  }
-
-  #app .n-page-header__title h3 {
-    max-width: calc(100vw - 128px);
-    font-size: 16px;
-  }
-
-  #app .mobile-menu-actions {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -352,11 +291,6 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
  * Layout fixes. Selectors are not scoped to #app where the element can also
  * appear inside a modal (modals are teleported to document.body).
  * ------------------------------------------------------------------------- */
-
-/* n-layout clips overflow, which cut off the right/bottom hard shadows. */
-#app .app-content-space .n-layout > .n-layout-scroll-container {
-  padding: 0 6px 6px 0;
-}
 
 /* Second-level (segment) tabs: two clear buttons instead of the sliding pill. */
 html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-rail {
@@ -408,15 +342,13 @@ html.nb-light .n-tabs.n-tabs--segment-type > .n-tabs-nav .n-tabs-tab:focus-visib
   outline-offset: 2px;
 }
 
-/* Search rows: field and button share the control height. Inputs,
-   selects and buttons all derive 40px from the theme scale, and the
-   stretch alignment keeps the row flush. */
+/* Separated search controls keep all four rounded corners. */
 html.nb-light .query-bar.n-input-group {
   display: flex;
   align-items: stretch;
   gap: 12px;
   width: 100%;
-  max-width: 640px;
+  max-width: 100%;
 }
 
 html.nb-light .query-bar.n-input-group > .n-input,
@@ -427,7 +359,8 @@ html.nb-light .query-bar.n-input-group > .n-select {
   margin: 0 !important;
 }
 
-html.nb-light .query-bar.n-input-group > .n-button {
+html.nb-light #app .query-bar.n-input-group > .n-button {
+  min-width: clamp(72px, 10vw, 96px);
   flex: 0 0 auto;
   height: var(--nb-control-height);
   margin: 0 !important;
@@ -435,6 +368,7 @@ html.nb-light .query-bar.n-input-group > .n-button {
 }
 
 /* Naive squares off inner corners in input groups; these rows have gaps. */
+html.nb-light .query-bar.n-input-group > .n-input,
 html.nb-light .query-bar.n-input-group > .n-select .n-base-selection,
 html.nb-light .address-compose.n-input-group > .n-select .n-base-selection {
   border-radius: 12px !important;
@@ -474,26 +408,6 @@ html.nb-light .n-input-group-label > .n-input-group-label__border {
   }
 }
 
-/* Mail lists read as one framed block. */
-html.nb-light .mail-list-scroll > .n-list {
-  overflow: hidden;
-  border: 3px solid var(--nb-line);
-  border-radius: 14px;
-}
-
-html.nb-light .mail-list-scroll > .n-list:empty {
-  display: none;
-}
-
-/* Quieter footer separator. */
-html.nb-light #app .footer-divider.n-divider {
-  border-top: 2px solid var(--nb-divider) !important;
-}
-
-html.nb-light #app .footer-divider .n-divider__line {
-  background: transparent;
-}
-
 html.nb-light .n-data-table .n-data-table-tr:hover > .n-data-table-td {
   background-color: var(--nb-surface-2) !important;
 }
@@ -513,50 +427,5 @@ html.nb-light .n-data-table .n-data-table-tr:hover > .n-data-table-td {
   html.nb-light .n-pagination .n-pagination-item {
     min-width: var(--nb-control-min-height);
     height: var(--nb-control-min-height);
-  }
-}
-
-/* ---------------------------------------------------------------------------
- * Unified controls and compact, level layout (presentation only).
- * Desktop: every button / input / select / pagination item is 40px.
- * Touch (<768px): all of them are 44px. Data tables stay 32px so rows
- * remain compact. Naive writes --n-height inline on each control, so the
- * stylesheet needs !important to win.
- * ------------------------------------------------------------------------- */
-
-/* Dense tables: smaller action buttons so rows stay compact. */
-html.nb-light .n-data-table .n-button:not(.n-button--text-type) {
-  --n-height: var(--nb-control-height-sm) !important;
-  --n-padding: 0 10px !important;
-  height: var(--nb-control-height-sm) !important;
-  min-height: var(--nb-control-height-sm) !important;
-}
-
-html.nb-light .n-data-table .n-button--icon-only:not(.n-button--text-type) {
-  width: var(--nb-control-height-sm) !important;
-  min-width: var(--nb-control-height-sm) !important;
-}
-
-@media (max-width: 767px) {
-  /* Touch targets: buttons, fields and selects share the 44px height. */
-  html.nb-light #app .n-button:not(.n-button--text-type),
-  html.nb-light #app .n-input:not(.n-input--textarea),
-  html.nb-light #app .n-base-selection,
-  html.nb-light .n-modal .n-button:not(.n-button--text-type),
-  html.nb-light .n-drawer .n-button:not(.n-button--text-type) {
-    --n-height: var(--nb-control-min-height) !important;
-  }
-
-  /* tables keep their compact buttons on touch screens too (the #app
-     prefix is needed to outrank the 44px rule above) */
-  html.nb-light #app .n-data-table .n-button:not(.n-button--text-type) {
-    --n-height: var(--nb-control-height-sm) !important;
-    min-height: var(--nb-control-height-sm) !important;
-    padding-inline: 10px;
-  }
-
-  html.nb-light #app .n-data-table .n-button--icon-only:not(.n-button--text-type) {
-    width: var(--nb-control-height-sm) !important;
-    min-width: var(--nb-control-height-sm) !important;
   }
 }

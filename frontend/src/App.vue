@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, watchEffect } from 'vue'
 import { useHead } from '@unhead/vue'
-import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
 import { useIsMobile } from './utils/composables'
@@ -20,8 +19,7 @@ const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
 // Light-only site: no dark theme is applied, the light neo-brutalist
 // overrides below always win.
-// Neo-brutalist light theme: palette only (colors / radii). The heavy
-// lifting (3px borders, hard shadows) lives in styles/neo-brutalist.css.
+// Shared color and size defaults for Naive UI controls.
 // Type colors are darkened variants so Naive's own tinted text stays
 // readable; the bright accent fills are painted by the CSS file.
 const neoBrutalistThemeOverrides = {
@@ -53,18 +51,12 @@ const neoBrutalistThemeOverrides = {
     textColor3: '#5f666d',
     placeholderColor: '#6b7280',
     fontWeightStrong: '700',
-    // Unified control-height scale (mirrors --nb-control-height* in
-    // styles/responsive.css): every control derives its height from
-    // these, so buttons, inputs, selects and tabs stay level.
-    // One height for every size variant: the size="tiny|small|large"
-    // props scattered across the pages no longer produce differently
-    // tall buttons / inputs / selects next to each other. Dense data
-    // tables are compacted separately in styles/responsive.css.
-    heightTiny: '40px',
-    heightSmall: '40px',
-    heightMedium: '40px',
-    heightLarge: '40px',
-    heightHuge: '40px',
+    // Matches the 44px target used by custom controls in responsive.css.
+    heightTiny: '44px',
+    heightSmall: '44px',
+    heightMedium: '44px',
+    heightLarge: '44px',
+    heightHuge: '44px',
   },
   Button: {
     borderRadiusTiny: '12px',
@@ -109,12 +101,7 @@ const neoBrutalistThemeOverrides = {
 }
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isMobile = useIsMobile()
-const route = useRoute()
-// Keep reading pages at a comfortable width; admin tables and users who
-// turned side margins off still get the full width.
-const containMain = computed(() => useSideMargin.value && !route.path.includes('admin'))
-const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
-const showAd = computed(() => !isMobile.value && adClient && adSlot);
+const showAd = computed(() => !isMobile.value && adClient && adSlot && useSideMargin.value)
 const gridMaxCols = computed(() => showAd.value ? 8 : 12);
 
 watchEffect(() => {
@@ -188,24 +175,20 @@ onMounted(async () => {
       <n-notification-provider container-style="margin-top: 60px;">
         <n-message-provider container-style="margin-top: 20px;">
           <n-grid class="app-shell-grid" x-gap="12" :cols="gridMaxCols">
-            <n-gi v-if="showSideMargin" span="1">
+            <n-gi v-if="showAd" span="1">
               <div class="side" v-if="showAd">
                 <ins class="adsbygoogle" style="display:block" :data-ad-client="adClient" :data-ad-slot="adSlot"
                   data-ad-format="auto" data-full-width-responsive="true"></ins>
               </div>
             </n-gi>
-            <n-gi :span="!showSideMargin ? gridMaxCols : (gridMaxCols - 2)">
-              <div class="main app-main" :class="{ 'app-main--contained': containMain }">
-                <n-space class="app-content-space" vertical>
-                  <n-layout>
-                    <Header />
-                    <router-view></router-view>
-                  </n-layout>
-                  <Footer />
-                </n-space>
+            <n-gi :span="showAd ? gridMaxCols - 2 : gridMaxCols">
+              <div class="app-main" :class="{ 'app-wide': !useSideMargin }">
+                <Header />
+                <router-view />
+                <Footer />
               </div>
             </n-gi>
-            <n-gi v-if="showSideMargin" span="1">
+            <n-gi v-if="showAd" span="1">
               <div class="side" v-if="showAd">
                 <ins class="adsbygoogle" style="display:block" :data-ad-client="adClient" :data-ad-slot="adSlot"
                   data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -263,44 +246,23 @@ onMounted(async () => {
 }
 
 .app-main {
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.55vw, 24px);
   width: 100%;
   min-width: 0;
-  max-width: 1680px;
+  max-width: 1536px;
   min-height: 100vh;
   min-height: 100svh;
-  height: auto;
   margin-inline: auto;
-  text-align: initial;
+  padding: max(16px, env(safe-area-inset-top)) max(var(--nb-page-gutter), env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(var(--nb-page-gutter), env(safe-area-inset-left));
 }
 
-.app-content-space {
-  min-width: 0;
-  min-height: 100vh;
-  min-height: 100svh;
-  height: auto;
-}
-
-.app-content-space :deep(.n-space-item) {
-  min-width: 0;
-}
-
-/* Pin the footer (last item) to the bottom of the viewport-height
-   column so short pages no longer leave blank background below it. */
-.app-content-space :deep(> div:last-child) {
-  margin-top: auto;
-}
-
-.app-main--contained {
-  max-width: 1200px;
-}
-
+.app-main > :deep(*) { min-width: 0; }
+.app-wide { max-width: 1740px; }
+.app-main > :deep(.nb-footer) { margin-top: auto; }
 @media (max-width: 767px) {
-  .app-main {
-    padding-top: env(safe-area-inset-top);
-    padding-left: max(12px, env(safe-area-inset-left));
-    /* 6px more comes from the layout's shadow room */
-    padding-right: max(6px, env(safe-area-inset-right));
-  }
+  .app-main { gap: 14px; padding-top: max(12px, env(safe-area-inset-top)); }
 }
 </style>

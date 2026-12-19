@@ -38,6 +38,7 @@ const messages: LocaleMessages = {
     UserNotFoundMsg: "User not found",
     UserAlreadyExistsMsg: "User already exists, please login",
     FailedToRegisterMsg: "Failed to register",
+    RegistrationMailDisabledMsg: "Registration email verification is disabled",
     UserRegistrationDisabledMsg: "User registration is disabled, please contact the administrator",
     UserMailDomainMustInMsg: "User mail domain must be in this list",
     UserEmailNotMatchRegexMsg: "Email address format does not match the required pattern",

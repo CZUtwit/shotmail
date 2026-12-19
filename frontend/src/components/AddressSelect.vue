@@ -227,7 +227,8 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
             class="address-select" />
         <slot name="actions" />
         <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
+            <template #icon><n-icon :component="Copy" /></template>
+            {{ t('copy') }}
         </n-button>
     </n-flex>
 </template>
@@ -249,7 +250,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
     min-width: 0;
 }
 
-/* Preview frame: cream mono capsule with a green presence dot. */
+/* Keep the full width available for long addresses. */
 .address-select :deep(.n-base-selection) {
     background: var(--nb-cream, #fff6db) !important;
     border-radius: 999px;
@@ -272,20 +273,8 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
     font-weight: 700;
 }
 
-.address-select :deep(.n-base-selection-label)::before {
-    content: '';
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #22c55e;
-    border: 2px solid var(--nb-line, #111111);
-    margin-right: 8px;
-    vertical-align: middle;
-    flex: 0 0 auto;
-}
-
 .address-copy {
+    min-height: 44px;
     flex: 0 0 auto;
     white-space: nowrap;
 }

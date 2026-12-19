@@ -8,6 +8,33 @@
 
 ## main
 
+### v1.3.0
+
+- style: |Responsive layout| Aligned the home page, admin console and footer. Primary controls and fields are 44 px tall, and related actions share a width. The light cream theme uses fewer shadows. The footer retains copyright and essential links.
+- style: |Admin console| Added desktop sidebar navigation, evenly sized tabs and a shared grid for domain health and limits. Narrow layouts offer collapsible navigation and mailbox cards with sorting, selection, page size and shortcuts to Inbox and Sent.
+- fix: |Mail| Aligned the independently scrolling list and reader and removed the repeated domain list. Fixed links to Sent, Enter to search and handling of addresses containing `+` or other reserved characters.
+- test: |Layout| Added browser tests for alignment, control sizes, mobile sorting and selection, long messages and Sent searches. Updated admin and reader screenshots in the Chinese, English and Japanese READMEs.
+- test: |UI checks| The production build, 133 frontend unit tests and 63 Chromium tests passed. With sample data, the home page, mailbox manager, mail and domain health views showed no horizontal page overflow at 21 viewport widths from 320 to 2048 px.
+- feat: |Unlock codes| The Worker checks the signed-in user's GitHub Star for `CZUtwit/shotmail` with read-only requests. Only a successful check triggers email delivery to the current sign-in address. Each GitHub ID can be associated with one account at a time.
+- feat: |Account limits| Redemption permanently removes default and role-specific address count limits for creation where enforced, random creation, binding and incoming transfers. Existing roles, IP limits, CAPTCHA, domain and mail rules still apply. Disabling issuance preserves redeemed grants.
+- feat: |Security| Added PKCE and single-use OAuth state valid for 10 minutes. Account-bound codes expire in 15 minutes and can be used once. Resends require a 60-second interval. D1 stores only hashes of state and codes. Messages skip Sent, and failed sends invalidate the code.
+- fix: |Mail settings| Allow a validated sender for unlock codes while registration verification is off. The registration code endpoint stops sending when registration or verification is disabled.
+- style: |Redemption page| Added a claim link and activation badge in the user center. The yellow and black layout keeps one code input across mobile and desktop, restores the language after authorization, and shows a resend countdown and errors.
+- feat: |Database| Added `star_rewards`. Migrate to `v0.0.12` after upgrading. The feature defaults to off and requires a verification sender, `ENABLE_REDEEM_CODE`, `ENABLE_STAR_REWARD` and a dedicated GitHub OAuth App.
+- docs: |Project overview| Updated the Chinese, English and Japanese READMEs, desktop and mobile screenshots, and bilingual setup and API guides. Added a GitHub policy notice.
+- test: |Redemption| Simulated GitHub and mail delivery to cover missing Stars, cancellation, replay, account isolation, expiry, replacement codes, delivery failures and concurrent redemption. Rechecked existing redemption flows, account permissions and IP limits.
+- test: |Results| Passed 241 project unit tests, 133 frontend unit tests, 74 API tests and 10 Chromium tests. Frontend and docs builds, the Worker dry run and ESLint passed. Worker `tsc --noEmit` still reports the same 22 errors as v1.1.0. GitHub authorization and mail delivery were simulated locally. The feature remains disabled in production.
+
+### v1.2.0
+
+- style: |Home| Keep ShotMail’s yellow accents, black outlines and offset shadows. Add a lightning envelope illustration and reorganize sign-in, address creation and redemption. Show the three-step guide, features and FAQ only outside the inbox.
+- feat: |Inbox| Filter the current page by sender, subject or body and show the match count. On phones, tap the magnifier to filter or select messages to download a ZIP or confirm deletion. Show the attachment count above the message and group reply, forward and delete below it.
+- fix: |Layout| Keep mailbox tabs clear of refresh controls on small screens. Prevent the mobile reader from opening during selection or when the desktop view narrows. Preserve saved split widths and preview lengths. Pause automatic refresh during selection, filtering and browsing older pages.
+- fix: |Address creation| Generate random names in the browser using site settings without fetching an external script. Add form labels, autofill hints and keyboard focus styles.
+- test: |Frontend| Cover Chinese and English entry forms, narrow layouts, filtering, selection, ZIP downloads, deletion confirmation, keyboard navigation and saved preferences. Update visual assertions for the light yellow selection, colored buttons and default two-line previews.
+- test: |Verification| Passed 133 frontend unit tests, 241 project unit tests, 19 mailbox API tests and 35 Chromium tests. The frontend build, Worker dry run and docs build passed. The standalone Worker `tsc --noEmit` check reports the same 22 errors as v1.1.0.
+- docs: |Project overview| Update the Chinese, English and Japanese READMEs and both documentation introductions. Include screenshots of the home page, reader and mobile selection. The API and database schema are unchanged.
+
 ### v1.1.0
 
 - feat: |Domain health| Admins can check MX manually or on a schedule and review retained mail from the last 24 hours. Optional automatic pauses require two negative checks. Recovery clears automatic pauses, manual pauses take priority and existing inboxes still receive mail. Optional Telegram alerts report transitions.

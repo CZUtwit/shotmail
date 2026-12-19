@@ -5,6 +5,7 @@ import { getJsonSetting, saveSetting, checkUserPassword, getDomains, getUserRole
 import { UserSettings, GeoData, UserInfo, RoleAddressConfig } from "../models";
 import { handleListQuery } from '../common'
 import UserBindAddressModule from '../user_api/bind_address';
+import { starConfig } from '../user_api/github_star';
 import i18n from '../i18n';
 
 export default {
@@ -23,7 +24,7 @@ export default {
         if (settings.enableMailVerify && !settings.verifyMailSender) {
             return c.text(msgs.VerifyMailSenderNotSetMsg, 400)
         }
-        if (settings.enableMailVerify && settings.verifyMailSender) {
+        if (settings.verifyMailSender && (settings.enableMailVerify || starConfig(c.env))) {
             const mailDomain = getMailDomain(settings.verifyMailSender);
             const domains = getDomains(c);
             if (!includesDomain(domains, mailDomain)) {

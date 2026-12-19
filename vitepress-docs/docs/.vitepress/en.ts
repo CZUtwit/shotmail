@@ -74,7 +74,7 @@ function nav(): DefaultTheme.NavItem[] {
             link: '/en/reference',
         },
         {
-            text: process.env.TAG_NAME || 'v1.1.0',
+            text: process.env.TAG_NAME || 'v1.3.0',
             items: [
                 {
                     text: 'CHANGELOG',

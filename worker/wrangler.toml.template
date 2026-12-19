@@ -83,6 +83,11 @@ ENABLE_USER_CREATE_EMAIL = true
 ENABLE_USER_DELETE_EMAIL = true
 # Enable the redemption code page and APIs
 # ENABLE_REDEEM_CODE = true
+# Optional Star verification. Configure the verification sender in User settings.
+# ENABLE_STAR_REWARD = true
+# STAR_GITHUB_CLIENT_ID = "your-oauth-app-client-id"
+# STAR_GITHUB_REDIRECT_URI = "https://mail.example.com/redeem"
+# Set STAR_GITHUB_CLIENT_SECRET via wrangler secret put, never in the frontend.
 # Optional external link for obtaining redemption codes
 # REDEEM_CODE_URL = "https://example.com/redeem-codes"
 # Track read and unread mail. Run the database migration before enabling.

@@ -86,7 +86,8 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 }
 
 .mail-summary-subject {
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 22px;
   margin-top: 4px;
 }
 

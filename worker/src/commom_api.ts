@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 
+import { starConfig } from './user_api/github_star';
 import { getPausedDomains } from './domain_health';
 import utils from './utils';
 import { CONSTANTS } from './constants';
@@ -60,6 +61,7 @@ api.get('/open_api/settings', async (c) => {
         "addressPasswordLoginOnly": utils.getBooleanValue(c.env.ENABLE_ADDRESS_PASSWORD)
             && utils.getBooleanValue(c.env.ADDRESS_PASSWORD_LOGIN_ONLY),
         "enableAgentEmailInfo": utils.getBooleanValue(c.env.ENABLE_AGENT_EMAIL_INFO),
+        "enableStarReward": Boolean(starConfig(c.env)),
         "enableRedeemCode": utils.getBooleanValue(c.env.ENABLE_REDEEM_CODE),
         "redeemCodeUrl": utils.getStringValue(c.env.REDEEM_CODE_URL),
         "smtpImapProxyConfig": {

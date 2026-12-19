@@ -5,7 +5,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 
-const { loading } = useGlobalState()
+const { loading, openSettings } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.UserSettings')
@@ -74,9 +74,13 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="userSettings.enableMailVerify" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-input v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
+                        <n-input v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify && !openSettings.enableStarReward"
                             style="width: 80%;" :placeholder="t('verifyMailSender')" />
                     </n-input-group>
+                </n-form-item-row>
+                <n-form-item-row v-if="openSettings.enableStarReward" :label="t('rewardSender')">
+                    <n-input v-model:value="userSettings.verifyMailSender" data-testid="reward-sender"
+                        :placeholder="t('verifyMailSender')" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailAllowList')">
                     <n-input-group>

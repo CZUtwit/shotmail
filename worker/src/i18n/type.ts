@@ -36,6 +36,7 @@ export type LocaleMessages = {
     UserNotFoundMsg: string
     UserAlreadyExistsMsg: string
     FailedToRegisterMsg: string
+    RegistrationMailDisabledMsg: string
     UserRegistrationDisabledMsg: string
     UserMailDomainMustInMsg: string
     UserEmailNotMatchRegexMsg: string

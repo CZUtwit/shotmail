@@ -7,7 +7,7 @@ async function openAdminCreate(page: Page, baseUrl: string) {
     sessionStorage.setItem('adminTab', 'account');
   });
   await page.goto(`${baseUrl}/en/admin`);
-  await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+  await page.locator('.section-tabs').getByRole('button', { name: 'Create Email Address', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Single creation', exact: true })).toBeChecked();
 }
 
@@ -31,7 +31,9 @@ test.describe('Address Expiration UI', () => {
     );
     await page.goto(`${FRONTEND_URL_ENV_OFF}/en/`);
     expect((await (await homeSettingsPromise).json()).enableAddressExpiry).toBe(false);
-    await page.locator('.n-tabs-tab').getByText('Create Email Address', { exact: true }).click();
+    const form = page.locator('.entry-form');
+    await form.getByRole('button', { name: 'Create Email Address', exact: true }).click();
+    await expect(form.locator('.address-compose')).toBeVisible();
     await expect(page.getByText('Expiration (Optional)', { exact: true })).toHaveCount(0);
   });
 

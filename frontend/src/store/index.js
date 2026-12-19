@@ -56,6 +56,7 @@ export const useGlobalState = createGlobalState(
             addressPasswordLoginOnly: false,
             enableAgentEmailInfo: false,
             enableRedeemCode: false,
+            enableStarReward: false,
             redeemCodeUrl: '',
             smtpImapProxyConfig: {
                 smtp: {
@@ -102,13 +103,7 @@ export const useGlobalState = createGlobalState(
         const adminTab = useSessionStorage('adminTab', "account");
         const adminMailTabAddress = ref("");
         const adminSendBoxTabAddress = ref("");
-        // Preview alignment: split default 32%, list preview 2 lines.
-        // Drop stored values equal to the old defaults so existing users
-        // pick up the new ones; deliberate custom values are kept.
-        try {
-            if (localStorage.getItem('mailboxSplitSize') === '0.25') localStorage.removeItem('mailboxSplitSize')
-            if (localStorage.getItem('mailListPreviewLineClamp') === '1') localStorage.removeItem('mailListPreviewLineClamp')
-        } catch { /* storage unavailable */ }
+        // Apply defaults only when the user has no saved layout.
         const mailboxSplitSize = useStorage('mailboxSplitSize', 0.32);
         const mailListView = useStorage('mailListView', false);
         const mailListPreviewLineClamp = useStorage('mailListPreviewLineClamp', 2);
@@ -139,6 +134,7 @@ export const useGlobalState = createGlobalState(
             user_email: '',
             /** @type {number} */
             user_id: 0,
+            unlimited_addresses: false,
             /** @type {boolean} */
             is_admin: false,
             /** @type {string | null} */

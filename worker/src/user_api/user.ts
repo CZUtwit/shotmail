@@ -19,6 +19,10 @@ export default {
         }
         const value = await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY);
         const settings = new UserSettings(value)
+        // The same sender may be configured solely for account-bound unlock codes.
+        if (!settings.enable || !settings.enableMailVerify) {
+            return c.text(msgs.RegistrationMailDisabledMsg, 403)
+        }
         // check mail domain allow list
         const mailDomain = getMailDomain(email);
         if (settings.enableMailAllowList

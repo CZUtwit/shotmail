@@ -21,6 +21,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 - **管理域名** — 检查 MX，暂停异常域名的新地址分配，按 IP 限制创建频率，按邮箱控制收信量和容量。
 - **管理多个邮箱** — 登录后可一键生成并绑定随机地址，也可为邮箱设置独立密码。
+- **兑换权益** — 可用兑换码获取角色、发信额度或专属邮箱。可选的账号解限码只解除邮箱数量上限，保留 IP 限速。
 - **复制验证码** — 本地规则在 Worker 中识别验证码，无需调用 AI 模型。可选 Workers AI 提取认证链接。
 - **设置有效期** — 启用 `ENABLE_ADDRESS_EXPIRY` 后，可为地址指定期限。到期立即拒收，定时任务分批清理。
 - **接收通知** — 通过 Telegram 或 Webhook 接收邮件提醒。独立通告机器人支持订阅、群组发布和入群验证。
@@ -35,6 +36,28 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 </a>
 
 ## 更新日志
+
+**v1.3.0** · 新增绑定登录账号的邮箱解限码。站点启用后，可在用户中心授权验证 GitHub Star，验证通过后兑换码只发到当前登录邮箱。15 分钟内兑换即可永久解除该账号的邮箱数量上限。IP 防刷、域名限制、验证码和收发信规则继续生效。
+
+该功能默认关闭。升级时请先迁移数据库至 `v0.0.12`，并阅读[配置指南和 GitHub 政策提示](vitepress-docs/docs/zh/guide/feature/redeem-code.md)。[桌面兑换页](assets/v1.3.0/redeem.png) · [手机兑换页](assets/v1.3.0/redeem-mobile.png) · [开发日志](CHANGELOG.md#main)
+
+管理后台沿用浅黄底和黑色文字。电脑端用侧栏切换功能，邮件列表和阅读区并排显示。手机端把每个邮箱排成一张卡片，可直接查看收件箱、发件箱或批量管理邮箱。
+
+<p align="center">
+  <a href="assets/v1.3.0/admin.png"><img src="assets/v1.3.0/admin.png" width="74%" alt="桌面端邮箱管理"></a>
+  <a href="assets/v1.3.0/admin-mobile.png"><img src="assets/v1.3.0/admin-mobile.png" width="23%" alt="手机端邮箱卡片"></a>
+</p>
+
+[邮件阅读](assets/v1.3.0/reader.png) · [手机阅读](assets/v1.3.0/reader-mobile.png) · [域名健康](assets/v1.3.0/domain-health.png) · [手机端域名健康](assets/v1.3.0/domain-health-mobile.png)
+
+**v1.2.0** · 首页重新排列登录和创建入口，手机端支持多选下载和删除。收件箱可按发件人、主题或正文筛选当前页，阅读时可直接看到附件数量。[开发日志](CHANGELOG.md#main)
+
+<p align="center">
+  <a href="assets/v1.2.0/home.png"><img src="assets/v1.2.0/home.png" width="76%" alt="闪邮箱首页"></a>
+  <a href="assets/v1.2.0/mobile.png"><img src="assets/v1.2.0/mobile.png" width="20%" alt="手机收件箱"></a>
+</p>
+
+[桌面阅读页](assets/v1.2.0/inbox.png) · [手机多选](assets/v1.2.0/select.png)
 
 **v1.1.0** · 新增 [域名健康与防滥用](vitepress-docs/docs/zh/guide/feature/domain-health.md)。管理员可定时检查 MX，连续两次异常后自动暂停创建，恢复时通过 Telegram 接收通知。已有邮箱仍可收信。详见 [开发日志](CHANGELOG.md#main)。
 
@@ -105,6 +128,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ### 用户管理
 
+- [x] 账号专属解限码，支持 GitHub Star 只读验证和登录邮箱收码，用户中心显示永久解限状态
 - [x] 使用 `凭证` 重新登录之前的邮箱
 - [x] 添加完整的用户注册登录功能，可绑定邮箱地址，绑定后可自动获取邮箱JWT凭证切换不同邮箱
 - [x] 支持 `OAuth2` 第三方登录（Github、Authentik 等）
@@ -126,7 +150,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 ### 多语言与界面
 
 - [x] 前后台均支持多语言
-- [x] 新粗野主义品牌界面：首页三步引导与常见问题、钉底三列页脚、空状态引导、阅读面板底部操作行，支持响应式布局
+- [x] 浅色新粗野主义界面，支持桌面分栏阅读、手机邮箱卡片、首页三步引导和精简页脚
 - [x] 支持 Google Ads 集成
 - [x] 使用 shadow DOM 防止样式污染
 - [x] 支持 URL JWT 参数自动登录

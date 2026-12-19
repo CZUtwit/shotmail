@@ -19,12 +19,6 @@ const { t } = useScopedI18n('components.MailContentRenderer')
 const themeVars = useThemeVars();
 const message = useMessage();
 const { toClipboard } = useClipboard();
-const replyColor = computed(() => isDark.value ? themeVars.value.infoColor : themeVars.value.infoColorPressed);
-const neutralActionColor = computed(() =>
-  `color-mix(in srgb, ${themeVars.value.textColor2} 50%, ${themeVars.value.textColor3})`);
-const deleteColor = computed(() => isDark.value
-  ? `color-mix(in srgb, ${themeVars.value.errorColor} 65%, ${themeVars.value.textColor1})`
-  : themeVars.value.errorColorPressed);
 
 const props = defineProps({
   mail: {
@@ -248,14 +242,6 @@ const handleSaveToS3 = async (filename, blob) => {
             </n-button>
           </template>
           <div class="mail-more-actions" @keydown.esc.stop.prevent="closeMoreActions">
-            <n-button v-if="showReply" block quaternary size="small" @click="handleForward">
-              <template #icon><n-icon :component="ForwardFilled" /></template>
-              {{ t('forward') }}
-            </n-button>
-            <n-button v-if="mail.attachments?.length" block quaternary size="small" @click="handleViewAttachments">
-              <template #icon><n-icon :component="AttachFileRound" /></template>
-              {{ t('attachments') }} ({{ mail.attachments.length }})
-            </n-button>
             <n-button ref="downloadMailButton" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
               :href="getDownloadEmlUrl(mail.raw)" @click="closeMoreActions">
               <template #icon><n-icon :component="CloudDownloadRound" /></template>
@@ -298,6 +284,13 @@ const handleSaveToS3 = async (filename, blob) => {
         <n-text depth="3">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</n-text>
       </div>
     </div>
+    <div v-if="mail.attachments?.length" class="mail-attachments">
+      <n-button :aria-label="t('attachments')" @click="handleViewAttachments">
+        <template #icon><n-icon :component="AttachFileRound" /></template>
+        {{ t('attachments') }}
+        <n-badge :value="mail.attachments.length" color="var(--nb-yellow)" />
+      </n-button>
+    </div>
     <!-- 外部资源阻断提示 -->
     <n-alert v-if="processedMail.blocked" type="warning" :show-icon="false" :bordered="false"
       class="remote-images-banner">
@@ -323,20 +316,22 @@ const handleSaveToS3 = async (filename, blob) => {
       <ShadowHtmlComponent v-else :key="mail.id" :htmlContent="shadowMailHtml" :isDark="isDark" class="mail-html" />
     </div>
 
-    <!-- 底部操作行（预览版式）：复制验证码 / 回复 / 删除，
-         其余操作收进右上角「更多」菜单 -->
     <div v-if="authCode || showReply || enableUserDeleteEmail" class="mail-actions-bottom">
       <n-button v-if="authCode" type="primary" @click="copyCode">
         <template #icon><n-icon :component="ContentCopyOutlined" /></template>
         {{ t('copyCode') }}
       </n-button>
-      <n-button v-if="showReply" tertiary @click="handleReply">
+      <n-button v-if="showReply" type="info" @click="handleReply">
         <template #icon><n-icon :component="ReplyFilled" /></template>
         {{ t('reply') }}
       </n-button>
+      <n-button v-if="showReply" @click="handleForward">
+        <template #icon><n-icon :component="ForwardFilled" /></template>
+        {{ t('forward') }}
+      </n-button>
       <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
         <template #trigger>
-          <n-button class="mail-delete-btn">
+          <n-button class="mail-delete-btn" type="error">
             <template #icon><n-icon :component="DeleteOutlineRound" /></template>
             {{ t('delete') }}
           </n-button>
@@ -382,7 +377,7 @@ const handleSaveToS3 = async (filename, blob) => {
   </n-drawer>
 
   <!-- 附件模态框 -->
-  <n-modal v-model:show="showAttachments" preset="dialog" title="Dialog">
+  <n-modal v-model:show="showAttachments" preset="dialog" style="max-width: calc(100vw - 24px);">
     <template #header>
       <div>{{ t('attachments') }}</div>
     </template>
@@ -404,7 +399,7 @@ const handleSaveToS3 = async (filename, blob) => {
           </n-thing>
           <template #suffix>
             <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="row.filename"
-              :href="row.url">
+              :href="row.url" :aria-label="row.filename || t('downloadMail')">
               <n-icon :component="CloudDownloadRound" />
             </n-button>
           </template>
@@ -424,6 +419,7 @@ const handleSaveToS3 = async (filename, blob) => {
 
 .mail-head-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -431,35 +427,44 @@ const handleSaveToS3 = async (filename, blob) => {
 
 .mail-subject {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
+  line-height: 1.45;
+  flex: 1 1 220px;
   font-weight: 900;
   overflow-wrap: anywhere;
   min-width: 0;
 }
 
 .mail-head-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  flex: 0 0 auto;
+  max-width: 100%;
 }
-
+.mail-head-actions .n-button, .mail-actions-bottom .n-button {
+  min-width: 0;
+  padding: 0 10px;
+}
+.mail-head-actions :deep(.n-button__content),
+.mail-actions-bottom :deep(.n-button__content) {
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
 .mail-actions-bottom {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 14px;
-  border-top: 3px dashed var(--nb-line, #111111);
+  padding-top: 12px;
+  border-top: 1px solid var(--nb-divider);
 }
-
-.mail-delete-btn {
-  background: var(--nb-pink, #ff6fa5) !important;
-}
+.mail-actions-bottom .n-button { width: 116px; }
+.mail-delete-btn { margin-left: auto; }
 
 .mail-details {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 22px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--n-border-color);
@@ -473,7 +478,8 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-address-label {
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .mail-details-footer {
@@ -484,24 +490,38 @@ const handleSaveToS3 = async (filename, blob) => {
   font-size: 12px;
 }
 
-.mail-secondary-actions {
-  margin-left: auto;
+.mail-attachments :deep(.n-badge) {
+  margin-left: 8px;
 }
 
-.mail-actions :deep(.n-badge-sup) {
+.mail-attachments :deep(.n-badge-sup) {
   color: v-bind('themeVars.textColor2');
+  font-weight: 800;
 }
 
 .mail-more-actions {
-  width: 200px;
-  max-width: calc(100vw - 48px);
+  display: grid;
+  gap: 4px;
+  width: min(216px, calc(100vw - 56px));
 }
-
+.mail-more-actions :deep(.n-button:hover) {
+  box-shadow: none !important;
+  background: var(--nb-soft-cream) !important;
+}
 .mail-more-actions :deep(.n-button) {
   justify-content: flex-start;
+  padding: 6px 10px;
+  border: none !important;
   height: auto;
-  min-height: 32px;
-  padding: 6px 8px;
+  min-height: 44px;
+}
+@media (max-width: 767px) {
+  .mail-head-actions { width: 100%; }
+  .mail-actions-bottom .n-button { flex: 1 1 110px; }
+}
+@media (max-width: 420px) {
+  .mail-head-actions :deep(.n-button__icon),
+  .mail-actions-bottom :deep(.n-button__icon) { display: none; }
 }
 
 .mail-more-actions :deep(.n-button__content) {
@@ -515,7 +535,7 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-content {
-  margin-top: 12px;
+  margin-top: 4px;
   flex: 0 1 auto;
   min-width: 0;
   min-height: 0;

@@ -396,11 +396,27 @@ export const hashPassword = async (password: string): Promise<string> => {
     return hashArray.map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+// This grant survives OAuth configuration changes and never modifies the user's role.
+export async function hasUnlimitedAddresses(c: Context<HonoCustomType>, userId: number | string): Promise<boolean> {
+    try {
+        const active = await c.env.DB.prepare(
+            'SELECT 1 FROM star_rewards WHERE user_id = ? AND redeemed_at IS NOT NULL'
+        ).bind(userId).first();
+        return !!active;
+    } catch (error) {
+        // Keep existing quotas working until the operator applies the v0.0.12 migration.
+        if (String(error).includes('no such table: star_rewards')) return false;
+        throw error;
+    }
+}
+
 export const getMaxAddressCount = async (
     c: Context<HonoCustomType>,
     userRole: string | null | undefined,
-    settings: UserSettings
+    settings: UserSettings,
+    userId: number | string,
 ): Promise<number> => {
+    if (await hasUnlimitedAddresses(c, userId)) return 0;
     if (!userRole) return settings.maxAddressCount;
     const roleConfigs = await getJsonSetting<RoleAddressConfig>(c, CONSTANTS.ROLE_ADDRESS_CONFIG_KEY);
     if (!roleConfigs) return settings.maxAddressCount;
@@ -420,11 +436,12 @@ export const getMaxAddressCount = async (
 export const isAddressCountLimitReached = async (
     c: Context<HonoCustomType>,
     user_id: number | string,
-    userRole: string | null | undefined
+    userRole: string | null | undefined,
+    knownMax?: number,
 ): Promise<boolean> => {
-    const value = await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY);
-    const settings = new UserSettings(value);
-    const maxAddressCount = await getMaxAddressCount(c, userRole, settings);
+    const maxAddressCount = knownMax ?? await getMaxAddressCount(
+        c, userRole, new UserSettings(await getJsonSetting(c, CONSTANTS.USER_SETTINGS_KEY)), user_id
+    );
 
     if (maxAddressCount <= 0) return false;
 
