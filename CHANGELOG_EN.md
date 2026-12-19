@@ -10,6 +10,7 @@
 
 ### v1.4.0
 
+- fix: |Domain health| Load the Telegram client only when sending an alert so the minimal E2E runner can discover mail and Webhook API tests without the bot library.
 - style: |Mailbox management| Shortened translated tab labels. Aligned tabs, creation, search, pagination and rows. Cards replace the table at 900 px and below or in narrow panels. More groups credentials, transfer and the pink unlink action. Confirmations remain in place.
 - style: |Home| Split the benefits into independent columns that stack on phones. Show three domain tags initially. Removed the repeated promotional banner below the FAQ. Keep the top shortcut in the wide gutter or in the footer on small screens and at the end of the page.
 - feat: |Inbox| Search sender, subject and body across mailbox and account pages. Typing filters the current page. Submitting starts a cancellable search with progress and optional unread filtering.
