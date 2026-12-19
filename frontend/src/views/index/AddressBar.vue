@@ -227,7 +227,7 @@ onMounted(async () => {
     border-radius: 16px;
     box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
     padding: 16px 18px;
-    margin: 20px 0 10px;
+    margin: 0 0 10px;
 }
 
 .address-side {
@@ -293,7 +293,7 @@ onMounted(async () => {
     .address-note { display: none; }
 
     .address-card {
-        margin: 14px 0;
+        margin: 0 0 14px;
         flex-direction: column;
         align-items: stretch;
         padding: 12px;

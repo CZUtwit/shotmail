@@ -10,6 +10,10 @@ const domains = computed(() => (creationDomains.value || []).map(
     (d) => (typeof d === 'string' ? d : (d.label || d.value))
 ).filter(Boolean))
 
+const previewLimit = 3
+const expanded = ref(false)
+const visibleDomains = computed(() => expanded.value ? domains.value : domains.value.slice(0, previewLimit))
+
 const steps = [
     { num: '01', color: 'var(--nb-yellow)', titleKey: 'step1Title', descKey: 'step1Desc' },
     { num: '02', color: 'var(--nb-pink)', titleKey: 'step2Title', descKey: 'step2Desc' },
@@ -49,52 +53,60 @@ const toggleFaq = (key) => {
         <section class="home-section" aria-labelledby="home-features-title">
             <h2 class="section-bar section-bar--mint" id="home-features-title">{{ t('featuresTitle') }}</h2>
             <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon feature-icon--yellow">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M2 12h20" />
-                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                        </svg>
+                <div class="feature-column">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon--yellow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M2 12h20" />
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                            </svg>
+                        </div>
+                        <div class="feature-title">{{ t('featureDomainsTitle') }}</div>
+                        <p class="feature-desc">{{ t('featureDomainsDesc') }}</p>
+                        <ul id="home-domains" class="domain-list">
+                            <li v-for="domain in visibleDomains" :key="domain">{{ domain }}</li>
+                        </ul>
+                        <button v-if="domains.length > previewLimit" type="button" class="domain-toggle"
+                            aria-controls="home-domains" :aria-expanded="expanded" @click="expanded = !expanded">
+                            {{ expanded ? t('collapse') : t('showAll', { count: domains.length }) }}
+                        </button>
                     </div>
-                    <div class="feature-title">{{ t('featureDomainsTitle') }}</div>
-                    <p class="feature-desc">{{ t('featureDomainsDesc') }}</p>
-                    <ul class="domain-list">
-                        <li v-for="domain in domains" :key="domain">{{ domain }}</li>
-                    </ul>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon--pink">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                        </div>
+                        <div class="feature-title">{{ t('featureCodeTitle') }}</div>
+                        <p class="feature-desc">{{ t('featureCodeDesc') }}</p>
+                    </div>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon feature-icon--pink">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                        </svg>
+                <div class="feature-column">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon--mint">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                        </div>
+                        <div class="feature-title">{{ t('featurePrivacyTitle') }}</div>
+                        <p class="feature-desc">{{ t('featurePrivacyDesc') }}</p>
                     </div>
-                    <div class="feature-title">{{ t('featureCodeTitle') }}</div>
-                    <p class="feature-desc">{{ t('featureCodeDesc') }}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon feature-icon--mint">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        </svg>
+                    <div class="feature-card">
+                        <div class="feature-icon feature-icon--blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 2L11 13" />
+                                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                            </svg>
+                        </div>
+                        <div class="feature-title">{{ t('featureTgTitle') }}</div>
+                        <p class="feature-desc">{{ t('featureTgDesc') }}</p>
+                        <a class="feature-link" href="https://t.me/dawn_shotmail" target="_blank" rel="noopener noreferrer">t.me/dawn_shotmail</a>
                     </div>
-                    <div class="feature-title">{{ t('featurePrivacyTitle') }}</div>
-                    <p class="feature-desc">{{ t('featurePrivacyDesc') }}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon feature-icon--blue">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M22 2L11 13" />
-                            <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-                        </svg>
-                    </div>
-                    <div class="feature-title">{{ t('featureTgTitle') }}</div>
-                    <p class="feature-desc">{{ t('featureTgDesc') }}</p>
-                    <a class="feature-link" href="https://t.me/dawn_shotmail" target="_blank" rel="noopener noreferrer">t.me/dawn_shotmail</a>
                 </div>
             </div>
         </section>
@@ -115,24 +127,16 @@ const toggleFaq = (key) => {
                 </div>
             </div>
         </section>
-
-        <!-- Marquee -->
-        <div class="marquee" aria-hidden="true">
-            <div class="marquee-track">
-                <span class="marquee-text">{{ t('marqueeText') }}</span>
-                <span class="marquee-text">{{ t('marqueeText') }}</span>
-            </div>
-        </div>
     </div>
 </template>
 
 <style scoped>
 .home-sections {
-    margin-top: 26px;
+    margin-top: var(--nb-section-gap);
 }
 
-.home-section {
-    margin-bottom: 26px;
+.home-section:not(:last-child) {
+    margin-bottom: var(--nb-section-gap);
 }
 
 .section-bar {
@@ -210,17 +214,33 @@ const toggleFaq = (key) => {
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.feature-column {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
 }
 
 .feature-card {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 14px;
+    overflow-wrap: anywhere;
     background: var(--nb-surface, #ffffff);
     border: 3px solid var(--nb-line, #111111);
     border-radius: 16px;
     box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
-    padding: 18px;
+    padding: 16px;
 }
+
+.feature-card > :not(.feature-icon) { grid-column: 2; }
+.feature-card > .feature-icon { grid-row: 1 / 3; margin: 0; }
 
 .feature-icon {
     display: inline-flex;
@@ -231,12 +251,14 @@ const toggleFaq = (key) => {
     border: 2.5px solid var(--nb-line, #111111);
     border-radius: 12px;
     color: #111111;
-    margin-bottom: 12px;
 }
 
 .domain-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
     list-style: none;
-    margin: 0;
     padding: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-weight: 700;
@@ -244,13 +266,24 @@ const toggleFaq = (key) => {
 }
 
 .domain-list li {
-    padding: 6px 0;
-    border-bottom: 2px dashed rgba(17, 17, 17, 0.35);
+    max-width: 100%;
+    padding: 3px 8px;
+    background: var(--nb-soft-yellow);
+    border: 1px solid var(--nb-line);
+    border-radius: 7px;
     overflow-wrap: anywhere;
 }
-
-.domain-list li:last-child {
-    border-bottom: none;
+.domain-toggle {
+    justify-self: start;
+    color: var(--nb-text);
+    background: transparent;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    min-height: var(--nb-control-height);
+    font-weight: 800;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
 }
 
 .feature-link {
@@ -288,28 +321,13 @@ const toggleFaq = (key) => {
 
 .feature-title {
     font-weight: 900;
-    font-size: 16px;
-    margin-bottom: 6px;
+    font-size: 17px;
 }
 
 .feature-desc {
-    margin: 0 0 12px;
+    margin: 0;
     font-weight: 600;
     line-height: 1.65;
-}
-
-.feature-domains {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.faq-collapse {
-    background: var(--nb-surface, #ffffff);
-    border: 3px solid var(--nb-line, #111111);
-    border-radius: 16px;
-    box-shadow: var(--nb-shadow, 5px 5px 0 #111111);
-    padding: 6px 18px;
 }
 
 .faq-list {
@@ -375,56 +393,21 @@ const toggleFaq = (key) => {
     line-height: 1.7;
 }
 
-.marquee {
-    overflow: hidden;
-    background: var(--nb-yellow, #ffd21f);
-    border-top: 3px solid var(--nb-line, #111111);
-    border-bottom: 3px solid var(--nb-line, #111111);
-    padding: 10px 0;
-}
-
-.marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee-scroll 34s linear infinite;
-}
-
-.marquee-text {
-    font-weight: 900;
-    font-size: 16px;
-    color: #111111;
-    white-space: nowrap;
-    padding-right: 24px;
-}
-
-@keyframes marquee-scroll {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .marquee-track {
-        animation: none;
-    }
+@media (min-width: 1024px) {
+    .feature-card:has(.domain-toggle) { grid-template-columns: 46px minmax(0, 1fr) auto; }
+    .feature-card > .domain-toggle { grid-column: 3; grid-row: 1 / 3; }
+    .feature-card > .domain-list { grid-column: 2 / -1; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
     .step-card { flex-direction: column; }
 }
 
-@media (max-width: 1023px) {
-    .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 @media (max-width: 767px) {
     .step-card { padding: 16px; }
+    .feature-card { align-items: center; gap: 10px; padding: 14px; }
+    .feature-card > .feature-icon { grid-row: 1; }
+    .feature-card > :is(.feature-desc, .feature-link, .domain-list, .domain-toggle) { grid-column: 1 / -1; }
 
     .steps-grid,
     .features-grid {

@@ -7,6 +7,7 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import Turnstile from '../../components/Turnstile.vue'
 
+defineProps({ compact: Boolean })
 const emit = defineEmits(['created', 'open'])
 
 const message = useMessage()
@@ -64,17 +65,16 @@ const copy = async (text) => {
 </script>
 
 <template>
-    <div class="quick-address">
+    <div class="quick-address" :class="{ compact }">
         <p v-if="openSettings.fetched && !domainOptions.length" role="status">{{ t('noDomains') }}</p>
         <div class="quick-address-row">
-            <n-select v-if="domainOptions.length > 1" v-model:value="domain" class="quick-address-domain"
-                size="large" :options="domainOptions" :disabled="creating" />
-            <n-button class="quick-address-create" type="primary" size="large" :loading="creating"
+            <n-select v-if="domainOptions.length" v-model:value="domain" class="quick-address-domain"
+                :options="domainOptions" :disabled="creating || domainOptions.length === 1" />
+            <n-button class="quick-address-create" type="primary" :loading="creating"
                 :disabled="creating || !domainOptions.length" data-testid="quick-address-create" @click="create">
                 {{ t('generate') }}
             </n-button>
         </div>
-        <div v-if="domainOptions.length === 1" class="quick-address-suffix">@{{ domainOptions[0].label }}</div>
         <Turnstile ref="turnstileRef" v-model:value="cfToken" />
         <div v-if="result" class="quick-address-result" aria-live="polite">
             <div class="quick-address-name" data-testid="quick-address-result">{{ result.address }}</div>
@@ -92,34 +92,18 @@ const copy = async (text) => {
 
 <style scoped>
 .quick-address {
-    max-width: 640px;
-    margin: 14px 0;
-    padding: 0 4px 4px 0;
+    margin-bottom: var(--panel-gap);
     text-align: left;
 }
-
 .quick-address-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nb-gap);
 }
-
-.quick-address-domain {
-    flex: 1 1 200px;
-    min-width: 0;
-}
-
-.quick-address-create {
-    flex: 1 1 200px;
-    min-height: 46px;
-}
-
-.quick-address-suffix {
-    margin-top: 8px;
-    font-size: 12px;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
+.compact .quick-address-row { grid-template-columns: minmax(0, 1fr); }
+.quick-address-create:only-child { grid-column: 1 / -1; }
+.quick-address-domain, .quick-address-create { min-width: 0; }
+.quick-address-create { white-space: normal; line-height: 1.15; }
 
 .quick-address-result {
     margin-top: 16px;

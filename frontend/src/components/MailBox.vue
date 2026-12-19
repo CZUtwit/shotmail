@@ -4,7 +4,7 @@ import { createReusableTemplate } from '@vueuse/core'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { SearchOutlined, RefreshRound, CloudDownloadRound } from '@vicons/material'
+import { SearchOutlined, RefreshRound, CloudDownloadRound, MarkEmailUnreadOutlined } from '@vicons/material'
 import { useIsMobile } from '../utils/composables'
 import { processItem } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
@@ -26,6 +26,7 @@ const props = defineProps({
     default: true,
     required: false
   },
+  inbox: Object,
   fetchMailData: {
     type: Function,
     default: () => { },
@@ -68,6 +69,12 @@ const props = defineProps({
 
 const localFilterKeyword = ref('')
 const filterTerm = computed(() => localFilterKeyword.value?.trim().toLowerCase() || '')
+const unreadOnly = ref(false)
+const matchedIds = ref(null)
+const searching = ref(false)
+const progress = ref(0)
+let controller
+const filteringPage = computed(() => Boolean(filterTerm.value) && !matchedIds.value)
 const updatingSelection = ref(false)
 const filterInput = ref(null)
 const filterButton = ref(null)
@@ -82,7 +89,12 @@ const toggleMobileFilter = async () => {
 }
 
 const clearFilter = () => {
+  const reload = unreadOnly.value || matchedIds.value
+  cancelSearch()
+  unreadOnly.value = false
+  matchedIds.value = null
   localFilterKeyword.value = ''
+  if (reload) backFirstPageAndRefresh()
   if (isMobile.value && showMobileFilter.value) toggleMobileFilter()
 }
 
@@ -114,11 +126,14 @@ const mailListPreviewLineClampValue = computed(() => {
   return Math.min(5, Math.max(0, Math.round(value)))
 })
 
-// Keep filtering local to the loaded page, including when viewing admin mail.
+// Typing previews the current page. Only an explicit submission searches older messages.
 const data = computed(() => {
   const keyword = filterTerm.value
-  if (!keyword) return rawData.value
-  return rawData.value.filter(mail =>
+  const rows = unreadOnly.value
+    ? rawData.value.filter(mail => mail.is_unread === 1 || curMail.value?.id === mail.id)
+    : rawData.value
+  if (!filteringPage.value) return rows
+  return rows.filter(mail =>
     [mail.source, mail.subject, mail.text, mail.message].some(field => field?.toLowerCase().includes(keyword))
   )
 })
@@ -149,13 +164,13 @@ const toggleCurrentMailUnread = async () => {
 const canGoPrevMail = computed(() => {
   if (!curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex > 0 || (!filterTerm.value && page.value > 1)
+  return currentIndex > 0 || (!filteringPage.value && page.value > 1)
 })
 
 const canGoNextMail = computed(() => {
   if (!curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex < data.value.length - 1 || (!filterTerm.value && count.value > page.value * pageSize.value)
+  return currentIndex < data.value.length - 1 || (!filteringPage.value && count.value > page.value * pageSize.value)
 })
 
 const prevMail = async () => {
@@ -190,6 +205,12 @@ const nextMail = async () => {
 
 const curMail = ref(null);
 watch(localFilterKeyword, () => {
+  cancelSearch()
+  if (matchedIds.value) {
+    matchedIds.value = null
+    backFirstPageAndRefresh()
+    return
+  }
   if (data.value.some(mail => mail.id === curMail.value?.id)) return
   curMail.value = !isMobile.value && !mailListView.value ? data.value[0] || null : null
 })
@@ -202,6 +223,7 @@ watch(isMobile, mobile => {
 })
 
 const multiActionMode = ref(false)
+const selectedUnread = computed(() => data.value.filter(row => row.checked && row.is_unread === 1).map(row => row.id))
 const selectedIds = computed(() => data.value.filter(row => row.checked).map(row => row.id))
 const showMultiActionDownload = ref(false)
 const showMultiActionDelete = ref(false)
@@ -210,7 +232,7 @@ const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
 
-const refreshPaused = computed(() => multiActionMode.value || Boolean(filterTerm.value) || page.value > 1
+const refreshPaused = computed(() => multiActionMode.value || Boolean(filterTerm.value) || unreadOnly.value || page.value > 1
   || Boolean(curMail.value && (mailListView.value || isMobile.value)))
 
 const setupAutoRefresh = async (autoRefresh) => {
@@ -252,16 +274,23 @@ watch([page, pageSize], async ([page, pageSize]) => {
   }
 })
 
-const refresh = async () => {
+const refresh = async ({ unread = unreadOnly.value, ids = matchedIds.value, signal } = {}) => {
   const pagination = { page: page.value, pageSize: pageSize.value }
   requestedPage = pagination
   try {
     const { results, count: totalCount } = await props.fetchMailData(
-      pagination.pageSize, (pagination.page - 1) * pagination.pageSize
+      pagination.pageSize, (pagination.page - 1) * pagination.pageSize,
+      { unread, ids, signal }
     )
-    if (requestedPage !== pagination) return
+    if (requestedPage !== pagination || signal?.aborted) return
     const parsed = await Promise.all(results.map(item => processItem({ ...item, checked: false })))
-    if (requestedPage !== pagination) return
+    if (requestedPage !== pagination || signal?.aborted) return
+    if (pagination.page > 1 && !parsed.length && unread) {
+      return backFirstPageAndRefresh()
+    }
+    // Commit filters with their rows so an interrupted request leaves the old view usable.
+    unreadOnly.value = unread
+    matchedIds.value = ids
     rawData.value = parsed
     loadedPage = pagination
     if (pagination.page === 1 || totalCount > 0) count.value = totalCount
@@ -271,7 +300,7 @@ const refresh = async () => {
     }
     return true
   } catch (error) {
-    if (requestedPage !== pagination) return
+    if (requestedPage !== pagination || signal?.aborted) return
     message.error(error.message || 'error')
     page.value = loadedPage.page
     pageSize.value = loadedPage.pageSize
@@ -280,13 +309,80 @@ const refresh = async () => {
   }
 }
 
-const backFirstPageAndRefresh = async () => {
+const backFirstPageAndRefresh = async (filters = {}) => {
   page.value = 1
-  await refresh()
+  return refresh(filters)
+}
+
+const cancelSearch = () => {
+  controller?.abort()
+  controller = null
+  searching.value = false
+}
+
+const searchAll = async (unread = unreadOnly.value) => {
+  const keyword = localFilterKeyword.value?.trim()
+  if (!props.inbox || !keyword || searching.value) return
+  controller = new AbortController()
+  const { signal } = controller
+  searching.value = true
+  progress.value = 0
+  try {
+    const ids = await props.inbox.search(keyword, unread, signal, n => { progress.value = n })
+    if (signal.aborted) return
+    await backFirstPageAndRefresh({ ids, unread, signal })
+  } catch (error) {
+    if (!signal.aborted) message.error(error.message || 'error')
+  } finally {
+    if (!signal.aborted) cancelSearch()
+  }
+}
+
+const reloadInbox = () => matchedIds.value ? searchAll() : refresh()
+
+const toggleUnread = async () => {
+  const unread = !unreadOnly.value
+  if (matchedIds.value) await searchAll(unread)
+  else await backFirstPageAndRefresh({ unread })
+}
+
+const forgetMatches = (ids) => {
+  if (matchedIds.value) matchedIds.value = matchedIds.value.filter(id => !ids.has(id))
+}
+
+// Keep the current message readable while the drawer is open.
+watch(curMail, (current, previous) => {
+  if (unreadOnly.value && !current && previous?.is_unread === 0 && rawData.value.includes(previous) &&
+      !multiActionMode.value && !requestedPage && (isMobile.value || mailListView.value)) {
+    reloadInbox()
+  }
+})
+
+const markSelectedRead = async () => {
+  if (updatingSelection.value || !selectedUnread.value.length) return
+  updatingSelection.value = true
+  try {
+    const ids = selectedUnread.value
+    await props.inbox.setRead(ids, false)
+    const changed = new Set(ids)
+    for (const row of rawData.value) {
+      if (changed.has(row.id)) row.is_unread = 0
+    }
+    multiActionModeClick(false)
+    if (unreadOnly.value) {
+      forgetMatches(changed)
+      await backFirstPageAndRefresh()
+    }
+    message.success(t('success'))
+  } catch (error) {
+    message.error(error.message || 'error')
+  } finally {
+    updatingSelection.value = false
+  }
 }
 
 const clickRow = (row) => {
-  if (updatingSelection.value) return
+  if (updatingSelection.value || searching.value) return
   if (multiActionMode.value) {
     row.checked = !row.checked;
     return;
@@ -306,7 +402,9 @@ const mailItemClass = (row) => {
 
 const deleteMail = async () => {
   try {
-    await props.deleteMail(curMail.value.id);
+    const id = curMail.value.id
+    await props.deleteMail(id)
+    forgetMatches(new Set([id]))
     count.value = Math.max(0, count.value - 1)
     if (rawData.value.length === 1 && page.value > 1) page.value--
     message.success(t("success"));
@@ -371,6 +469,7 @@ const multiActionDeleteMail = async () => {
         tip: `${index + 1}/${selectedMails.length}`
       };
     }
+    forgetMatches(deletedIds)
     count.value = Math.max(0, count.value - deletedIds.size)
     if (selectedMails.length === rawData.value.length && page.value > 1) page.value--
     multiActionModeClick(false)
@@ -379,6 +478,7 @@ const multiActionDeleteMail = async () => {
     await refresh();
   } catch (error) {
     rawData.value = rawData.value.filter(mail => !deletedIds.has(mail.id))
+    forgetMatches(deletedIds)
     count.value = Math.max(0, count.value - deletedIds.size)
     if (deletedIds.has(curMail.value?.id)) curMail.value = null
     message.error(error.message || "error");
@@ -426,6 +526,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  cancelSearch()
   releaseDownload()
   requestedPage = null
   if (autoRefreshCountdown.value === null) autoRefreshCountdown.value = configAutoRefreshInterval.value
@@ -458,6 +559,10 @@ onBeforeUnmount(() => {
       <n-button :disabled="updatingSelection" @click="multiActionSelectAll(selectedIds.length !== data.length)">
         {{ t(selectedIds.length === data.length ? 'unselectAll' : 'selectAll') }}
       </n-button>
+      <n-button v-if="inbox && enableMailReadStatus" class="mark-read" type="primary"
+        :disabled="!selectedUnread.length || updatingSelection" @click="markSelectedRead">
+        {{ t('markSelectedRead') }}
+      </n-button>
       <n-button @click="multiActionDownload" :disabled="!selectedIds.length || updatingSelection" type="info">
         <template #icon><n-icon :component="CloudDownloadRound" /></template>
         {{ t('downloadMail') }}
@@ -470,32 +575,44 @@ onBeforeUnmount(() => {
       </n-popconfirm>
     </div>
 
-    <div v-else-if="count > 0 || filterTerm" class="mail-toolbar">
+    <div v-else-if="count > 0 || filterTerm || unreadOnly" class="mail-toolbar">
       <strong class="mail-count" role="status">
-        {{ filterTerm ? t('matches', { count: data.length }) : t('total', { count }) }}
+        <template v-if="searching">{{ t('searching', { count: progress }) }}</template>
+        <template v-else>{{ filterTerm ? t('matches', { count: filteringPage ? data.length : count }) : t('total', { count }) }}</template>
       </strong>
       <n-button v-if="showFilterInput && isMobile" ref="filterButton" class="filter-button"
         :aria-label="t('keywordQueryTip')" :aria-expanded="showMobileFilter"
         :type="showMobileFilter ? 'success' : 'default'" @click="toggleMobileFilter">
         <template #icon><n-icon :component="SearchOutlined" /></template>
       </n-button>
-      <n-input v-if="showFilterInput && (!isMobile || showMobileFilter)" ref="filterInput"
-        v-model:value="localFilterKeyword" class="mail-toolbar-filter"
-        :input-props="{ 'aria-label': t('keywordQueryTip') }" :placeholder="t('keywordQueryTip')" clearable
-        @keydown.esc="clearFilter">
-        <template #prefix><n-icon :component="SearchOutlined" /></template>
-      </n-input>
-      <n-button v-if="data.length" class="select-button" :disabled="loading" @click="multiActionModeClick(true)">{{ t('multiAction') }}</n-button>
-      <n-button type="primary" class="refresh-button" :aria-label="t('refresh')" @click="refresh()">
+      <form v-if="showFilterInput && (!isMobile || showMobileFilter)" class="mail-toolbar-filter"
+        @submit.prevent="searchAll()">
+        <n-input ref="filterInput" v-model:value="localFilterKeyword"
+          :input-props="{ 'aria-label': t('keywordQueryTip') }" :placeholder="t('keywordQueryTip')" clearable
+          :maxlength="inbox ? 100 : undefined" @keydown.esc="clearFilter">
+          <template #prefix><n-icon :component="SearchOutlined" /></template>
+        </n-input>
+        <n-button v-if="searching" type="warning" @click="cancelSearch">{{ t('stopSearch') }}</n-button>
+        <n-button v-else-if="inbox" attr-type="submit" :disabled="!filterTerm || loading"
+          :type="matchedIds ? 'success' : 'default'">{{ t('searchAll') }}</n-button>
+      </form>
+      <n-button v-if="inbox && enableMailReadStatus" class="unread-button" :aria-pressed="unreadOnly"
+        :aria-label="t('unreadOnly')" :title="t('unreadOnly')" :disabled="searching || loading"
+        :type="unreadOnly ? 'success' : 'default'" @click="toggleUnread">
+        <template #icon><n-icon :component="MarkEmailUnreadOutlined" /></template>
+        <span v-if="!isMobile">{{ t('unreadOnly') }}</span>
+      </n-button>
+      <n-button v-if="data.length" class="select-button" :disabled="loading || searching" @click="multiActionModeClick(true)">{{ t('multiAction') }}</n-button>
+      <n-button type="primary" class="refresh-button" :aria-label="t('refresh')" :disabled="searching" @click="reloadInbox">
         <template #icon><n-icon :component="RefreshRound" /></template>
         <span v-if="!isMobile">{{ t('refresh') }}</span>
       </n-button>
-      <n-pagination v-if="count > 20" v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+      <n-pagination v-if="count > 20" :disabled="searching" v-model:page="page" v-model:page-size="pageSize" :item-count="count"
         :page-sizes="[20, 50, 100]" :simple="isMobile" :show-size-picker="!isMobile" />
     </div>
-    <div v-if="filterTerm && !data.length" class="nb-empty mail-empty">
+    <div v-if="(filterTerm || unreadOnly) && !data.length" class="nb-empty mail-empty">
       <n-icon size="48" :component="SearchOutlined" />
-      <div class="nb-empty-title">{{ t('noMatches') }}</div>
+      <div class="nb-empty-title">{{ t(filteringPage ? 'noMatches' : 'noResults') }}</div>
       <n-button type="primary" @click="clearFilter">{{ t('clearFilters') }}</n-button>
     </div>
     <div v-else-if="!isMobile" class="left">
@@ -513,7 +630,7 @@ onBeforeUnmount(() => {
           <p class="nb-empty-tip">{{ t('emptyInboxTip') }}</p>
           <n-space justify="center" :size="12">
             <n-button v-if="settings.address" type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
-            <n-button type="success" @click="backFirstPageAndRefresh">{{ t('refreshInbox') }}</n-button>
+            <n-button type="success" @click="backFirstPageAndRefresh()">{{ t('refreshInbox') }}</n-button>
           </n-space>
         </div>
       </n-card>
@@ -574,7 +691,7 @@ onBeforeUnmount(() => {
         <p class="nb-empty-tip">{{ t('emptyInboxTip') }}</p>
         <n-space justify="center" :size="12">
           <n-button v-if="settings.address" type="primary" @click="copyAddress">{{ t('copyAddress') }}</n-button>
-          <n-button type="success" @click="backFirstPageAndRefresh">{{ t('refreshInbox') }}</n-button>
+          <n-button type="success" @click="backFirstPageAndRefresh()">{{ t('refreshInbox') }}</n-button>
         </n-space>
       </div>
       <div v-else class="mail-list-scroll">
@@ -673,9 +790,17 @@ onBeforeUnmount(() => {
 .mail-count { margin-right: auto; font-size: 16px; }
 .mail-toolbar :deep(.n-input__input-el) { font-size: 16px; }
 .mail-toolbar :deep(.n-button), .mail-toolbar :deep(.n-input) { min-height: 44px; }
-.mail-toolbar-filter { flex: 1 1 180px; min-width: 0; }
+.mail-toolbar-filter {
+  display: flex;
+  flex: 1 1 328px;
+  min-width: 0;
+  gap: var(--nb-gap);
+}
+.mail-toolbar-filter .n-input { min-width: 0; }
+.mail-toolbar-filter .n-button { min-width: 112px; }
+.mail-toolbar :deep(.n-button__content) { white-space: normal; line-height: 1.2; }
 @media (min-width: 768px) {
-  .mail-toolbar :is(.select-button, .refresh-button) { width: 108px; padding: 0 6px; }
+  .mail-toolbar :is(.unread-button, .select-button, .refresh-button), .mail-toolbar-filter .n-button { width: 116px; padding: 0 6px; }
   .mail-selection .n-button { flex: 1 1 130px; max-width: 180px; }
   .mail-selection strong { margin-right: auto; }
 }
@@ -688,7 +813,7 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .mail-toolbar { gap: 10px; margin-bottom: 14px; }
   .mail-toolbar-filter { flex-basis: 100%; max-width: none; order: 1; }
-  .mail-toolbar :is(.filter-button, .select-button, .refresh-button) {
+  .mail-toolbar :is(.filter-button, .unread-button, .select-button, .refresh-button) {
     width: 56px;
     padding-inline: 4px !important;
   }
@@ -697,7 +822,10 @@ onBeforeUnmount(() => {
   .mail-toolbar :deep(.n-pagination) { margin: 0 auto; order: 2; }
   .mail-toolbar :deep(.n-button) { padding: 0 10px; }
   .mail-selection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mail-selection > strong { grid-column: 1 / -1; }
+  .mail-selection > strong, .mail-selection .mark-read { grid-column: 1 / -1; }
+  .mail-toolbar:has(.unread-button) .mail-count { flex-basis: 100%; }
+  .mail-toolbar:has(.unread-button) > .n-button { flex: 1; }
+  .mail-toolbar-filter .n-button { max-width: 46%; min-width: 0; }
   .mail-selection :deep(.n-button__content) { white-space: normal; line-height: 1.2; }
   .mail-count { font-size: 14px; }
 }

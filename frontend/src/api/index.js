@@ -61,6 +61,7 @@ const apiFetch = async (path, options = {}) => {
         const initialResponse = await instance.request(path, {
             method: options.method || 'GET',
             data: options.body || null,
+            signal: options.signal,
             headers,
         });
         const response = await interceptResponse(path, initialResponse);

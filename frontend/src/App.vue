@@ -195,7 +195,6 @@ onMounted(async () => {
               </div>
             </n-gi>
           </n-grid>
-          <n-back-top />
         </n-message-provider>
       </n-notification-provider>
     </n-spin>
@@ -248,7 +247,7 @@ onMounted(async () => {
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 1.55vw, 24px);
+  gap: var(--nb-section-gap);
   width: 100%;
   min-width: 0;
   max-width: 1536px;
@@ -263,6 +262,6 @@ onMounted(async () => {
 .app-wide { max-width: 1740px; }
 .app-main > :deep(.nb-footer) { margin-top: auto; }
 @media (max-width: 767px) {
-  .app-main { gap: 14px; padding-top: max(12px, env(safe-area-inset-top)); }
+  .app-main { padding-top: max(12px, env(safe-area-inset-top)); }
 }
 </style>
