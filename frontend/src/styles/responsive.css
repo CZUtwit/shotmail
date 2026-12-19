@@ -282,6 +282,27 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
   }
 }
 
+html.nb-light #app .n-tabs-tab[role="tab"]:focus-visible {
+  outline: 3px solid #2457d6;
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.nb-light :is(.entry-form, .address-management, .mail-toolbar)
+      .n-button:not(.n-button--disabled, .n-button--loading, .n-button--text-type, .n-input .n-button) {
+    transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms;
+    &:active {
+      transform: translate(1px, 2px);
+      box-shadow: none !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:active) {
+        transform: translateY(-2px);
+        box-shadow: var(--nb-shadow) !important;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

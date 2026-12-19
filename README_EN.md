@@ -59,12 +59,14 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 **v1.4.0** adds inbox search across pages. Type to filter the current page or press Enter to search all messages. With read tracking enabled, filter unread mail and mark a selection as read. Mailbox cards on phones and tablets put credentials, transfer and unlinking under More.
 
+When adding a mailbox, the panel beside the form shows credential tips, password help or a preview of the new address. Phones show the form first. Use the arrow keys to switch tabs. Animations respect your reduced motion setting.
+
 <p align="center">
   <a href="assets/v1.4.0/mailboxes.png"><img src="assets/v1.4.0/mailboxes.png" width="74%" alt="Desktop mailboxes"></a>
   <a href="assets/v1.4.0/mailboxes-mobile.png"><img src="assets/v1.4.0/mailboxes-mobile.png" width="23%" alt="Mobile mailbox cards"></a>
 </p>
 
-[Inbox](assets/v1.4.0/inbox.png) · [Homepage features](assets/v1.4.0/features.png) · [Mail API](vitepress-docs/docs/en/guide/feature/mail-api.md)
+[Setup demo](assets/v1.4.0/setup-demo.mp4) · [Desktop setup](assets/v1.4.0/setup.png) · [Mobile setup](assets/v1.4.0/setup-mobile.png) · [Inbox](assets/v1.4.0/inbox.png) · [Homepage features](assets/v1.4.0/features.png) · [Mail API](vitepress-docs/docs/en/guide/feature/mail-api.md)
 
 **v1.3.0** adds account-bound address unlock codes. On sites that enable the feature, users authorize a read-only GitHub Star check. ShotMail sends a 15-minute code only to the signed-in account’s email. Redemption permanently removes the account’s address count limit. IP throttling, domain restrictions, CAPTCHA and mail controls still apply.
 

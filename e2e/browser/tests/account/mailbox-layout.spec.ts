@@ -85,3 +85,50 @@ test('home domain list expands in place and the footer shortcut stays clear of F
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   }
 });
+
+test('mailbox setup pairs the form with safe guidance and supports keyboard navigation', async ({ page }) => {
+  await settings(page);
+  await page.addInitScript(() => localStorage.setItem('userJwt', 'test'));
+  await page.route('**/user_api/settings', route => route.fulfill({ json: { user_id: 5, user_email: 'test@example.org' } }));
+  await page.route('**/user_api/open_settings', route => route.fulfill({ json: { enable: true } }));
+  await page.route('**/user_api/bind_address?*', route => route.fulfill({ json: { count: 0, results: [] } }));
+  await page.goto(FRONTEND_URL + '/zh/user');
+  const list = page.getByRole('tab', { name: '邮箱列表' });
+  await list.press('ArrowRight');
+  const add = page.getByRole('tab', { name: '添加邮箱' });
+  await expect(add).toHaveAttribute('aria-selected', 'true');
+  await expect(add).toBeFocused();
+  const form = page.locator('.guided .entry-form');
+  const guide = page.locator('.mailbox-guide');
+  await form.locator('textarea').fill('private-test-credential');
+  await expect(guide).not.toContainText('private-test-credential');
+  for (const width of [1440, 1024, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const panel = await form.boundingBox();
+    const aside = await guide.boundingBox();
+    expect(panel).not.toBeNull();
+    expect(aside).not.toBeNull();
+    if (width >= 1024) {
+      expect(panel!.y).toBeCloseTo(aside!.y, 0);
+      expect(panel!.x + panel!.width).toBeLessThan(aside!.x);
+    } else {
+      expect(panel!.x).toBeCloseTo(aside!.x, 0);
+      expect(panel!.y + panel!.height).toBeLessThan(aside!.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await form.getByRole('tab', { name: '登录并绑定' }).press('ArrowRight');
+  await form.locator('.address-compose input').first().fill('hello');
+  await expect(guide.locator('.preview-address')).toHaveText('hello@' + domains[0]);
+  await expect(add).toHaveAttribute('aria-selected', 'true');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const art = guide.locator('.mail-art');
+  await art.hover({ position: { x: 32, y: 32 } });
+  const transform = () => art.locator('svg').evaluate(svg => getComputedStyle(svg).transform);
+  expect(await transform()).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await art.hover({ position: { x: 80, y: 30 } });
+  await expect.poll(transform).not.toBe('none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(transform).toBe('none');
+});

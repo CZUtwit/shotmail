@@ -1257,6 +1257,7 @@ export const MESSAGE_REGISTRY = {
     "password": { "en": "Address password (save it)", "zh": "邮箱密码（请保存）" },
   },
   "views.user.AddressManagement": {
+    "title": {"zh": "我的邮箱", "en": "My mailboxes"},
     "cancel": {"zh": "取消", "en": "Cancel"},
     "more": {"zh": "更多", "en": "More"},
     "emptyAddress": {
@@ -3541,6 +3542,14 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.common.Login": {
+    "bindTab": { "zh": "登录并绑定", "en": "Link mailbox" },
+    "bindNote": {"zh": "登录后，未绑定的邮箱会自动添加到当前账号。", "en": "An unlinked mailbox will be added to this account when you sign in."},
+    "createNote": {"zh": "新邮箱将自动绑定到当前账号。", "en": "Your new mailbox will be linked to this account."},
+    "credentialGuide": {"zh": "在哪里找到凭证？", "en": "Where is my credential?"},
+    "credentialAdvice": {"zh": "创建邮箱时会显示地址凭证。持有凭证的人可以直接登录，请妥善保存，不要分享。", "en": "The credential is shown when you create a mailbox. Anyone with it can sign in, so keep it private."},
+    "passwordGuide": {"zh": "该用哪个密码？", "en": "Which password should I use?"},
+    "passwordAdvice": {"zh": "请输入这个临时邮箱的独立密码。可在创建邮箱时保存，或在邮箱设置中修改。", "en": "Use the password for this temporary mailbox. Save it when you create the address or change it in mailbox settings."},
+    "preview": {"zh": "邮箱地址预览", "en": "Mailbox preview"},
     "loginTab": { "zh": "登录邮箱", "en": "Log in" },
     "createTab": { "zh": "创建邮箱", "en": "Create" },
     "passwordHint": { "zh": "输入邮箱密码", "en": "Enter your mailbox password" },

@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { StarRound } from '@vicons/material'
+import { PersonOutlineRound, StarRound } from '@vicons/material'
 import { getRouterPathWithLang } from '../../utils'
 
 import { useGlobalState } from '../../store'
@@ -29,19 +29,21 @@ onMounted(async () => {
         <n-card :bordered="false" embedded v-if="!userSettings.fetched">
             <n-skeleton style="height: 50vh" />
         </n-card>
-        <div v-else-if="userSettings.user_email">
-            <n-alert class="user-bar" type="success" :show-icon="false" :bordered="false">
-                <span>
-                    <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
-                </span>
-                <div v-if="userSettings.unlimited_addresses" class="unlimited" data-testid="unlimited-addresses">
-                    <n-icon :component="StarRound" /> {{ t('unlimited') }}
+        <div v-else-if="userSettings.user_email" class="user-bar">
+            <div class="account-identity">
+                <span class="account-icon" aria-hidden="true"><n-icon :component="PersonOutlineRound" size="28" /></span>
+                <div>
+                    <span>{{ t('currentUser') }}</span>
+                    <strong>{{ userSettings.user_email }}</strong>
                 </div>
-                <router-link v-else-if="openSettings.enableStarReward" class="reward-link"
-                    :to="getRouterPathWithLang('/redeem', locale)">
-                    {{ t('starReward') }}
-                </router-link>
-            </n-alert>
+            </div>
+            <div v-if="userSettings.unlimited_addresses" class="unlimited" data-testid="unlimited-addresses">
+                <n-icon :component="StarRound" /> {{ t('unlimited') }}
+            </div>
+            <router-link v-else-if="openSettings.enableStarReward" class="reward-link"
+                :to="getRouterPathWithLang('/redeem', locale)">
+                {{ t('starReward') }}
+            </router-link>
         </div>
         <div v-else class="center">
             <n-card :bordered="false" embedded style="max-width: 600px;">
@@ -61,11 +63,39 @@ onMounted(async () => {
 }
 
 .user-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
     overflow-wrap: anywhere;
+    text-align: left;
+    margin-bottom: 16px;
 }
-
-.user-bar :deep(.n-alert-body) {
-    padding: 10px 14px;
+.account-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    font-weight: 650;
+    line-height: 1.4;
+    color: #56534b;
+}
+.account-identity strong {
+    display: block;
+    font-size: 17px;
+    color: var(--nb-text);
+}
+.account-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid var(--nb-line);
+    color: var(--nb-line);
+    background: var(--nb-mint);
+    box-shadow: var(--nb-shadow-sm);
 }
 
 .reward-link, .unlimited {
@@ -78,12 +108,12 @@ onMounted(async () => {
     background: var(--nb-mint);
     color: var(--nb-text);
     font-weight: 800;
-    margin: 4px 8px;
+    margin: 0;
 }
 
 .reward-link {
     background: var(--nb-yellow);
-    min-height: 32px;
+    min-height: 44px;
 }
 
 .center {

@@ -65,11 +65,7 @@ onMounted(async () => {
         <div v-else-if="isTelegram">
             <TelegramAddress />
         </div>
-        <div v-else-if="showUserMailboxes" class="center">
-            <n-card :bordered="false" embedded style="width: 100%;">
-                <AddressManagement />
-            </n-card>
-        </div>
+        <AddressManagement v-else-if="showUserMailboxes" />
         <div v-else class="mail-entry">
             <div class="entry-intro">
                 <MailIllustration />
@@ -114,16 +110,6 @@ onMounted(async () => {
     margin-top: 12px;
 }
 
-.center {
-    display: flex;
-    text-align: left;
-    place-items: center;
-    justify-content: center;
-    /* Vertical spacing only: the card must share the header/footers exact
-       horizontal edges (same centered container), so no side margin here. */
-    margin: 20px 0;
-}
-
 .mail-entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -156,6 +142,19 @@ onMounted(async () => {
 .entry-copy h1 span {
     display: inline-block;
     background: linear-gradient(transparent 62%, var(--nb-yellow) 62% 94%, transparent 94%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .entry-copy h1 { animation: title-in .38s ease-out; }
+    .entry-copy h1 span {
+        background-repeat: no-repeat;
+        animation: highlight .42s .2s ease-out backwards;
+    }
+    .entry-copy p { animation: title-in .36s .13s ease-out backwards; }
+    @keyframes title-in {
+        from { opacity: 0; transform: translateY(9px); filter: blur(3px); }
+    }
+    @keyframes highlight { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 }
 
 .entry-copy p {

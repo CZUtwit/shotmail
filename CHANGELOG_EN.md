@@ -10,6 +10,9 @@
 
 ### v1.4.0
 
+- style: |User center| Put the account and navigation on one row on wide screens. Pair the mailbox form with credential guidance, password help or an address preview. Stack the form first on narrow screens and give the domain selector its own row.
+- style: |Interaction| Added a short headline reveal, pointer tilt on the envelope and feedback for tabs and buttons. These effects respect reduced motion. Added keyboard navigation and localized the remaining mailbox form hints.
+- test: |Layout| Covered the two-column and stacked layouts, arrow key navigation, preview updates, credential privacy and reduced motion.
 - fix: |Domain health| Load the Telegram client only when sending an alert so the minimal E2E runner can discover mail and Webhook API tests without the bot library.
 - style: |Mailbox management| Shortened translated tab labels. Aligned tabs, creation, search, pagination and rows. Cards replace the table at 900 px and below or in narrow panels. More groups credentials, transfer and the pink unlink action. Confirmations remain in place.
 - style: |Home| Split the benefits into independent columns that stack on phones. Show three domain tags initially. Removed the repeated promotional banner below the FAQ. Keep the top shortcut in the wide gutter or in the footer on small screens and at the end of the page.

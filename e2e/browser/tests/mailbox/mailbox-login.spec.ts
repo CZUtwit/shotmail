@@ -26,7 +26,7 @@ for (const mode of ['default', 'password-only', 'password-disabled']) {
       await page.goto(`${FRONTEND_URL}/en/`);
       await page.getByRole('button', { name: 'Create Email Address', exact: true }).click();
       const form = page.locator('.n-tab-pane:visible form');
-      await form.locator('.n-input-group .n-input input').fill(`passwordui${Date.now()}`);
+      await form.locator('.address-compose .n-input input').fill(`passwordui${Date.now()}`);
       const createdResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/new_address');
       await form.getByRole('button', { name: 'Create Email Address', exact: true }).click();
       const created = await createdResponse;
