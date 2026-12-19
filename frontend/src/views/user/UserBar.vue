@@ -56,8 +56,7 @@ onMounted(async () => {
 
 <style scoped>
 .n-alert {
-    margin-top: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     text-align: center;
 }
 

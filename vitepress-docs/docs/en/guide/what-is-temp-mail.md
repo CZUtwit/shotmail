@@ -4,6 +4,8 @@
 
 ShotMail is an open-source temporary email service you can host on Cloudflare. Generate a separate address for a signup or app test and copy verification codes directly from the inbox. The project is maintained independently by dawn and builds on Dream Hunter’s MIT-licensed work.
 
+Version 1.4.0 adds [inbox search across pages](./feature/mail-api.md), unread filtering and batch read updates. Mobile mailbox cards offer direct access to the inbox and group credentials, transfer and unlink actions under More.
+
 In v1.3.0, [account-bound unlock codes](./feature/redeem-code.md) can be sent to a signed-in user’s email after a GitHub Star check. Redemption permanently removes the account’s address count limit. IP throttling and domain and mail rules still apply. This feature defaults to off. Upgrade the database to `v0.0.12`.
 
 In v1.2.0, sign in or create an address from the redesigned home page. Filter the current inbox page by sender, subject or body. On mobile, choose **Multi Action** to download selected messages as a ZIP or delete them if the site allows it. Open **Attachments** above the message to view and download files. No database migration is required.

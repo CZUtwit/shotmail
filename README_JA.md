@@ -57,6 +57,15 @@ ShotMail は Cloudflare 上で自分で運用できるオープンソースの�
 
 ## 変更履歴
 
+**v1.4.0** では、入力中は現在のページを絞り込み、Enter キーで受信トレイ全体を検索できます。既読管理を有効にすると、未読メールの抽出と一括既読が可能です。スマートフォンとタブレットでは、メールボックスのカードの「その他」から認証情報の表示、移行、連携解除ができます。
+
+<p align="center">
+  <a href="assets/v1.4.0/mailboxes.png"><img src="assets/v1.4.0/mailboxes.png" width="74%" alt="PC 版のメールボックス管理"></a>
+  <a href="assets/v1.4.0/mailboxes-mobile.png"><img src="assets/v1.4.0/mailboxes-mobile.png" width="23%" alt="スマートフォン版のカード"></a>
+</p>
+
+[受信トレイ](assets/v1.4.0/inbox.png) · [トップページ](assets/v1.4.0/features.png) · [メール API](vitepress-docs/docs/en/guide/feature/mail-api.md)
+
 **v1.3.0** ではアカウント専用の引き換えコードを追加しました。機能が有効なサイトでは、GitHub の Star を読み取り専用で確認し、ログイン中のメールアドレスにのみコードを送信します。15 分以内に引き換えると、そのアカウントのアドレス数の上限が恒久的に解除されます。IP ごとの作成頻度、ドメイン制限、CAPTCHA、送受信のルールは引き続き適用されます。
 
 初期設定では無効です。データベースを `v0.0.12` に移行し、[設定手順と GitHub ポリシーに関する注意点](vitepress-docs/docs/en/guide/feature/redeem-code.md)をご確認ください。[PC 画面](assets/v1.3.0/redeem.png) · [スマートフォン画面](assets/v1.3.0/redeem-mobile.png) · [変更履歴](CHANGELOG_EN.md#main)

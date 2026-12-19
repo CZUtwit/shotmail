@@ -185,6 +185,17 @@ test.describe('User address pagination', () => {
       const outsiderMails = await outsiderMailsRes.json();
       expect(outsiderMails.results).toHaveLength(1);
 
+      const accountHeaders = { 'x-user-token': userJwt };
+      const search = await request.post(`${WORKER_URL}/user_api/mails/search`, {
+        headers: accountHeaders, data: { query: 'mail' },
+      });
+      const boundId = userMails.results[0].id;
+      expect(await search.json()).toEqual({ ids: [boundId], nextBefore: null });
+      const batch = await request.patch(`${WORKER_URL}/user_api/mails/read`, {
+        headers: accountHeaders, data: { ids: [boundId, outsiderMails.results[0].id], isUnread: false },
+      });
+      expect(await batch.json()).toMatchObject({ success: true, updated: 1 });
+
       const forbiddenDeleteRes = await request.delete(
         `${WORKER_URL}/user_api/mails/${outsiderMails.results[0].id}`,
         { headers: { 'x-user-token': userJwt } },
@@ -197,6 +208,7 @@ test.describe('User address pagination', () => {
       expect(outsiderAfterRes.ok()).toBe(true);
       const outsiderAfter = await outsiderAfterRes.json();
       expect(outsiderAfter.results).toHaveLength(1);
+      expect(outsiderAfter.results[0].is_unread).toBe(1);
     } finally {
       try {
         await Promise.allSettled(

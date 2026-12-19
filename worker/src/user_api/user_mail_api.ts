@@ -1,28 +1,8 @@
 import { Context } from "hono";
 import i18n from "../i18n";
-import { handleMailListQuery } from "../common";
 import { getBooleanValue } from "../utils";
 
 export default {
-    getMails: async (c: Context<HonoCustomType>) => {
-        const { user_id } = c.get("userPayload");
-        const { address, limit, offset } = c.req.query();
-        const filterQuerys = [`ua.user_id = ?`];
-        const filterParams = [String(user_id)];
-        if (address) {
-            filterQuerys.push(`rm.address = ?`);
-            filterParams.push(address);
-        }
-        const fromQuery = ` FROM users_address ua`
-            + ` JOIN address a ON a.id = ua.address_id`
-            + ` JOIN raw_mails rm ON rm.address = a.name`
-            + ` WHERE ${filterQuerys.join(" AND ")}`;
-        return await handleMailListQuery(c,
-            `SELECT rm.*${fromQuery}`,
-            `SELECT count(*) as count${fromQuery}`,
-            filterParams, limit, offset, 'rm.id desc'
-        );
-    },
     deleteMail: async (c: Context<HonoCustomType>) => {
         const msgs = i18n.getMessagesbyContext(c);
         if (!getBooleanValue(c.env.ENABLE_USER_DELETE_EMAIL)) {

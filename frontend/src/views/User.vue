@@ -14,7 +14,7 @@ const {
     userTab, globalTabplacement, userSettings, openSettings, showUserSystem
 } = useGlobalState()
 
-const { t } = useScopedI18n('views.User')
+const { t, locale } = useScopedI18n('views.User')
 const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 
 </script>
@@ -22,7 +22,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 <template>
     <div v-if="showUserSystem">
         <UserBar />
-        <n-tabs v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="globalTabplacement">
+        <n-tabs v-if="userSettings.user_email" type="card" class="user-pages" :lang="locale" v-model:value="userTab" :placement="globalTabplacement">
             <n-tab-pane name="address_management" :tab="t('address_management')">
                 <AddressMangement />
             </n-tab-pane>
@@ -44,3 +44,47 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
         </n-tabs>
     </div>
 </template>
+
+
+<style scoped>
+/* Keep the horizontal user navigation fully visible, including translated labels. */
+.user-pages:is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav) {
+    margin: 0;
+}
+.user-pages:is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav .n-tabs-nav-scroll-content) {
+    width: 100%;
+    padding: 0;
+}
+.user-pages:is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav .n-tabs-wrapper) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: var(--nb-gap);
+}
+.user-pages > :deep(.n-tabs-nav .n-tabs-scroll-padding),
+.user-pages > :deep(.n-tabs-nav .n-tabs-tab-pad) { display: none; }
+.user-pages:is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav .n-tabs-tab) {
+    width: 100%;
+    justify-content: center;
+    padding: 0 4px !important;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.2;
+    box-shadow: none !important;
+}
+.user-pages > :deep(.n-tabs-nav .n-tabs-tab__label) { overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+    .user-pages:is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav .n-tabs-wrapper) {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+@media (max-width: 500px) {
+    .user-pages:not([lang="zh"]):is(.n-tabs--top, .n-tabs--bottom) > :deep(.n-tabs-nav .n-tabs-wrapper) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>

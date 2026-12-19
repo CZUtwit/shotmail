@@ -19,7 +19,12 @@ const adminLabels: Record<string, { mails: string; webhook: string; condition: s
 async function openAdminWebhook(page: Page, locale = 'zh') {
   const { mails, webhook } = adminLabels[locale];
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
-  await page.getByText(mails, { exact: true }).click();
+  await expect(page.locator('#admin-sections')).toBeAttached();
+  const toggle = page.locator('.section-toggle[aria-expanded="false"]');
+  if (await toggle.isVisible()) await toggle.click();
+  await page.locator('#admin-sections').getByText(mails, { exact: true }).click();
+  const more = page.locator('.section-tabs .more-panes');
+  if (await more.isVisible()) await more.click();
   await page.getByText(webhook, { exact: true }).click();
 }
 

@@ -514,11 +514,3 @@ html.nb-light .n-notification{
   border-radius: 14px !important;
   box-shadow: var(--nb-shadow) !important;
 }
-
-html.nb-light .n-back-top{
-  border: 2px solid var(--nb-line) !important;
-  border-radius: 12px !important;
-  box-shadow: var(--nb-shadow-sm) !important;
-  background-color: var(--nb-yellow) !important;
-  color: #111111 !important;
-}

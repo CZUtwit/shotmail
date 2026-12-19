@@ -12,6 +12,15 @@
   --nb-control-height-lg: var(--nb-control-height);
   --nb-control-min-height: var(--nb-control-height);
   --nb-gap: 12px;
+  --nb-section-gap: clamp(16px, 1.55vw, 24px);
+  --nb-safe-edge: max(16px, env(safe-area-inset-right));
+}
+
+/* Reserve a gutter on both sides when the floating shortcut is visible. */
+@media (min-width: 1280px) {
+  :root {
+    --nb-page-gutter: calc(var(--nb-safe-edge) + 56px);
+  }
 }
 
 *,

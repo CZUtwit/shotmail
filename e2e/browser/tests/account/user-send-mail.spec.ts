@@ -76,7 +76,8 @@ test.describe('User send mail page', () => {
           === `/user_api/bind_address_jwt/${address.address_id}`
       ));
       const addressRow = page.getByRole('row').filter({ hasText: address.address });
-      await addressRow.getByRole('button', { name: 'Address Credential' }).click();
+      await addressRow.getByRole('button', { name: 'More', exact: true }).click();
+      await page.getByText('Address Credential', { exact: true }).click();
       expect((await credentialResponse).ok()).toBe(true);
       await expect(page.getByRole('dialog')).toContainText(address.address);
       await page.getByRole('button', { name: 'close' }).click();

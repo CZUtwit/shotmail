@@ -1,3 +1,4 @@
+import inbox from './inbox';
 import { Hono } from 'hono'
 
 import parsed_mail_api from './parsed_mail_api';
@@ -27,7 +28,9 @@ api.post('/api/attachment/put_url', s3_attachment.getSignedPutUrl)
 api.post('/api/attachment/get_url', s3_attachment.getSignedGetUrl)
 
 // mail crud
-api.get('/api/mails', mails_crud.listMails)
+api.get('/api/mails', inbox.list('mailbox'));
+api.post('/api/mails/search', inbox.search('mailbox'));
+api.patch('/api/mails/read', inbox.setRead('mailbox'));
 api.get('/api/mail/:mail_id', mails_crud.getMail)
 api.delete('/api/mails/:id', mails_crud.deleteMail)
 api.patch('/api/mails/:id/read', mails_crud.updateMailReadStatus)

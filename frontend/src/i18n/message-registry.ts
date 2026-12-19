@@ -71,6 +71,12 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "stopSearch": {"zh": "停止搜索", "en": "Stop search"},
+    "searching": {"zh": "正在搜索，已匹配 {count} 封", "en": "Searching · {count} matches"},
+    "noResults": {"zh": "没有符合条件的邮件", "en": "No matching messages"},
+    "markSelectedRead": {"zh": "标为已读", "en": "Mark as read"},
+    "unreadOnly": {"zh": "仅未读", "en": "Unread"},
+    "searchAll": {"zh": "搜索全部邮件", "en": "Search all mail"},
     "deleted": {
       "en": "Messages deleted",
       "zh": "邮件已删除"
@@ -654,6 +660,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Footer": {
+    "backTop": {"zh": "回到顶部", "en": "Back to top"},
     "quickLinks": {
       "en": "Quick links",
       "zh": "快速链接"
@@ -1250,6 +1257,8 @@ export const MESSAGE_REGISTRY = {
     "password": { "en": "Address password (save it)", "zh": "邮箱密码（请保存）" },
   },
   "views.user.AddressManagement": {
+    "cancel": {"zh": "取消", "en": "Cancel"},
+    "more": {"zh": "更多", "en": "More"},
     "emptyAddress": {
       "en": "No linked addresses yet",
       "zh": "还没有绑定邮箱"
@@ -1294,10 +1303,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Add Mailbox",
       "zh": "添加邮箱"
     },
-    "mail_count": {
-      "en": "Mail Count",
-      "zh": "邮件数量"
-    },
+    "mail_count": {"zh": "收件数", "en": "Received"},
     "itemCount": {
       "en": "Total",
       "zh": "总数"
@@ -1310,10 +1316,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Email Address",
       "zh": "邮箱地址"
     },
-    "send_count": {
-      "en": "Send Count",
-      "zh": "发送数量"
-    },
+    "send_count": {"zh": "发送数", "en": "Sent"},
     "success": {
       "en": "success",
       "zh": "成功"
@@ -1686,6 +1689,8 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.HomeSections": {
+    "collapse": {"zh": "收起", "en": "Show less"},
+    "showAll": {"zh": "查看全部（{count}）", "en": "Show all ({count})"},
     "stepsTitle": {
       "en": "Get your code in 3 steps",
       "zh": "三步收到验证码"
@@ -1722,34 +1727,22 @@ export const MESSAGE_REGISTRY = {
       "en": "Multiple domains",
       "zh": "多域名可选"
     },
-    "featureDomainsDesc": {
-      "en": "Several domains to choose from. If one is blocked, switch and try again.",
-      "zh": "多个域名任选，某个域名被拦截时换一个即可。"
-    },
+    "featureDomainsDesc": {"zh": "按用途选择不同的邮箱后缀。", "en": "Choose a domain for each address."},
     "featureCodeTitle": {
       "en": "One-click code extraction",
       "zh": "验证码一键提取"
     },
-    "featureCodeDesc": {
-      "en": "Copy a detected verification code directly from the inbox. Local mode uses rules on the server.",
-      "zh": "在收件箱直接复制识别出的验证码。本地模式使用服务器端规则提取。"
-    },
+    "featureCodeDesc": {"zh": "直接从邮件列表复制验证码。", "en": "Copy verification codes straight from the inbox."},
     "featurePrivacyTitle": {
       "en": "Protect your real inbox",
       "zh": "保护真实邮箱"
     },
-    "featurePrivacyDesc": {
-      "en": "Sign up without exposing your main email. Spam stays out of your real inbox.",
-      "zh": "注册网站不暴露常用邮箱，垃圾邮件不进主邮箱。"
-    },
+    "featurePrivacyDesc": {"zh": "注册新服务时隐藏常用邮箱。", "en": "Keep your personal address private when signing up."},
     "featureTgTitle": {
       "en": "Telegram community",
       "zh": "Telegram 社群"
     },
-    "featureTgDesc": {
-      "en": "Questions or feedback? Join the group. Updates are posted there first.",
-      "zh": "有问题来群里聊，更新动态第一时间发在群里。"
-    },
+    "featureTgDesc": {"zh": "加入社群，获取更新和帮助。", "en": "Join the group for updates and support."},
     "faqTitle": {
       "en": "FAQ",
       "zh": "常见问题"
@@ -1785,10 +1778,6 @@ export const MESSAGE_REGISTRY = {
     "faq4A": {
       "en": "ShotMail is free to use. Log in, generate an address, and start receiving mail.",
       "zh": "免费使用。登录后即可生成地址收信。"
-    },
-    "marqueeText": {
-      "en": "Free temporary email ✦ Real-time delivery ✦ Multiple domains ✦ One-click code extraction ✦ Protect your real inbox ✦ ",
-      "zh": "免费临时邮箱 ✦ 邮件实时到达 ✦ 多域名可选 ✦ 验证码一键提取 ✦ 保护真实邮箱 ✦ "
     }
   },
   "views.index.AddressBar": {
