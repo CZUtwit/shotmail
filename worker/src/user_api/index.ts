@@ -1,3 +1,4 @@
+import inbox from '../mails_api/inbox';
 import { Hono } from 'hono';
 
 import settings from './settings';
@@ -19,7 +20,9 @@ api.get('/user_api/open_settings', settings.openSettings);
 api.get('/user_api/settings', settings.settings);
 
 // mail api
-api.get('/user_api/mails', user_mail_api.getMails);
+api.get('/user_api/mails', inbox.list('account'));
+api.post('/user_api/mails/search', inbox.search('account'));
+api.patch('/user_api/mails/read', inbox.setRead('account'));
 api.delete('/user_api/mails/:id', user_mail_api.deleteMail);
 
 // send mail api

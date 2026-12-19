@@ -10,9 +10,9 @@ test('create an address with a custom subdomain from the UI', async ({ page, req
 
     const name = `subui${Date.now()}`;
     const createForm = page.locator('.n-tab-pane:visible form');
-    await createForm.locator('.n-input-group .n-input input').fill(name);
+    await createForm.locator('.address-compose .n-input input').fill(name);
 
-    const domainSelect = createForm.locator('.n-input-group .n-select');
+    const domainSelect = createForm.locator('.address-compose .n-select');
     await expect(domainSelect.locator('input')).toHaveCount(0);
 
     const normalSubdomain = createForm.getByRole('radio', { name: 'Normal Domain' });

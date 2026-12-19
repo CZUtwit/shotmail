@@ -108,6 +108,10 @@ test.describe('Mail Gzip Storage', () => {
       expect(results).toHaveLength(1);
       expect(results[0].raw).toContain('Gzip List Test');
       expect(results[0].raw).toContain('compressed content here');
+      const search = await request.post(`${WORKER_GZIP_URL}/api/mails/search`, {
+        headers: { Authorization: `Bearer ${jwt}` }, data: { query: 'COMPRESSED content' },
+      });
+      expect(await search.json()).toEqual({ ids: [results[0].id], nextBefore: null });
     } finally {
       await deleteGzipAddress(request, jwt);
     }

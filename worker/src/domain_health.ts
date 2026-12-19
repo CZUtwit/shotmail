@@ -1,5 +1,4 @@
 import type { Context } from 'hono';
-import { Telegram } from 'telegraf';
 import { getDomains, getJsonSetting, isDomainOrSubdomain, normalizeDomains } from './utils';
 import { lookupMx, nextCheck, type DomainCheck } from './utils/mx';
 
@@ -97,6 +96,7 @@ export async function checkDomains(c: AppContext, settings: HealthSettings) {
     let alertFailed = false;
     if (changes.length && settings.telegramChatId && c.env.TELEGRAM_BOT_TOKEN) {
         try {
+            const { Telegram } = await import('telegraf');
             const bot = new Telegram(c.env.TELEGRAM_BOT_TOKEN);
             await bot.sendMessage(settings.telegramChatId, ['ShotMail · MX', ...changes].join('\n').slice(0, 4096));
         } catch {

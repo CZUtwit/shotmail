@@ -12,6 +12,15 @@
   --nb-control-height-lg: var(--nb-control-height);
   --nb-control-min-height: var(--nb-control-height);
   --nb-gap: 12px;
+  --nb-section-gap: clamp(16px, 1.55vw, 24px);
+  --nb-safe-edge: max(16px, env(safe-area-inset-right));
+}
+
+/* Reserve a gutter on both sides when the floating shortcut is visible. */
+@media (min-width: 1280px) {
+  :root {
+    --nb-page-gutter: calc(var(--nb-safe-edge) + 56px);
+  }
 }
 
 *,
@@ -270,6 +279,27 @@ html.nb-light #app .n-button:not(.n-button--disabled):not(.n-button--loading):no
 @media (max-width: 420px) {
   #app .n-card > .n-card-content {
     padding: 12px !important;
+  }
+}
+
+html.nb-light #app .n-tabs-tab[role="tab"]:focus-visible {
+  outline: 3px solid #2457d6;
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.nb-light :is(.entry-form, .address-management, .mail-toolbar)
+      .n-button:not(.n-button--disabled, .n-button--loading, .n-button--text-type, .n-input .n-button) {
+    transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms;
+    &:active {
+      transform: translate(1px, 2px);
+      box-shadow: none !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:active) {
+        transform: translateY(-2px);
+        box-shadow: var(--nb-shadow) !important;
+      }
+    }
   }
 }
 

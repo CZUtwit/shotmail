@@ -63,7 +63,20 @@ print(response.json())
 
 **Note**: `/admin/mails` follows the same design as `/api/mails`: it returns stored raw MIME data. If you need readable subject/body, parse the raw content on the client side.
 
-**Note**: Keyword filtering has been removed from the backend API. If you need to filter emails by content, please use the frontend filter input in the UI, which filters the currently displayed page.
+Admin content filtering applies to the current page.
+
+## Inbox search and batch read status (v1.4.0)
+
+Typing filters the current page. Press Enter or choose **Search all mail** to search across pages. On a phone, tap the magnifying glass first. Selecting an address in the user center narrows the search to that mailbox. Combine **Unread** with a search, then use **Multi Action** to select messages or the current page and choose **Mark as read**. Changing pages clears the selection.
+
+Use `Authorization: Bearer <jwt>` with `/api/mails` for a single mailbox. Use `x-user-token` with `/user_api/mails` for linked mailboxes. Account requests can include a URL-encoded `address` query parameter on each request to narrow the scope to one linked address.
+
+1. Send `{"query":"invoice"}` to `POST /api/mails/search` or `POST /user_api/mails/search`. The query accepts 1–100 characters of literal text and matches sender, subject, plain text and HTML case-insensitively. The Worker decodes MIME and gzip and excludes attachment contents.
+2. Each request checks up to 10 messages, newest first, and returns only matching IDs and a cursor, such as `{"ids":[85,82],"nextBefore":79}`. Send `{"query":"invoice","before":79}` next. Continue until `nextBefore` is `null`, even if a batch yields no matches. Stop at any time or start a new search to include new arrivals.
+3. Retrieve a page with `GET /api/mails?ids=85,82&limit=20&offset=0`. Pass 1–100 comma-separated positive integer IDs. Both list and search accept `unread=1`. Omit it to search when read tracking is disabled.
+4. Send `{"ids":[85,82],"isUnread":false}` to `PATCH /api/mails/read` or `PATCH /user_api/mails/read`. Set `isUnread` to `true` to mark messages unread. Submit 1–100 positive integer IDs per call. The response, for example `{"success":true,"updated":2}`, counts only authorized rows whose status changed. Repeating a request does not count the same update twice.
+
+Unread filtering and batch updates require `ENABLE_MAIL_READ_STATUS` and return 403 when disabled. Version 1.4.0 uses the existing mail table and requires no additional migration or separate body index.
 
 ## Mail Read Status API
 
@@ -304,4 +317,4 @@ print(response.json())
 
 **Note**: `/user_api/mails` also returns raw RFC822 content from storage; parse it in your client to extract `subject`, `text`, and `html`.
 
-**Note**: Keyword filtering has been removed from the backend API. If you need to filter emails by content, please use the frontend filter input in the UI, which filters the currently displayed page.
+See the inbox search section above for account search and batch read updates.

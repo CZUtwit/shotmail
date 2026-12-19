@@ -8,6 +8,19 @@
 
 ## main
 
+### v1.4.0
+
+- style: |User center| Put the account and navigation on one row on wide screens. Pair the mailbox form with credential guidance, password help or an address preview. Stack the form first on narrow screens and give the domain selector its own row.
+- style: |Interaction| Added a short headline reveal, pointer tilt on the envelope and feedback for tabs and buttons. These effects respect reduced motion. Added keyboard navigation and localized the remaining mailbox form hints.
+- test: |Layout| Covered the two-column and stacked layouts, arrow key navigation, preview updates, credential privacy and reduced motion.
+- fix: |Domain health| Load the Telegram client only when sending an alert so the minimal E2E runner can discover mail and Webhook API tests without the bot library.
+- style: |Mailbox management| Shortened translated tab labels. Aligned tabs, creation, search, pagination and rows. Cards replace the table at 900 px and below or in narrow panels. More groups credentials, transfer and the pink unlink action. Confirmations remain in place.
+- style: |Home| Split the benefits into independent columns that stack on phones. Show three domain tags initially. Removed the repeated promotional banner below the FAQ. Keep the top shortcut in the wide gutter or in the footer on small screens and at the end of the page.
+- feat: |Inbox| Search sender, subject and body across mailbox and account pages. Typing filters the current page. Submitting starts a cancellable search with progress and optional unread filtering.
+- feat: |Worker| Search by descending ID with MIME and gzip support. Batch updates recheck ownership for up to 100 IDs and respect the read status switch. No new database migration is needed.
+- test: |Regression| Covered cross-page search, batch read status, ownership, responsive mailbox cards, domain expansion and footer placement. Updated credential and mobile Webhook navigation tests.
+- docs: |Project| Updated the Chinese, English and Japanese READMEs, screenshots and bilingual mail API documentation.
+
 ### v1.3.0
 
 - style: |Responsive layout| Aligned the home page, admin console and footer. Primary controls and fields are 44 px tall, and related actions share a width. The light cream theme uses fewer shadows. The footer retains copyright and essential links.

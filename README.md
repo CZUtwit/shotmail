@@ -37,6 +37,17 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ## 更新日志
 
+**v1.4.0** · 输入关键词可即时筛选当前页，按回车搜索收件箱所有页面。开启已读状态后，可叠加「仅未读」并批量标为已读。用户中心在手机和平板上改用邮箱卡片，点「更多」可查看凭证、转移或解绑。
+
+添加邮箱时，右侧会显示凭证说明、密码提示或新地址预览。手机上先显示表单。页签支持方向键切换，动效遵循系统的「减少动态效果」设置。
+
+<p align="center">
+  <a href="assets/v1.4.0/mailboxes.png"><img src="assets/v1.4.0/mailboxes.png" width="74%" alt="桌面邮箱管理"></a>
+  <a href="assets/v1.4.0/mailboxes-mobile.png"><img src="assets/v1.4.0/mailboxes-mobile.png" width="23%" alt="手机邮箱卡片"></a>
+</p>
+
+[动效演示](assets/v1.4.0/setup-demo.mp4) · [桌面添加邮箱](assets/v1.4.0/setup.png) · [手机添加邮箱](assets/v1.4.0/setup-mobile.png) · [收件箱](assets/v1.4.0/inbox.png) · [首页功能区](assets/v1.4.0/features.png) · [邮件 API](vitepress-docs/docs/zh/guide/feature/mail-api.md)
+
 **v1.3.0** · 新增绑定登录账号的邮箱解限码。站点启用后，可在用户中心授权验证 GitHub Star，验证通过后兑换码只发到当前登录邮箱。15 分钟内兑换即可永久解除该账号的邮箱数量上限。IP 防刷、域名限制、验证码和收发信规则继续生效。
 
 该功能默认关闭。升级时请先迁移数据库至 `v0.0.12`，并阅读[配置指南和 GitHub 政策提示](vitepress-docs/docs/zh/guide/feature/redeem-code.md)。[桌面兑换页](assets/v1.3.0/redeem.png) · [手机兑换页](assets/v1.3.0/redeem-mobile.png) · [开发日志](CHANGELOG.md#main)
