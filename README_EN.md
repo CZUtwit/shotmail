@@ -61,6 +61,15 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 Disabled by default. Migrate the database to `v0.0.12` and review the [setup guide and GitHub policy notice](vitepress-docs/docs/en/guide/feature/redeem-code.md). [Desktop preview](assets/v1.3.0/redeem.png) · [Mobile preview](assets/v1.3.0/redeem-mobile.png) · [Changelog](CHANGELOG_EN.md#main)
 
+The desktop console pairs a sidebar with the mailbox table or a split message reader. On phones, each mailbox has its own card with direct access to Inbox and Sent. Sorting and bulk actions remain available.
+
+<p align="center">
+  <a href="assets/v1.3.0/admin.png"><img src="assets/v1.3.0/admin.png" width="74%" alt="Desktop mailbox management in Chinese"></a>
+  <a href="assets/v1.3.0/admin-mobile.png"><img src="assets/v1.3.0/admin-mobile.png" width="23%" alt="Mobile mailbox cards in Chinese"></a>
+</p>
+
+[Desktop reader](assets/v1.3.0/reader.png) · [Mobile reader](assets/v1.3.0/reader-mobile.png) · [Domain health](assets/v1.3.0/domain-health.png) · [Mobile domain health](assets/v1.3.0/domain-health-mobile.png)
+
 **v1.2.0** refreshes sign-in and address creation. Filter the current page by sender, subject or body, see the attachment count above each message and select multiple emails on a phone to download or delete. [Changelog](CHANGELOG_EN.md#main)
 
 <p align="center">

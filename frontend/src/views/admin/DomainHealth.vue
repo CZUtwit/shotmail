@@ -56,21 +56,23 @@ onMounted(() => run())
     <section class="health" data-testid="domain-health">
         <div class="toolbar">
             <h2>{{ t('title') }}</h2>
-            <n-space>
+            <div class="paired-actions">
                 <n-button :disabled="busy || (report && dirty)" @click="run()">{{ t('refresh') }}</n-button>
                 <n-button type="primary" :disabled="busy || !report || dirty" @click="run('check')">
                     {{ t('check') }}
                 </n-button>
-            </n-space>
+            </div>
         </div>
         <template v-if="report">
-            <p class="summary">{{ t('summary', { active, total: report.domains.length }) }}</p>
-            <p>{{ t('hint') }}</p>
+            <div class="summary">
+                <strong>{{ t('summary', { active, total: report.domains.length }) }}</strong>
+                <span>{{ t('hint') }}</span>
+            </div>
             <div class="domain-grid">
                 <n-card v-for="row in report.domains" :key="row.domain" size="small" embedded :bordered="false">
                     <div class="toolbar">
                         <strong>{{ row.domain }}</strong>
-                        <n-tag size="small" :type="row.paused ? 'warning' : 'success'">
+                        <n-tag size="small" :bordered="false" :type="row.paused ? 'warning' : 'success'">
                             {{ row.paused ? t('paused') : t('active') }}
                         </n-tag>
                     </div>
@@ -98,8 +100,8 @@ onMounted(() => run())
                         <n-checkbox v-model:checked="form.scheduled" :disabled="busy">{{ t('scheduled') }}</n-checkbox>
                         <n-checkbox v-model:checked="form.autoPause" :disabled="busy">{{ t('autoPause') }}</n-checkbox>
                         <p>{{ t('recovery') }}</p>
-                        <label>{{ t('telegram') }}</label>
-                        <n-input v-model:value="form.telegramChatId" clearable :placeholder="t('optional')"
+                        <label for="health-telegram">{{ t('telegram') }}</label>
+                        <n-input :input-props="{ id: 'health-telegram' }" v-model:value="form.telegramChatId" clearable :placeholder="t('optional')"
                             :disabled="busy || (!report.telegramConfigured && !form.telegramChatId)" />
                         <p>{{ report.telegramConfigured ? t('alertHint') : t('noBot') }}</p>
                     </n-space>
@@ -107,28 +109,28 @@ onMounted(() => run())
                 <n-card :title="t('limits')" size="small" embedded :bordered="false">
                     <p>{{ t('limitHint') }}</p>
                     <div v-for="key in limits" :key="key" class="limit">
-                        <div>
+                        <label :for="'limit-' + key">
                             {{ t(key) }}
                             <small v-if="key !== 'storageMiB'">{{ t('over', { count: report.overLimit[key] }) }}</small>
-                        </div>
-                        <n-input-number v-model:value="form[key]" :min="0" :max="1000000" :precision="0"
+                        </label>
+                        <n-input-number :input-props="{ id: 'limit-' + key }" v-model:value="form[key]" :min="0" :max="1000000" :precision="0"
                             :disabled="busy" :placeholder="t('required')" />
                     </div>
                 </n-card>
             </div>
             <div class="toolbar actions">
                 <n-text v-if="dirty" type="warning">{{ invalid ? t('invalid') : t('dirty') }}</n-text>
-                <n-space>
+                <div class="paired-actions">
                     <n-button :disabled="busy || !dirty" @click="run()">{{ t('discard') }}</n-button>
                     <n-button type="primary" :disabled="busy || !dirty || invalid" @click="run('settings')">
                         {{ t('save') }}
                     </n-button>
-                </n-space>
+                </div>
             </div>
             <div class="toolbar reset">
-                <label>{{ t('resetLabel') }}</label>
-                <n-input-group class="ip">
-                    <n-input v-model:value="ip" :disabled="busy" placeholder="IPv4 / IPv6" />
+                <label for="health-ip">{{ t('resetLabel') }}</label>
+                <n-input-group class="ip query-bar">
+                    <n-input :input-props="{ id: 'health-ip' }" v-model:value="ip" :disabled="busy" placeholder="IPv4 / IPv6" />
                     <n-button :disabled="busy || dirty || !ip.trim()" @click="run('reset_ip')">{{ t('reset') }}</n-button>
                 </n-input-group>
             </div>
@@ -137,21 +139,65 @@ onMounted(() => run())
 </template>
 
 <style scoped>
-.health { max-width: 1040px; margin: 0 auto; padding: 6px; text-align: left; overflow-wrap: anywhere; }
-.toolbar, .limit { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.health {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+}
+.toolbar, .summary { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar { justify-content: space-between; }
+.paired-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.paired-actions .n-button { min-width: 112px; }
+.paired-actions :deep(.n-button__content) { white-space: normal; line-height: 1.2; }
 h2, p, dl { margin: 0; }
 strong { font-size: 16px; }
-.summary { font-weight: 700; margin: 10px 0 4px; }
-.domain-grid, .panels { display: grid; gap: 16px; margin: 18px 0; }
-.domain-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
-.panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0; }
-dt, small { opacity: .75; }
+.summary { gap: 8px 14px; }
+.summary strong { font-size: 14px; background: var(--nb-soft-blue); padding: 5px 10px; border-radius: 6px; }
+.summary span, p { color: #534f47; }
+.domain-grid, .panels { display: grid; gap: 16px; }
+.domain-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 314px), 1fr)); }
+.panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 392px), 1fr)); }
+.health .n-card { box-shadow: none !important; min-width: 0; }
+.domain-grid :deep(.n-card-content) { display: flex; flex-direction: column; }
+.domain-grid .n-tag {
+    height: 28px;
+    border: 0 !important;
+    padding-inline: 10px;
+    border-radius: 6px !important;
+}
+dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 6px 10px;
+    margin: 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+dt, small { color: #625e55; }
 dd { text-align: right; margin: 0; }
-.limit { margin-top: 12px; }
-.limit :deep(.n-input-number) { width: 144px; }
+.domain-grid .n-checkbox-group { margin-top: auto; border-top: 1px solid var(--nb-divider); padding-top: 8px; }
+.panels :deep(.n-card-header__main) { font-weight: 850; font-size: 18px; }
+.panels .n-card:first-child { background-color: #f3fcf8 !important; }
+.limit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 164px;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+.limit .n-input-number { min-width: 0; }
 small { display: block; }
 .actions { justify-content: flex-end; }
-.reset { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 18px; }
-.ip { width: min(100%, 360px); }
+.reset { border-top: 1px solid #bbb6a8; padding-top: 18px; }
+.reset .ip.query-bar { width: min(100%, 440px); }
+@container (max-width: 620px) {
+    .paired-actions { width: 100%; }
+    .paired-actions .n-button { min-width: 0; }
+    .reset .ip.query-bar { width: 100%; }
+}
+@container (max-width: 380px) {
+    .limit { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
 </style>

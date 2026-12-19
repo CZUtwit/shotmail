@@ -10,6 +10,11 @@
 
 ### v1.3.0
 
+- style: |Responsive layout| Aligned the home page, admin console and footer. Primary controls and fields are 44 px tall, and related actions share a width. The light cream theme uses fewer shadows. The footer retains copyright and essential links.
+- style: |Admin console| Added desktop sidebar navigation, evenly sized tabs and a shared grid for domain health and limits. Narrow layouts offer collapsible navigation and mailbox cards with sorting, selection, page size and shortcuts to Inbox and Sent.
+- fix: |Mail| Aligned the independently scrolling list and reader and removed the repeated domain list. Fixed links to Sent, Enter to search and handling of addresses containing `+` or other reserved characters.
+- test: |Layout| Added browser tests for alignment, control sizes, mobile sorting and selection, long messages and Sent searches. Updated admin and reader screenshots in the Chinese, English and Japanese READMEs.
+- test: |UI checks| The production build, 133 frontend unit tests and 63 Chromium tests passed. With sample data, the home page, mailbox manager, mail and domain health views showed no horizontal page overflow at 21 viewport widths from 320 to 2048 px.
 - feat: |Unlock codes| The Worker checks the signed-in user's GitHub Star for `CZUtwit/shotmail` with read-only requests. Only a successful check triggers email delivery to the current sign-in address. Each GitHub ID can be associated with one account at a time.
 - feat: |Account limits| Redemption permanently removes default and role-specific address count limits for creation where enforced, random creation, binding and incoming transfers. Existing roles, IP limits, CAPTCHA, domain and mail rules still apply. Disabling issuance preserves redeemed grants.
 - feat: |Security| Added PKCE and single-use OAuth state valid for 10 minutes. Account-bound codes expire in 15 minutes and can be used once. Resends require a 60-second interval. D1 stores only hashes of state and codes. Messages skip Sent, and failed sends invalidate the code.

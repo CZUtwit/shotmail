@@ -129,7 +129,7 @@ onMounted(async () => {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(24px, 4vw, 60px);
     align-items: center;
-    padding: 24px 2% 16px;
+    padding: 16px 0;
     color: var(--nb-line);
 }
 

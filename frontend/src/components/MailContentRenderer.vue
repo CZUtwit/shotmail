@@ -436,24 +436,32 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-head-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
   max-width: 100%;
 }
-
+.mail-head-actions .n-button, .mail-actions-bottom .n-button {
+  min-width: 0;
+  padding: 0 10px;
+}
+.mail-head-actions :deep(.n-button__content),
+.mail-actions-bottom :deep(.n-button__content) {
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
 .mail-actions-bottom {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 14px;
-  border-top: 3px dashed var(--nb-line, #111111);
+  padding-top: 12px;
+  border-top: 1px solid var(--nb-divider);
 }
-
-.mail-delete-btn {
-  margin-left: auto;
-}
+.mail-actions-bottom .n-button { width: 116px; }
+.mail-delete-btn { margin-left: auto; }
 
 .mail-details {
   font-size: 14px;
@@ -493,26 +501,24 @@ const handleSaveToS3 = async (filename, blob) => {
 
 .mail-more-actions {
   display: grid;
-  gap: 10px;
-  width: 200px;
-  max-width: calc(100vw - 48px);
+  gap: 4px;
+  width: min(216px, calc(100vw - 56px));
 }
-
+.mail-more-actions :deep(.n-button:hover) {
+  box-shadow: none !important;
+  background: var(--nb-soft-cream) !important;
+}
 .mail-more-actions :deep(.n-button) {
   justify-content: flex-start;
+  padding: 6px 10px;
+  border: none !important;
   height: auto;
   min-height: 44px;
-  padding: 6px 8px;
 }
-
 @media (max-width: 767px) {
-  .mail-head-actions { width: 100%; justify-content: space-between; }
-  .mail-head-actions .n-button, .mail-actions-bottom .n-button {
-    padding: 0 9px;
-    flex: 1 1 auto;
-  }
+  .mail-head-actions { width: 100%; }
+  .mail-actions-bottom .n-button { flex: 1 1 110px; }
 }
-
 @media (max-width: 420px) {
   .mail-head-actions :deep(.n-button__icon),
   .mail-actions-bottom :deep(.n-button__icon) { display: none; }

@@ -430,7 +430,6 @@ onMounted(async () => {
 }
 
 .entry-form :deep(.n-form-item) { margin-bottom: 16px; }
-.entry-form :deep(.n-input), .entry-form :deep(.n-base-selection) { min-height: 46px; }
 .entry-form :deep(.n-input__input-el) { font-size: 16px; }
 .entry-form :deep(.n-radio) { min-height: 44px; align-items: center; }
 .entry-form :deep(.n-button) { min-height: 44px; }
@@ -448,17 +447,19 @@ onMounted(async () => {
 .entry-form :deep(.n-button:hover) { text-decoration-thickness: 2px; }
 
 .entry-actions {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
 }
-
+.entry-actions:lang(zh) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+}
 .entry-actions .n-button {
-    flex: 1 1 max-content;
-    width: auto;
+    min-width: 0;
     font-size: 16px;
-    min-height: 48px;
+    min-height: var(--nb-control-height);
 }
+.entry-actions :deep(.n-button__content) { white-space: normal; line-height: 1.2; }
 
 .name-row, .entry-links, .switch-login-button {
     display: flex;
@@ -479,7 +480,7 @@ onMounted(async () => {
     border-radius: 12px !important;
 }
 .entry-form .address-compose :deep(.n-input-group-label) {
-    min-height: 46px;
+    min-height: var(--nb-control-height);
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;

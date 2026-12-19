@@ -41,6 +41,15 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 该功能默认关闭。升级时请先迁移数据库至 `v0.0.12`，并阅读[配置指南和 GitHub 政策提示](vitepress-docs/docs/zh/guide/feature/redeem-code.md)。[桌面兑换页](assets/v1.3.0/redeem.png) · [手机兑换页](assets/v1.3.0/redeem-mobile.png) · [开发日志](CHANGELOG.md#main)
 
+管理后台沿用浅黄底和黑色文字。电脑端用侧栏切换功能，邮件列表和阅读区并排显示。手机端把每个邮箱排成一张卡片，可直接查看收件箱、发件箱或批量管理邮箱。
+
+<p align="center">
+  <a href="assets/v1.3.0/admin.png"><img src="assets/v1.3.0/admin.png" width="74%" alt="桌面端邮箱管理"></a>
+  <a href="assets/v1.3.0/admin-mobile.png"><img src="assets/v1.3.0/admin-mobile.png" width="23%" alt="手机端邮箱卡片"></a>
+</p>
+
+[邮件阅读](assets/v1.3.0/reader.png) · [手机阅读](assets/v1.3.0/reader-mobile.png) · [域名健康](assets/v1.3.0/domain-health.png) · [手机端域名健康](assets/v1.3.0/domain-health-mobile.png)
+
 **v1.2.0** · 首页重新排列登录和创建入口，手机端支持多选下载和删除。收件箱可按发件人、主题或正文筛选当前页，阅读时可直接看到附件数量。[开发日志](CHANGELOG.md#main)
 
 <p align="center">
@@ -141,7 +150,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 ### 多语言与界面
 
 - [x] 前后台均支持多语言
-- [x] 新粗野主义品牌界面：首页三步引导与常见问题、钉底三列页脚、空状态引导、阅读面板底部操作行，支持响应式布局
+- [x] 浅色新粗野主义界面，支持桌面分栏阅读、手机邮箱卡片、首页三步引导和精简页脚
 - [x] 支持 Google Ads 集成
 - [x] 使用 shadow DOM 防止样式污染
 - [x] 支持 URL JWT 参数自动登录

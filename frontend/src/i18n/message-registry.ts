@@ -123,14 +123,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Select a message on the left to read it here. Verification codes are extracted automatically and can be copied with one click.",
       "zh": "点左侧任意一封邮件，这里会显示全文。验证码会自动提取出来，点一下就能复制。"
     },
-    "tipTitle": {
-      "en": "Tip",
-      "zh": "小贴士"
-    },
-    "tipText": {
-      "en": "Verification codes are extracted and shown right in the list, ready to copy. If a domain does not receive mail, generate an address on another domain and try again.",
-      "zh": "收到验证码邮件时，列表里会直接显示提取出的验证码，点一下就能复制。某个域名收不到信时，换个域名重新生成地址再试。"
-    },
     "attachments": {
       "en": "Show Attachments",
       "zh": "查看附件"
@@ -662,14 +654,6 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Footer": {
-    "brandName": {
-      "en": "ShotMail",
-      "zh": "闪邮箱 ShotMail"
-    },
-    "tagline": {
-      "en": "Free temporary email. Verification codes arrive in real time, and your real inbox stays private.",
-      "zh": "免费临时邮箱，验证码实时到达，保护你的真实邮箱。"
-    },
     "quickLinks": {
       "en": "Quick links",
       "zh": "快速链接"
@@ -685,14 +669,6 @@ export const MESSAGE_REGISTRY = {
     "docsSite": {
       "en": "Documentation",
       "zh": "使用文档"
-    },
-    "backToTop": {
-      "en": "Back to top",
-      "zh": "回到顶部"
-    },
-    "availableDomains": {
-      "en": "Available domains",
-      "zh": "可用域名"
     },
     "copyright": {
       "en": "Copyright",
@@ -806,6 +782,9 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Admin": {
+    "createShort": { "zh": "创建邮箱", "en": "Create" },
+    "more": { "zh": "更多", "en": "More" },
+    "navigation": { "zh": "管理导航", "en": "Admin navigation" },
     "domainHealth": { "zh": "域名健康", "en": "Domain health" },
     "about": {
       "en": "About",
@@ -940,7 +919,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "电报机器人"
     },
     "unknow": {
-      "en": "Mails with unknow receiver",
+      "en": "Unknown recipients",
       "zh": "无收件人邮件"
     },
     "user": {
@@ -2012,6 +1991,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Account": {
+    "search": { "zh": "搜索邮箱地址", "en": "Search address" },
+    "perPage": { "zh": "{value} / 页", "en": "{value} / page" },
+    "pageSize": { "zh": "每页条数", "en": "Page size" },
+    "sort": { "zh": "排序方式", "en": "Sort by" },
+    "reverseOrder": { "zh": "切换排序方向", "en": "Reverse sort order" },
     "expires_at": {
       "en": "Expires At",
       "zh": "过期时间"
@@ -2069,7 +2053,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "确定要删除这个邮箱吗？"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "mail_count": {
@@ -2125,7 +2109,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "重置密码"
     },
     "selectAll": {
-      "en": "Select All of This Page",
+      "en": "Select page",
       "zh": "全选本页"
     },
     "selectedItems": {

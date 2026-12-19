@@ -210,11 +210,11 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   background: var(--nb-mint, #7fe7d2);
-  border: 2.5px solid var(--nb-line, #111111);
+  border: 2px solid var(--nb-line);
   border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--nb-line, #111111);
+  box-shadow: none;
   padding: 4px 12px;
-  min-height: 40px;
+  min-height: var(--nb-control-height);
   box-sizing: border-box;
   font-weight: 800;
   font-size: 13px;

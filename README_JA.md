@@ -61,6 +61,15 @@ ShotMail は Cloudflare 上で自分で運用できるオープンソースの�
 
 初期設定では無効です。データベースを `v0.0.12` に移行し、[設定手順と GitHub ポリシーに関する注意点](vitepress-docs/docs/en/guide/feature/redeem-code.md)をご確認ください。[PC 画面](assets/v1.3.0/redeem.png) · [スマートフォン画面](assets/v1.3.0/redeem-mobile.png) · [変更履歴](CHANGELOG_EN.md#main)
 
+PC では管理メニューをサイドバーにまとめ、メール一覧と本文を並べて表示します。スマートフォンでは各アドレスをカードで表示し、受信トレイや送信済みメールを直接開けます。並べ替えや一括操作も利用できます。
+
+<p align="center">
+  <a href="assets/v1.3.0/admin.png"><img src="assets/v1.3.0/admin.png" width="74%" alt="PC 版のメールボックス管理画面（中国語）"></a>
+  <a href="assets/v1.3.0/admin-mobile.png"><img src="assets/v1.3.0/admin-mobile.png" width="23%" alt="スマートフォン版のアドレスカード（中国語）"></a>
+</p>
+
+[PC の閲覧画面](assets/v1.3.0/reader.png) · [スマートフォンの閲覧画面](assets/v1.3.0/reader-mobile.png) · [ドメイン監視](assets/v1.3.0/domain-health.png) · [スマートフォンのドメイン監視](assets/v1.3.0/domain-health-mobile.png)
+
 **v1.2.0** ではログインとアドレス作成の画面を一新しました。受信トレイの表示中のページを送信者・件名・本文で絞り込めます。スマートフォンでも複数のメールを選択してダウンロードや削除ができます。[変更履歴](CHANGELOG_EN.md#main)
 
 <p align="center">

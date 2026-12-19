@@ -1,7 +1,7 @@
 <script setup>
 import { watch, onMounted, ref, onBeforeUnmount, computed, nextTick } from "vue";
 import { createReusableTemplate } from '@vueuse/core'
-import { useMessage, useThemeVars } from 'naive-ui'
+import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { SearchOutlined, RefreshRound, CloudDownloadRound } from '@vicons/material'
@@ -13,7 +13,6 @@ import MailSummary from "./MailSummary.vue";
 
 const [DefineMailList, MailList] = createReusableTemplate()
 const message = useMessage()
-const themeVars = useThemeVars()
 const isMobile = useIsMobile()
 
 const props = defineProps({
@@ -88,13 +87,9 @@ const clearFilter = () => {
 }
 
 const {
-  isDark, mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
-  autoRefresh, autoRefreshCountdown, configAutoRefreshInterval, sendMailModel, settings, openSettings
+  mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading,
+  autoRefresh, autoRefreshCountdown, configAutoRefreshInterval, sendMailModel, settings
 } = useGlobalState()
-
-const domains = computed(() => (openSettings.value.domains || []).map(
-  (d) => (typeof d === 'string' ? d : (d.label || d.value))
-).filter(Boolean))
 
 const copyAddress = async () => {
   if (!settings.value.address) return;
@@ -306,7 +301,7 @@ const clickRow = (row) => {
 
 const mailItemClass = (row) => {
   if (multiActionMode.value) return row.checked ? 'mail-selected' : ''
-  return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
+  return curMail.value && row.id == curMail.value.id ? 'overlay' : '';
 };
 
 const deleteMail = async () => {
@@ -490,7 +485,7 @@ onBeforeUnmount(() => {
         @keydown.esc="clearFilter">
         <template #prefix><n-icon :component="SearchOutlined" /></template>
       </n-input>
-      <n-button v-if="data.length" :disabled="loading" @click="multiActionModeClick(true)">{{ t('multiAction') }}</n-button>
+      <n-button v-if="data.length" class="select-button" :disabled="loading" @click="multiActionModeClick(true)">{{ t('multiAction') }}</n-button>
       <n-button type="primary" class="refresh-button" :aria-label="t('refresh')" @click="refresh()">
         <template #icon><n-icon :component="RefreshRound" /></template>
         <span v-if="!isMobile">{{ t('refresh') }}</span>
@@ -531,15 +526,8 @@ onBeforeUnmount(() => {
         </template>
         <template #1>
           <div class="mail-list-pane">
-            <div class="mail-list-scroll mail-list-compact mail-list-flex">
+            <div class="mail-list-scroll mail-list-flex">
               <MailList />
-            </div>
-            <div class="mail-tip-card">
-              <div class="mail-tip-title">{{ t('tipTitle') }}</div>
-              <p class="mail-tip-text">{{ t('tipText') }}</p>
-              <ul class="mail-tip-domain-list">
-                <li v-for="domain in domains" :key="domain">{{ domain }}</li>
-              </ul>
             </div>
           </div>
         </template>
@@ -569,7 +557,7 @@ onBeforeUnmount(() => {
           </div>
         </template>
       </n-split>
-      <div v-else class="mail-list-scroll mail-list-compact">
+      <div v-else class="mail-list-scroll">
         <MailList />
       </div>
     </div>
@@ -589,7 +577,7 @@ onBeforeUnmount(() => {
           <n-button type="success" @click="backFirstPageAndRefresh">{{ t('refreshInbox') }}</n-button>
         </n-space>
       </div>
-      <div v-else class="mail-list-scroll mail-list-compact">
+      <div v-else class="mail-list-scroll">
         <MailList />
       </div>
       <n-drawer v-model:show="curMail" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
@@ -637,20 +625,6 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 
-.overlay {
-  width: 100%;
-  height: 100%;
-  z-index: 1000;
-}
-
-.mail-list-compact :deep(.n-list-item.overlay-dark-backgroud) {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
 .mail-item {
   height: 100%;
 }
@@ -691,7 +665,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 2px 4px 18px 0;
+  margin: 0 0 16px;
   flex-wrap: wrap;
 }
 
@@ -699,7 +673,12 @@ onBeforeUnmount(() => {
 .mail-count { margin-right: auto; font-size: 16px; }
 .mail-toolbar :deep(.n-input__input-el) { font-size: 16px; }
 .mail-toolbar :deep(.n-button), .mail-toolbar :deep(.n-input) { min-height: 44px; }
-.mail-toolbar-filter { flex: 1 1 200px; max-width: 350px; min-width: 0; }
+.mail-toolbar-filter { flex: 1 1 180px; min-width: 0; }
+@media (min-width: 768px) {
+  .mail-toolbar :is(.select-button, .refresh-button) { width: 108px; padding: 0 6px; }
+  .mail-selection .n-button { flex: 1 1 130px; max-width: 180px; }
+  .mail-selection strong { margin-right: auto; }
+}
 .mail-list-scroll :deep(.n-list-item.mail-selected) { background-color: var(--nb-mint) !important; }
 .mail-list-scroll :deep(.n-list-item:focus-visible) {
   outline: 3px solid #2457d6;
@@ -709,7 +688,12 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .mail-toolbar { gap: 10px; margin-bottom: 14px; }
   .mail-toolbar-filter { flex-basis: 100%; max-width: none; order: 1; }
-  .mail-toolbar .filter-button, .mail-toolbar .refresh-button { width: 44px; font-size: 17px; }
+  .mail-toolbar :is(.filter-button, .select-button, .refresh-button) {
+    width: 56px;
+    padding-inline: 4px !important;
+  }
+  .mail-toolbar .select-button :deep(.n-button__content) { white-space: normal; line-height: 1.1; }
+  .mail-toolbar .filter-button, .mail-toolbar .refresh-button { font-size: 17px; }
   .mail-toolbar :deep(.n-pagination) { margin: 0 auto; order: 2; }
   .mail-toolbar :deep(.n-button) { padding: 0 10px; }
   .mail-selection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -772,93 +756,28 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-/* left split pane: list sizes to its cards (capped, then scrolls),
-   tip card follows it — the mail card ends with its content like the
-   preview instead of stretching to a fixed panel height */
-.mail-list-pane {
+/* Both columns share a frame height. Scroll the list and message independently. */
+.left.n-split {
+  height: clamp(480px, calc(100dvh - 380px), 820px);
+}
+.mail-list-pane, .reader-pane {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
 }
-
-.mail-list-pane .mail-list-flex {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: 560px;
-}
-
-.mail-tip-card {
-  flex: 0 0 auto;
-  margin-top: 12px;
-  background: var(--nb-soft-mint, #d9f7ec);
-  border: 3px solid var(--nb-line, #111111);
-  border-radius: 14px;
-  box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
-  padding: 14px 16px;
-}
-
-.mail-tip-title {
-  font-weight: 900;
-  font-size: 15px;
-  margin-bottom: 6px;
-}
-
-.mail-tip-text {
-  margin: 0 0 10px;
-  font-weight: 600;
-  line-height: 1.65;
-}
-
-.mail-tip-domains {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* reader pane: flex column filling the split pane so the card gets a
-   definite height and shrinks to fit. Without this the card sizes to
-   its content, overflows the split pane by the prev/next row height,
-   and the pane's overflow:hidden clips the card bottom (and the
-   action row with it). */
-.reader-pane {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-
-.reader-pane .mail-empty-card {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-}
-
-/* Preview frame: the reader card ends with its content for short mail;
-   long mail caps at the pane height and scrolls inside the body. */
-.reader-pane .mail-reader-card {
-  flex: 0 1 auto;
+.mail-list-pane { padding-right: 4px; }
+.reader-pane { padding-left: 4px; }
+.mail-list-pane .mail-list-flex, .reader-pane .mail-item {
+  flex: 1 1 0;
   min-height: 0;
   max-height: 100%;
-  height: auto;
+  box-shadow: none !important;
 }
-
-.mail-list-pane {
-  padding-right: 6px;
-}
-
-.reader-pane {
-  padding-left: 6px;
-}
-
-/* reader card stretches so the renderer's bottom action row can pin
-   to the panel bottom instead of leaving dead white space. The card
-   itself never scrolls: the mail body scrolls internally so the
-   action row stays visible and clickable. */
 .mail-reader-card {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .mail-reader-card :deep(.n-card-content),
@@ -867,9 +786,6 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  /* border-box: with an indefinite card height the content padding
-     otherwise adds outside the flex height and pushes the bottom
-     action row past the card's bottom edge, where it gets clipped */
   box-sizing: border-box;
 }
 
@@ -879,13 +795,8 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
-/* let the mail body absorb spare panel height so the bottom action
-   row pins to the panel bottom; long mail scrolls inside the body
-   area, never pushing the row out. Flex basis 0 + min-height 0 stop
-   the body's intrinsic height (incl. the iframe's 400px floor) from
-   inflating the panel and clipping the row. */
 .mail-reader-card :deep(.mail-content) {
-  flex: 0 1 auto;
+  flex: 1 0 120px;
   min-height: 0;
   overflow-y: auto;
 }
@@ -894,70 +805,29 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-.left > .mail-list-scroll {
-  margin-top: 12px;
-}
-
-:deep(.mail-item .n-card-header__main) {
-  overflow-wrap: anywhere;
-}
-
-.mail-mobile-reader {
-  min-width: 0;
-}
-
+.mail-mobile-reader { min-width: 0; }
 .mail-list-scroll {
   overflow-y: auto;
   overflow-x: hidden;
+  max-height: 100dvh;
   min-height: clamp(280px, 45vh, 480px);
-  max-height: 100vh;
-  padding-right: 5px;
+  border: 2px solid var(--nb-line);
+  border-radius: 16px;
+  background: var(--nb-surface);
 }
-
-.mail-list-compact :deep(.n-list-item) {
-  height: auto;
-  padding: 12px 14px;
-}
-
-/* Preview frame: every mail is its own card. */
 .mail-list-scroll :deep(.n-list) {
   background: transparent !important;
   border: none !important;
 }
-
 .mail-list-scroll :deep(.n-list-item) {
-  background: var(--nb-surface, #ffffff);
-  border: 3px solid var(--nb-line, #111111) !important;
-  border-radius: 12px;
-  box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
-  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 0;
+  height: auto;
+  border-bottom: 1px solid var(--nb-divider) !important;
 }
-
 .mail-list-scroll :deep(.n-list-item.overlay) {
   background: #ffedb0;
-}
-
-.mail-tip-domain-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.mail-tip-domain-list li {
-  padding: 6px 0;
-  border-bottom: 2px dashed rgba(17, 17, 17, 0.35);
-  overflow-wrap: anywhere;
-}
-
-.mail-tip-domain-list li:last-child {
-  border-bottom: none;
-}
-
-.mail-list-compact :deep(.n-list-item:not(.overlay):hover) {
-  background-color: v-bind("isDark ? 'rgba(255, 255, 255, 0.04)' : themeVars.hoverColor");
+  box-shadow: inset 5px 0 var(--nb-yellow);
 }
 
 .mail-list-scroll :deep(.n-list-item__main) {

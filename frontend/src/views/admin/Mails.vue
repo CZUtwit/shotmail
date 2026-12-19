@@ -1,20 +1,21 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import { SearchRound } from '@vicons/material'
 import MailBox from '../../components/MailBox.vue';
 
 const { adminMailTabAddress } = useGlobalState()
 
 const { t } = useScopedI18n('views.admin.Mails')
 
-const mailBoxKey = ref("")
+const mailBoxKey = ref(0)
 
 const queryMail = () => {
     adminMailTabAddress.value = adminMailTabAddress.value.trim();
-    mailBoxKey.value = Date.now();
+    mailBoxKey.value++;
 }
 
 const fetchMailData = async (limit, offset) => {
@@ -22,7 +23,7 @@ const fetchMailData = async (limit, offset) => {
         `/admin/mails`
         + `?limit=${limit}`
         + `&offset=${offset}`
-        + (adminMailTabAddress.value ? `&address=${adminMailTabAddress.value}` : '')
+        + (adminMailTabAddress.value ? `&address=${encodeURIComponent(adminMailTabAddress.value)}` : '')
     );
 }
 
@@ -32,15 +33,16 @@ const deleteMail = async (curMailId) => {
 </script>
 
 <template>
-    <div style="margin-top: 12px;">
-        <n-input-group class="query-bar">
+    <div>
+        <n-input-group class="query-bar mail-query">
             <n-input v-model:value="adminMailTabAddress" :placeholder="t('addressQueryTip')"
-                @keydown.enter="queryMail" clearable />
+                @keydown.enter="queryMail" clearable :input-props="{ 'aria-label': t('addressQueryTip') }">
+                <template #prefix><n-icon :component="SearchRound" /></template>
+            </n-input>
             <n-button @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="margin-top: 12px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="true" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>
