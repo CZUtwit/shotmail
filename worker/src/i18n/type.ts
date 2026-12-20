@@ -70,6 +70,7 @@ export type LocaleMessages = {
     NameTooShortMsg: string
     NameTooLongMsg: string
     DomainPausedMsg: string
+    CreationBlockedMsg: string
     CreationLimitMsg: string
     MissingClientIpMsg: string
     InvalidDomainMsg: string

@@ -151,6 +151,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ### 管理功能
 
+- [x] [批量申请自动拉黑](vitepress-docs/docs/zh/guide/feature/admin.md)（默认关闭）：按 IP 或 Telegram 用户暂停创建，可设置阈值、封禁时长和提前解封。 [电脑端](assets/creation-guard/desktop.png) · [手机端](assets/creation-guard/mobile.png)
 - [x] 完整的 admin 控制台
 - [x] `admin` 后台创建无前缀邮箱
 - [x] admin 用户管理页面，增加用户地址查看功能

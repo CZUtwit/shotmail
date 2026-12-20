@@ -10,6 +10,9 @@
 
 ### Improvements
 
+- feat: |Abuse prevention| Add opt-in temporary blocks for repeated mailbox requests by IP or Telegram user. Admins can tune the rolling window, inspect blocks and unblock early. Existing inboxes stay accessible. No D1 migration required.
+- test: |Abuse prevention| Cover concurrent requests, normalized IPv6, rolling expiry, allowlists, signed-in creation, redemption, Telegram and mobile unblocking.
+
 - style: |UI| Added a motion layer to the home page: per-character headline reveal, border-beam glow on the address card, spotlight hover on mail cards, a feature marquee, spring button presses and a pop on the verification-code badge. The neo-brutalist layout and palette are unchanged, and all effects respect reduced motion.
 
 ### v1.4.0

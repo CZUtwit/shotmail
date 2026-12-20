@@ -1,5 +1,6 @@
 import { Context } from 'hono'
 
+import { checkWebCreation } from '../creation_guard';
 import { checkCreationLimits } from '../abuse_limits';
 import i18n from '../i18n';
 import { getBooleanValue, getJsonSetting, checkCfTurnstile, isAddressCountLimitReached } from '../utils';
@@ -40,7 +41,7 @@ const createNewAddress = async (c: Context<HonoCustomType>) => {
     } catch (error) {
         return c.text(msgs.TurnstileCheckFailedMsg, 400)
     }
-    const limited = await checkCreationLimits(c);
+    const limited = await checkWebCreation(c) ?? await checkCreationLimits(c);
     if (limited) return limited;
     // Check if custom email names are disabled from environment variable
     const disableCustomAddressName = getBooleanValue(c.env.DISABLE_CUSTOM_ADDRESS_NAME);

@@ -1,5 +1,6 @@
 import { Context, Next } from 'hono';
 
+import { checkWebCreation } from '../creation_guard';
 import { newAddress as createAddress } from '../common';
 import { generateRandomName } from '../utils/address_creation';
 import i18n from '../i18n';
@@ -371,6 +372,8 @@ const redeemAddress = async (
         const result = await getRedeemedAddress(c, row);
         return result ? c.json(result) : c.text(msgs.RedeemCodeUnavailableMsg, 400);
     }
+    const blocked = await checkWebCreation(c);
+    if (blocked) return blocked;
     const maxNameLength = Math.max(
         getIntValue(c.env.MAX_ADDRESS_LEN, 30) - redeemValue.prefix.length,
         1,

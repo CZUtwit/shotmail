@@ -403,3 +403,28 @@ test('Telegram unbind accepts a current credential after a stale credential for 
     }
   }
 });
+
+test('Mini App creation checks both the client IP and the signed Telegram ID', async ({ request }) => {
+  const url = '/admin/ip_blacklist/settings';
+  const original = await (await request.get(url)).json();
+  const owner = Date.now();
+  const attempt = (id: number, ip: string) => request.post('/telegram/new_address', {
+    headers: { 'cf-connecting-ip': ip },
+    data: { initData: initData(id), address: 'sample@invalid.example' },
+  });
+  try {
+    expect((await request.post(url, {
+      data: { ...original, creationGuard: { enabled: true, maxRequests: 1, windowMinutes: 10, blockMinutes: 60 } },
+    })).ok()).toBe(true);
+    expect((await attempt(owner, '192.0.2.21')).status()).toBe(400);
+    expect((await attempt(owner, '192.0.2.22')).status()).toBe(429);
+    expect((await attempt(owner + 1, '192.0.2.21')).status()).toBe(429);
+    const { results } = await (await request.get('/admin/ip_blacklist/blocks')).json();
+    expect(results).toEqual(expect.arrayContaining([
+      expect.objectContaining({ source: 'ip', label: '192.0.2.21' }),
+      expect.objectContaining({ source: 'telegram', label: String(owner) }),
+    ]));
+  } finally {
+    expect((await request.post(url, { data: original })).ok()).toBe(true);
+  }
+});

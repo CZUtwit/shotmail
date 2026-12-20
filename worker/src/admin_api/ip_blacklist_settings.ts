@@ -1,6 +1,7 @@
 import { Context } from "hono";
 import { CONSTANTS } from "../constants";
-import { getJsonSetting, saveSetting } from "../utils";
+import { clearCreationGuard, guardDefaults, validGuard } from '../creation_guard';
+import { getJsonSetting } from "../utils";
 import { IpBlacklistSettings } from "../ip_blacklist";
 import i18n from "../i18n";
 
@@ -13,7 +14,8 @@ async function getIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Respo
     );
 
     // Return default settings if not found
-    return c.json(settings || {
+    return c.json({
+        creationGuard: guardDefaults,
         enabled: false,
         blacklist: [],
         asnBlacklist: [],
@@ -21,7 +23,8 @@ async function getIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Respo
         enableWhitelist: false,
         whitelist: [],
         enableDailyLimit: false,
-        dailyRequestLimit: 1000
+        dailyRequestLimit: 1000,
+        ...settings,
     });
 }
 
@@ -32,6 +35,9 @@ async function saveIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Resp
     const msgs = i18n.getMessagesbyContext(c);
     const settings = await c.req.json<IpBlacklistSettings>();
 
+    if (!settings || (settings.creationGuard !== undefined && !validGuard(settings.creationGuard))) {
+        return c.text(`${msgs.InvalidIpBlacklistSettingMsg}: creationGuard`, 400);
+    }
     // Backward compatibility: default new fields if absent (older frontends)
     settings.enableWhitelist = settings.enableWhitelist ?? false;
     settings.whitelist = settings.whitelist ?? [];
@@ -119,7 +125,12 @@ async function saveIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Resp
         sanitizedWhitelist.push(p);
     }
 
+    // Old clients do not submit the guard. Preserve the policy on unrelated saves.
+    const previous = await getJsonSetting<IpBlacklistSettings>(c, CONSTANTS.IP_BLACKLIST_SETTINGS_KEY);
+    const { enabled, windowMinutes, maxRequests, blockMinutes } =
+        settings.creationGuard ?? previous?.creationGuard ?? guardDefaults;
     const sanitizedSettings: IpBlacklistSettings = {
+        creationGuard: { enabled, windowMinutes, maxRequests, blockMinutes },
         enabled: settings.enabled,
         blacklist: sanitizedBlacklist,
         asnBlacklist: sanitizedAsnBlacklist,
@@ -130,11 +141,15 @@ async function saveIpBlacklistSettings(c: Context<HonoCustomType>): Promise<Resp
         dailyRequestLimit: settings.dailyRequestLimit
     };
 
-    await saveSetting(
-        c,
-        CONSTANTS.IP_BLACKLIST_SETTINGS_KEY,
-        JSON.stringify(sanitizedSettings)
-    );
+    const save = c.env.DB.prepare(
+        `INSERT INTO settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`
+    ).bind(CONSTANTS.IP_BLACKLIST_SETTINGS_KEY, JSON.stringify(sanitizedSettings));
+    if (!enabled && previous?.creationGuard?.enabled) {
+        await c.env.DB.batch([save, clearCreationGuard(c.env)]);
+    } else {
+        await save.run();
+    }
 
     return c.json({ success: true });
 }

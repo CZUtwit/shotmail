@@ -63,6 +63,34 @@ When searching for email addresses, pagination automatically resets to page 1.
 
 ## IP Blacklist / Whitelist
 
+### Automatic blocks for bulk mailbox requests
+
+Go to **Admin → Mailbox Management → IP Blacklist**, enable **Block bulk mailbox requests** and save. On small screens the tab is under **More**. This switch is off by default and independent of the manual blacklist.
+
+| Setting | Initial value | Integer range |
+| --- | --- | --- |
+| Window | 10 minutes | 1–1440 |
+| Request limit | 20 | 1–500 |
+| Block duration | 60 minutes | 1–43200 |
+
+With these values, request 21 in any rolling ten minutes blocks further creation for one hour. This measures frequency and cannot identify bots. Consider a higher limit for shared networks.
+
+- Web creation, signed-in quick creation and first-time prefix redemption share the Cloudflare `CF-Connecting-IP` counter. When enabled, an invalid or missing IP returns 403. Forwarding headers are ignored. Strict allowlist matches bypass automatic IP blocks. Other quotas still apply.
+- Telegram `/new` counts by sender ID so the webhook server never gets blocked. The Mini App checks both client IP and verified Telegram ID.
+- Requests count after initial checks, including later name and domain failures. Blocked HTTP requests return 429 and `Retry-After` in seconds. Retries never extend the block. Admin creation, existing mailboxes and retrieving a previous redemption result are unaffected.
+- The active list shows the source, trigger count and expiry. Confirm **Unblock** to release a source. Disabling and saving clears automatic counters and blocks, leaving manual lists intact.
+- The existing D1 `settings` table stores counters under digest keys. Only triggered records include a readable IP or Telegram ID. Blocks expire without a cron trigger. Schedule the Worker to remove stale records, otherwise they may persist until the next request or deactivation. No new bindings or migration required.
+
+**Admin API** uses existing admin authentication. Read `creationGuard` via `GET /admin/ip_blacklist/settings` and include it with the other settings in `POST /admin/ip_blacklist/settings`. Older clients can omit this field to preserve the current policy.
+
+```json
+{ "creationGuard": { "enabled": false, "windowMinutes": 10, "maxRequests": 20, "blockMinutes": 60 } }
+```
+
+`GET /admin/ip_blacklist/blocks?offset=0` returns up to 20 entries in `results` and a `hasMore` flag. Send an entry’s `id` and `started` (Unix seconds) as JSON to `POST /admin/ip_blacklist/unblock`. The response includes a boolean `removed`.
+
+### Manual access controls
+
 Configure access control in Admin Console → **IP Blacklist Settings**. Applies to: create address, send mail, external send mail API, user registration, and verify code endpoints.
 
 ### IP Whitelist (Strict Mode)

@@ -1,4 +1,6 @@
 import { Context } from "hono";
+import { getIpBlacklistSettings, isWhitelisted } from '../ip_blacklist';
+import { checkTelegramCreation, checkWebCreation } from '../creation_guard';
 import { createAddressToken } from '../address_auth';
 import { CONSTANTS } from "../constants";
 import { bindTelegramAddress, jwtListToAddressData, tgUserNewAddress, unbindTelegramAddress, verifyTelegramBindingToken } from "./common";
@@ -94,7 +96,19 @@ async function newTelegramAddress(c: Context<HonoCustomType>): Promise<Response>
     }
     try {
         const userId = await checkTelegramAuth(c, initData);
-        // get the address list from the KV
+        const settings = await getIpBlacklistSettings(c);
+        const config = settings?.creationGuard;
+        if (config?.enabled) {
+            if (!(settings?.enableWhitelist && isWhitelisted(c.req.header('cf-connecting-ip'), settings.whitelist))) {
+                const blocked = await checkWebCreation(c, config);
+                if (blocked) return blocked;
+            }
+            const retry = await checkTelegramCreation(c, config, userId);
+            if (retry) {
+                c.header('Retry-After', String(retry));
+                return c.text(msgs.CreationBlockedMsg, 429);
+            }
+        }
         const res = await tgUserNewAddress(
             c,
             userId,

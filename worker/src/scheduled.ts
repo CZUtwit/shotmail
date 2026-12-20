@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 import { checkDomains, getHealthSettings } from './domain_health';
+import { cleanupCreationGuard } from './creation_guard';
 import { cleanLimitCounters } from './abuse_limits';
 import { cleanup } from './common'
 import { CONSTANTS } from './constants'
@@ -36,7 +37,7 @@ export async function scheduled(event: ScheduledEvent, env: Bindings, ctx: any) 
         }
     }
     try {
-        await cleanLimitCounters(env);
+        await Promise.all([cleanLimitCounters(env), cleanupCreationGuard(env)]);
     } catch (error) {
         console.error('Quota cleanup failed', error);
     }

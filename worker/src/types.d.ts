@@ -153,6 +153,7 @@ type UserPayload = {
 }
 
 type Variables = {
+    creationGuard?: import('./creation_guard').CreationGuard,
     healthSettings?: import('./domain_health').HealthSettings,
     userPayload: UserPayload,
     userRolePayload: string | undefined | null,

@@ -169,6 +169,7 @@ PC では管理メニューをサイドバーにまとめ、メール一覧と�
 
 ### 管理機能
 
+- [x] [大量申請の自動ブロック](vitepress-docs/docs/en/guide/feature/admin.md)（既定はオフ）。IP または Telegram ユーザーごとに作成を一時停止し、上限や停止時間の設定と手動解除ができます。 [PC](assets/creation-guard/desktop.png) · [スマートフォン](assets/creation-guard/mobile.png)
 - [x] 完全な admin コンソールを備えています
 - [x] `admin` バックエンドからプレフィックスのないメールボックスを作成できます
 - [x] admin ユーザー管理画面でユーザーのアドレスを確認できます

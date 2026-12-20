@@ -169,6 +169,7 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 
 ### Admin Features
 
+- [x] [Optional creation blocks](vitepress-docs/docs/en/guide/feature/admin.md) for bulk requests by IP or Telegram user, with adjustable thresholds, automatic expiry and manual release. [Desktop](assets/creation-guard/desktop.png) · [Mobile](assets/creation-guard/mobile.png)
 - [x] Complete admin console
 - [x] Create mailboxes without prefix in `admin` backend
 - [x] Admin user management page with user address viewing feature
