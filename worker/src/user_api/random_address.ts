@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 
+import { checkWebCreation } from '../creation_guard';
 import { checkCreationLimits } from '../abuse_limits';
 import i18n from '../i18n';
 import { CONSTANTS } from '../constants';
@@ -56,7 +57,7 @@ export default {
         if (await isAddressCountLimitReached(c, user_id, role, maxCount)) {
             return c.text(msgs.MaxAddressCountReachedMsg, 400)
         }
-        const limited = await checkCreationLimits(c);
+        const limited = await checkWebCreation(c) ?? await checkCreationLimits(c);
         if (limited) return limited;
 
         const addressPrefix = await getAddressPrefix(c);

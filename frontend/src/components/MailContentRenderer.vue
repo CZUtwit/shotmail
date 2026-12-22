@@ -233,7 +233,8 @@ const handleSaveToS3 = async (filename, blob) => {
           <template #icon><n-icon :component="ArrowForwardIosFilled" /></template>
           {{ t('nextMail') }}
         </n-button>
-        <n-popover v-model:show="showMoreActions" trigger="click" placement="bottom-end" :show-arrow="false">
+        <n-popover v-model:show="showMoreActions" trigger="click" placement="bottom-end"
+          class="mail-action-menu" :show-arrow="false" :animated="false">
           <template #trigger>
             <n-button ref="moreActionsButton" tertiary :title="t('moreActions')" :aria-label="t('moreActions')"
               :aria-expanded="showMoreActions" @keydown.esc.stop.prevent="closeMoreActions">

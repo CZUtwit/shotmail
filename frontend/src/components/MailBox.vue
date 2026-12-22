@@ -1,6 +1,6 @@
 <script setup>
 import { watch, onMounted, ref, onBeforeUnmount, computed, nextTick } from "vue";
-import { createReusableTemplate } from '@vueuse/core'
+import { createReusableTemplate, useMediaQuery } from '@vueuse/core'
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -523,7 +523,9 @@ const multiActionDownload = async () => {
 
 // Spotlight hover (motion layer): feed the pointer position to the
 // radial-gradient in styles/motion.css via CSS variables.
+const spotlight = useMediaQuery('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
 const onListPointerMove = (event) => {
+  if (!spotlight.value || event.pointerType === 'touch') return;
   const item = event.target.closest?.('.n-list-item');
   if (!item) return;
   const rect = item.getBoundingClientRect();

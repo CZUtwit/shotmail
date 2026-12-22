@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
+import CreationGuard from './CreationGuard.vue'
 import { api } from '../../api'
 
 const { loading } = useGlobalState()
@@ -10,6 +11,9 @@ const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.IpBlacklistSettings')
 
+const guard = ref(null)
+const savedGuard = ref(null)
+const ready = ref(false)
 const enabled = ref(false)
 const ipBlacklist = ref([])
 const asnBlacklist = ref([])
@@ -23,6 +27,8 @@ const fetchData = async () => {
     try {
         loading.value = true
         const res = await api.fetch(`/admin/ip_blacklist/settings`)
+        guard.value = res.creationGuard ?? null
+        savedGuard.value = guard.value ? { ...guard.value } : null
         enabled.value = res.enabled || false
         ipBlacklist.value = res.blacklist || []
         asnBlacklist.value = res.asnBlacklist || []
@@ -31,6 +37,7 @@ const fetchData = async () => {
         ipWhitelist.value = res.whitelist || []
         enableDailyLimit.value = res.enableDailyLimit || false
         dailyRequestLimit.value = res.dailyRequestLimit || 1000
+        ready.value = true
     } catch (error) {
         message.error(error.message || "error");
     } finally {
@@ -39,15 +46,21 @@ const fetchData = async () => {
 }
 
 const save = async () => {
+    if (guard.value && ['maxRequests', 'windowMinutes', 'blockMinutes'].some(key => !guard.value[key])) {
+        message.warning(t('invalidGuard'))
+        return
+    }
     if (enableWhitelist.value && (!ipWhitelist.value || ipWhitelist.value.length === 0)) {
         message.warning(t('whitelist_empty_warning'))
         return
     }
     try {
         loading.value = true
+        const creationGuard = guard.value ? { ...guard.value } : undefined
         await api.fetch(`/admin/ip_blacklist/settings`, {
             method: 'POST',
             body: JSON.stringify({
+                creationGuard,
                 enabled: enabled.value,
                 blacklist: ipBlacklist.value || [],
                 asnBlacklist: asnBlacklist.value || [],
@@ -58,6 +71,7 @@ const save = async () => {
                 dailyRequestLimit: dailyRequestLimit.value
             })
         })
+        savedGuard.value = creationGuard
         message.success(t('successTip'))
     } catch (error) {
         message.error(error.message || "error");
@@ -73,15 +87,23 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px;">
+        <n-card :title="t('title')" :bordered="false" embedded>
             <template #header-extra>
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-popconfirm v-if="savedGuard?.enabled && !guard.enabled" @positive-click="save">
+                    <template #trigger>
+                        <n-button type="primary" :loading="loading">{{ t('save') }}</n-button>
+                    </template>
+                    {{ t('clearWarning') }}
+                </n-popconfirm>
+                <n-button v-else @click="save" type="primary" :disabled="!ready" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </template>
 
+            <CreationGuard v-if="guard" v-model="guard" :saved="savedGuard" />
             <n-space vertical :size="24">
-                <n-alert :show-icon="false" :bordered="false" type="info">
+                <details>
+                    <summary>{{ t('manualHelp') }}</summary>
                     <div style="line-height: 1.8;">
                         <div><strong>{{ t("tip_scope") }}</strong></div>
                         <div>• {{ t("tip_whitelist") }}</div>
@@ -90,7 +112,7 @@ onMounted(async () => {
                         <div>• {{ t("tip_fingerprint") }}</div>
                         <div>• {{ t("tip_daily_limit") }}</div>
                     </div>
-                </n-alert>
+                </details>
 
                 <n-form-item-row :label="t('enable_ip_whitelist')">
                     <n-switch v-model:value="enableWhitelist" :round="false" />
@@ -197,6 +219,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+details { background: var(--nb-soft-mint); border-radius: 10px; padding: 0 14px; }
+summary { font-weight: 750; cursor: pointer; padding: 12px 0; }
+details[open] { padding-bottom: 14px; }
 .center {
     display: flex;
     text-align: left;

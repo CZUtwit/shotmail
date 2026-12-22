@@ -36,6 +36,15 @@ testApi.post('/reset_domain_health', async c => {
   ).run();
   return c.json({ success: true });
 });
+testApi.post('/age_creation_guard', async c => {
+  await c.env.DB.prepare(
+    `UPDATE settings SET value = CASE WHEN json_extract(value, '$.source') IS NULL
+       THEN json_set(value, '$.hits[0]', 1)
+       ELSE json_set(value, '$.expires', 1) END
+     WHERE key GLOB 'creation-guard:*'`
+  ).run();
+  return c.json({ success: true });
+});
 testApi.post('/star_clock', async c => {
   const { userId, seconds } = await c.req.json<{ userId: number; seconds: number }>();
   await c.env.DB.prepare(

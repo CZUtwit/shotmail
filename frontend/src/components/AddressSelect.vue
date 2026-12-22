@@ -1,10 +1,10 @@
 <script setup>
 import { computed, h, onMounted, ref, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, useTimeoutFn } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { NTag, useMessage } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
-import { Copy } from '@vicons/fa'
+import { Copy, Check } from '@vicons/fa'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -203,16 +203,19 @@ const onAddressChange = async (value) => {
 }
 
 const copyDone = ref(false)
-let copyDoneTimer = null
+const { start: resetCopy, stop: stopReset } = useTimeoutFn(() => { copyDone.value = false }, 1400, { immediate: false })
+watch(() => settings.value.address, () => {
+    stopReset()
+    copyDone.value = false
+})
 const copy = async () => {
     try {
-        await toClipboard(settings.value.address)
+        const address = settings.value.address
+        await toClipboard(address)
+        if (address !== settings.value.address) return
         message.success(t('copied'));
-        // spring bounce feedback (motion layer)
-        copyDone.value = false
-        requestAnimationFrame(() => { copyDone.value = true })
-        clearTimeout(copyDoneTimer)
-        copyDoneTimer = setTimeout(() => { copyDone.value = false }, 550)
+        copyDone.value = true
+        resetCopy()
     } catch (e) {
         message.error(e.message || "error");
     }
@@ -234,7 +237,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
             class="address-select" />
         <slot name="actions" />
         <n-button v-if="showCopy" class="address-copy" :class="{ 'nb-copy-done': copyDone }" @click="copy" :size="size" tertiary type="primary">
-            <template #icon><n-icon :component="Copy" /></template>
+            <template #icon><n-icon :component="copyDone ? Check : Copy" /></template>
             {{ t('copy') }}
         </n-button>
     </n-flex>

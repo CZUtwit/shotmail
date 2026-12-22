@@ -1690,6 +1690,8 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.HomeSections": {
+    "pause": {"zh": "暂停滚动", "en": "Pause scrolling"},
+    "play": {"zh": "继续滚动", "en": "Resume scrolling"},
     "collapse": {"zh": "收起", "en": "Show less"},
     "showAll": {"zh": "查看全部（{count}）", "en": "Show all ({count})"},
     "stepsTitle": {
@@ -2473,6 +2475,32 @@ export const MESSAGE_REGISTRY = {
     "saved": { "zh": "设置已保存", "en": "Settings saved" },
   },
   "views.admin.IpBlacklistSettings": {
+    "all": {"zh": "全部", "en": "All"},
+    "find": {"zh": "搜索 IP 或用户 ID", "en": "Search IP or user ID"},
+    "remaining": {"zh": "剩余 {time}", "en": "{time} remaining"},
+    "loadFailed": {"zh": "加载失败，请点击刷新重试。", "en": "Couldn’t load blocks. Select Refresh to try again."},
+    "noResults": {"zh": "没有匹配的封禁记录。", "en": "No matching blocks."},
+    "dirty": {"zh": "规则尚未保存", "en": "Unsaved rule changes"},
+    "undo": {"zh": "撤销修改", "en": "Revert changes"},
+    "manualHelp": {"zh": "手动黑白名单与每日限额说明", "en": "About manual lists and daily limits"},
+    "guard": {"zh": "自动拉黑批量申请", "en": "Block bulk mailbox requests"},
+    "scope": {"zh": "网页按 IP 计数，Telegram 机器人按用户 ID 计数。仅暂停创建新邮箱，现有邮箱可正常使用。", "en": "Web requests count by IP, Telegram bot requests by user ID. Only new mailboxes are blocked. Existing mailboxes keep working."},
+    "windowMinutes": {"zh": "统计时长（分钟）", "en": "Window (minutes)"},
+    "maxRequests": {"zh": "允许申请次数", "en": "Request limit"},
+    "blockMinutes": {"zh": "封禁时长（分钟）", "en": "Block (minutes)"},
+    "rule": {"zh": "近 {window} 分钟内，第 {number} 次起封禁 {minutes} 分钟。", "en": "Request {number} within any {window} minutes triggers a {minutes}-minute block."},
+    "clearWarning": {"zh": "关闭并保存会清空自动封禁记录和计数。", "en": "Saving with this off clears all automatic blocks and counters."},
+    "blocks": {"zh": "当前自动封禁", "en": "Active automatic blocks"},
+    "inactive": {"zh": "自动拉黑尚未启用。打开开关并保存后开始计数。", "en": "Automatic blocking is off. Enable it and save to start counting."},
+    "empty": {"zh": "暂无自动封禁记录。", "en": "No active blocks."},
+    "expires": {"zh": "申请 {count} 次 · {time} 解封", "en": "{count} requests · Ends {time}"},
+    "unblock": {"zh": "解封", "en": "Unblock"},
+    "confirm": {"zh": "确认提前解除 {label} 的自动封禁？", "en": "Remove the automatic block for {label}?"},
+    "released": {"zh": "已解除自动封禁", "en": "Automatic block removed"},
+    "reload": {"zh": "刷新", "en": "Refresh"},
+    "previous": {"zh": "上一页", "en": "Previous"},
+    "next": {"zh": "下一页", "en": "Next"},
+    "invalidGuard": {"zh": "请填写统计时长、允许次数和封禁时长。", "en": "Enter the window, request limit and block duration."},
     "asn_blacklist": {
       "en": "ASN Organization Blacklist",
       "zh": "ASN 组织（运营商）黑名单"

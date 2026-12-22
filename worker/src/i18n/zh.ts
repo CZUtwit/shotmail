@@ -72,6 +72,7 @@ const messages: LocaleMessages = {
     NameTooShortMsg: "名称太短",
     NameTooLongMsg: "名称太长",
     DomainPausedMsg: "该域名已暂停创建新邮箱",
+    CreationBlockedMsg: "申请过于频繁，已暂停创建邮箱。现有邮箱可正常使用。",
     CreationLimitMsg: "创建邮箱过于频繁，请稍后重试",
     MissingClientIpMsg: "缺少客户端 IP 地址",
     InvalidDomainMsg: "无效的域名",

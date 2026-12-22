@@ -72,6 +72,7 @@ const messages: LocaleMessages = {
     NameTooShortMsg: "Name is too short",
     NameTooLongMsg: "Name is too long",
     DomainPausedMsg: "New addresses are paused for this domain",
+    CreationBlockedMsg: "Too many requests. Mailbox creation is temporarily blocked. Existing mailboxes remain available.",
     CreationLimitMsg: "Too many address creation requests. Please try again later.",
     MissingClientIpMsg: "Client IP is required",
     InvalidDomainMsg: "Invalid domain",

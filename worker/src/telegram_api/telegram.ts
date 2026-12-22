@@ -4,6 +4,8 @@ import { Telegraf, Context as TgContext, Markup } from "telegraf";
 import { callbackQuery } from "telegraf/filters";
 
 import { CONSTANTS } from "../constants";
+import { getIpBlacklistSettings } from '../ip_blacklist';
+import { checkTelegramCreation } from '../creation_guard';
 import { getPausedDomains, isPaused } from '../domain_health';
 import { getBooleanValue, getDomains, getJsonObjectValue, trimLower, htmlToText } from '../utils';
 import { loadTelegramSettings } from "./settings";
@@ -195,6 +197,11 @@ export function newTelegramBot(c: Context<HonoCustomType>, token: string): Teleg
         try {
             // @ts-ignore
             const address = ctx?.message?.text.slice("/new".length).trim();
+            // Telegram's webhook IP belongs to Telegram, not the sender.
+            const config = (await getIpBlacklistSettings(c))?.creationGuard;
+            if (await checkTelegramCreation(c, config, userId.toString())) {
+                return await ctx.reply(msgs.CreationBlockedMsg);
+            }
             const res = await tgUserNewAddress(c, userId.toString(), address, msgs);
             return await ctx.reply(`${msgs.TgCreateSuccessMsg}\n`
                 + `${msgs.TgAddressMsg} ${res.address}\n`

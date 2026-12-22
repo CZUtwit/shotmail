@@ -6,6 +6,7 @@ import { User, ExchangeAlt } from '@vicons/fa'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
+import MotionHeadline from './MotionHeadline.vue'
 import MailIllustration from './MailIllustration.vue'
 import Login from '../common/Login.vue'
 import TelegramAddress from './TelegramAddress.vue'
@@ -28,11 +29,6 @@ const showAddressManage = ref(false)
 
 const currentDomain = computed(() => settings.value.address?.split('@')[1] || '')
 
-// Per-character headline reveal (motion layer); the full text stays on
-// the h1 aria-label so screen readers read it as one sentence.
-const headlineChars = computed(() => [...t('headline')])
-const highlightChars = computed(() => [...t('highlight')])
-
 const onUserLogin = async () => {
     await router.push(getRouterPathWithLang("/user", locale.value))
 }
@@ -48,7 +44,7 @@ onMounted(async () => {
             <n-skeleton style="height: 50vh" />
         </n-card>
         <div v-else-if="settings.address">
-            <div class="address-card">
+            <div class="address-card mailbox-beam">
                 <div class="address-side">
                     <span class="address-bar-label-text">{{ t('addressLabel') }}</span>
                     <span v-if="currentDomain" class="address-domain-capsule">{{ t('currentDomain') }} · @{{ currentDomain }}</span>
@@ -75,11 +71,7 @@ onMounted(async () => {
             <div class="entry-intro">
                 <MailIllustration />
                 <div class="entry-copy">
-                    <h1 :aria-label="`${t('headline')} ${t('highlight')}`"><span aria-hidden="true"><span
-                                v-for="(ch, i) in headlineChars" :key="`h${i}`" class="nb-char"
-                                :style="{ '--i': i }">{{ ch }}</span> <span class="entry-highlight"><span
-                                    v-for="(ch, i) in highlightChars" :key="`g${i}`" class="nb-char"
-                                    :style="{ '--i': headlineChars.length + i }">{{ ch }}</span></span></span></h1>
+                    <MotionHeadline :headline="t('headline')" :highlight="t('highlight')" />
                     <p>{{ t('intro') }}</p>
                 </div>
             </div>
@@ -148,21 +140,11 @@ onMounted(async () => {
     text-wrap: balance;
 }
 
-.entry-copy h1 .entry-highlight {
-    display: inline-block;
-    background: linear-gradient(transparent 62%, var(--nb-yellow) 62% 94%, transparent 94%);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-    .entry-copy h1 .entry-highlight {
-        background-repeat: no-repeat;
-        animation: highlight .42s .2s ease-out backwards;
-    }
     .entry-copy p { animation: title-in .36s .13s ease-out backwards; }
     @keyframes title-in {
         from { opacity: 0; transform: translateY(9px); filter: blur(3px); }
     }
-    @keyframes highlight { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 }
 
 .entry-copy p {

@@ -16,6 +16,7 @@ import worker_config from './worker_config'
 import admin_mail_api from './admin_mail_api'
 import { sendMailbyAdmin, sendMailByBindingAdmin } from './send_mail'
 import db_api from './db_api'
+import { listCreationBlocks, unblockCreation } from '../creation_guard'
 import ip_blacklist_settings from './ip_blacklist_settings'
 import ai_extract_settings from './ai_extract_settings'
 import config_api from './config_api'
@@ -118,6 +119,9 @@ api.put('/admin/redeem_codes/:id', redeem_code_api.updateRedeemCode)
 api.delete('/admin/redeem_codes/:id', redeem_code_api.deleteRedeemCode)
 
 // IP blacklist settings
+api.get('/admin/ip_blacklist/blocks', listCreationBlocks)
+api.post('/admin/ip_blacklist/blocks', listCreationBlocks)
+api.post('/admin/ip_blacklist/unblock', unblockCreation)
 api.get('/admin/ip_blacklist/settings', ip_blacklist_settings.getIpBlacklistSettings)
 api.post('/admin/ip_blacklist/settings', ip_blacklist_settings.saveIpBlacklistSettings)
 

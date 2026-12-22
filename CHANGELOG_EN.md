@@ -10,6 +10,14 @@
 
 ### Improvements
 
+- fix: |Mail reader| Keep actions 44px tall as the menu opens. Fade and slide the menu only when motion is enabled. Verify focus returns to the trigger on Escape.
+- test: |CI| Annotate browser test failures with source locations on GitHub while keeping mailbox data and snapshots out of annotations.
+- feat: |Admin| Filter active blocks by source, search IP addresses or Telegram user IDs across pages, and refresh on countdown expiry. Allow reverting edits and require confirmation before clearing counters.
+- fix: |Home and mail| Align the active tab underline and wrap English headings by word. Add pause controls, domain and FAQ transitions and copy feedback. Respect reduced motion for the ticker and mail spotlight.
+- test: |UI| Check mobile form spacing in one frame. Cover keyboard controls, reduced motion, filtering, clock skew, retry and deactivation confirmation.
+- feat: |Abuse prevention| Add opt-in temporary blocks for repeated mailbox requests by IP or Telegram user. Admins can tune the rolling window, inspect blocks and unblock early. Existing inboxes stay accessible. No D1 migration required.
+- test: |Abuse prevention| Cover concurrent requests, normalized IPv6, rolling expiry, allowlists, signed-in creation, redemption, Telegram and mobile unblocking.
+
 - style: |UI| Added a motion layer to the home page: per-character headline reveal, border-beam glow on the address card, spotlight hover on mail cards, a feature marquee, spring button presses and a pop on the verification-code badge. The neo-brutalist layout and palette are unchanged, and all effects respect reduced motion.
 
 ### v1.4.0

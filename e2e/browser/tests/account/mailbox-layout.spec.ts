@@ -104,24 +104,30 @@ test('mailbox setup pairs the form with safe guidance and supports keyboard navi
   await expect(guide).not.toContainText('private-test-credential');
   for (const width of [1440, 1024, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    const panel = await form.boundingBox();
-    const aside = await guide.boundingBox();
-    expect(panel).not.toBeNull();
-    expect(aside).not.toBeNull();
-    if (width >= 1024) {
-      expect(panel!.y).toBeCloseTo(aside!.y, 0);
-      expect(panel!.x + panel!.width).toBeLessThan(aside!.x);
-    } else {
-      expect(panel!.x).toBeCloseTo(aside!.x, 0);
-      expect(panel!.y + panel!.height).toBeLessThan(aside!.y);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    // Read both rectangles in one frame. The textarea can resize while Naive UI
+    // settles after a viewport change, making sequential boundingBox calls disagree.
+    await expect.poll(() => page.locator('.guided').evaluate(el => {
+      const panel = el.querySelector('.entry-form')!.getBoundingClientRect();
+      const aside = el.querySelector('.mailbox-guide')!.getBoundingClientRect();
+      const stacked = innerWidth < 1024;
+      return {
+        aligned: Math.abs(stacked ? panel.x - aside.x : panel.y - aside.y) < 0.5,
+        spaced: (stacked ? aside.top - panel.bottom : aside.left - panel.right) >= 15.5,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    })).toEqual({ aligned: true, spaced: true, overflow: 0 });
   }
   await form.getByRole('tab', { name: '登录并绑定' }).press('ArrowRight');
   await form.locator('.address-compose input').first().fill('hello');
   await expect(guide.locator('.preview-address')).toHaveText('hello@' + domains[0]);
   await expect(add).toHaveAttribute('aria-selected', 'true');
   await page.setViewportSize({ width: 1280, height: 900 });
+  const currentLabel = form.locator('.n-tabs-tab--active .n-tabs-tab__label');
+  await expect(currentLabel).toHaveText('创建邮箱');
+  await expect.poll(() => currentLabel.evaluate(el => {
+    const marker = getComputedStyle(el, '::after');
+    return marker.left === '0px' && marker.right === '0px' && new DOMMatrix(marker.transform).a === 1;
+  })).toBe(true);
   const art = guide.locator('.mail-art');
   await art.hover({ position: { x: 32, y: 32 } });
   const transform = () => art.locator('svg').evaluate(svg => getComputedStyle(svg).transform);
@@ -131,4 +137,34 @@ test('mailbox setup pairs the form with safe guidance and supports keyboard navi
   await expect.poll(transform).not.toBe('none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(transform).toBe('none');
+});
+
+test('home motion can be paused by keyboard and follows reduced motion preferences', async ({ page }) => {
+  await settings(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(FRONTEND_URL + '/en/');
+  const title = page.locator('.entry-copy h1');
+  await expect(title).toHaveAccessibleName('Temporary email, on demand');
+  await expect(title.locator('.token')).toHaveText(['Temporary', 'email,', 'on', 'demand']);
+  const track = page.locator('.nb-marquee-track');
+  expect(await track.evaluate(el => el.clientWidth >= 2 * el.parentElement!.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Pause scrolling' }).press('Enter');
+  await expect(track).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: 'Resume scrolling' }).press('Space');
+  await expect(track).toHaveCSS('animation-play-state', 'running');
+  const faq = page.locator('.faq-head').first();
+  await faq.press('Enter');
+  await expect(faq).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#faq1Q')).toHaveAttribute('aria-hidden', 'false');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(track).toBeHidden();
+  await expect(title.locator('.token').first()).toHaveCSS('animation-name', 'none');
+  // The global reduced-motion rule uses 0.01ms to preserve transition events.
+  expect(await page.locator('#faq1Q').evaluate(el => {
+    const duration = getComputedStyle(el).transitionDuration;
+    return parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
+  })).toBeLessThanOrEqual(0.01);
+  await faq.press('Enter');
+  await expect(page.locator('#faq1Q')).toBeHidden();
 });

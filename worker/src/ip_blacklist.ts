@@ -6,6 +6,7 @@ import { CONSTANTS } from './constants';
  * IP Blacklist Settings stored in database
  */
 export type IpBlacklistSettings = {
+    creationGuard?: import('./creation_guard').CreationGuard;
     enabled?: boolean;
     blacklist?: string[];  // Array of regex patterns or plain strings
     asnBlacklist?: string[];  // Array of ASN organization patterns (e.g., "Google LLC", "Amazon")
@@ -90,7 +91,7 @@ function isBlacklisted(value: string | null | undefined, blacklist: string[], ca
  *   "2001:db8::1"          → exact match only
  *   "^192\\.168\\.1\\.\\d+$" → regex (contains anchors/escapes)
  */
-function isWhitelisted(value: string | null | undefined, whitelist: string[] | undefined): boolean {
+export function isWhitelisted(value: string | null | undefined, whitelist: string[] | undefined): boolean {
     if (!value || !whitelist || whitelist.length === 0) {
         return false;
     }
@@ -276,6 +277,7 @@ export async function checkAccessControl(
 
         // Layer 2a: fingerprint blacklist (does not require IP)
         if (!whitelistResult.hit) {
+            c.set('creationGuard', settings.creationGuard);
             const fingerprintResp = checkFingerprintBlacklist(c, settings);
             if (fingerprintResp) return fingerprintResp;
         }
