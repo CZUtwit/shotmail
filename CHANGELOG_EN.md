@@ -10,6 +10,7 @@
 
 ### Improvements
 
+- test: |CI| Annotate browser test failures with source locations on GitHub while keeping mailbox data and snapshots out of annotations.
 - feat: |Admin| Filter active blocks by source, search IP addresses or Telegram user IDs across pages, and refresh on countdown expiry. Allow reverting edits and require confirmation before clearing counters.
 - fix: |Home and mail| Align the active tab underline and wrap English headings by word. Add pause controls, domain and FAQ transitions and copy feedback. Respect reduced motion for the ticker and mail spotlight.
 - test: |UI| Check mobile form spacing in one frame. Cover keyboard controls, reduced motion, filtering, clock skew, retry and deactivation confirmation.

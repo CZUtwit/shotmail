@@ -57,6 +57,25 @@ jobs:
         working-directory: e2e
         run: docker compose up --no-build --abort-on-container-exit --exit-code-from e2e-runner
 
+      - name: Annotate failing browser tests
+        if: failure() && matrix.project == 'browser'
+        working-directory: e2e
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+
+          # Publish source locations only. Playwright snapshots can contain mailbox data.
+          for report in Path("test-results").glob("*/error-context.md"):
+              text = report.read_text(encoding="utf-8")
+              location = re.search(r"^- Location: (browser/tests/[\w./-]+\.spec\.ts):(\d+):\d+$", text, re.M)
+              if not location:
+                  continue
+              path, start = location.groups()
+              frame = re.search(r"^> (\d+) +\|", text.partition("# Test source")[2], re.M)
+              line = frame[1] if frame else start
+              print(f"::error file=e2e/{path},line={line}::Playwright failed in {path} (test at {start}, frame at {line})")
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v6
