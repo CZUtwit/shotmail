@@ -10,6 +10,7 @@
 
 ### Improvements
 
+- fix: |Mail reader| Keep actions 44px tall as the menu opens. Fade and slide the menu only when motion is enabled. Verify focus returns to the trigger on Escape.
 - test: |CI| Annotate browser test failures with source locations on GitHub while keeping mailbox data and snapshots out of annotations.
 - feat: |Admin| Filter active blocks by source, search IP addresses or Telegram user IDs across pages, and refresh on countdown expiry. Allow reverting edits and require confirmation before clearing counters.
 - fix: |Home and mail| Align the active tab underline and wrap English headings by word. Add pause controls, domain and FAQ transitions and copy feedback. Respect reduced motion for the ticker and mail spotlight.

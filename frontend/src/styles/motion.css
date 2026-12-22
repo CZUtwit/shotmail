@@ -143,6 +143,14 @@ html.nb-light .n-button.address-copy.nb-copy-done:not(.n-button--disabled) {
   background: var(--nb-mint) !important;
 }
 
+/* Keep the teleported menu at its actual hit-target size from the first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .mail-action-menu { animation: mail-menu-in 150ms ease-out; }
+  @keyframes mail-menu-in {
+    from { opacity: .3; translate: 0 -4px; }
+  }
+}
+
 /* Spring feedback */
 html.nb-light .n-button {
   transition: background-color 140ms ease, box-shadow 140ms ease,

@@ -121,10 +121,18 @@ test('the message list and reader align with a long body and an open menu', asyn
   await expectEqualButtons(reader.locator('.mail-head-actions button'));
   const actions = await reader.locator('.mail-actions-bottom').boundingBox();
   expect(actions!.y + actions!.height).toBeLessThanOrEqual(readerBox!.y + readerBox!.height);
-  await reader.getByRole('button', { name: '更多操作', exact: true }).click();
-  await expect(page.locator('.mail-more-actions')).toBeVisible();
-  await expectEqualButtons(page.locator('.mail-more-actions .n-button'));
-  await expectAligned(page);
+  const more = reader.getByRole('button', { name: '更多操作', exact: true });
+  const actionsInMenu = page.locator('.mail-more-actions .n-button');
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await more.click();
+    await expect(actionsInMenu.first()).toBeFocused();
+    await expectEqualButtons(actionsInMenu);
+    await expectAligned(page);
+    await page.keyboard.press('Escape');
+    await expect(actionsInMenu).toHaveCount(0);
+    await expect(more).toBeFocused();
+  }
 });
 
 test('mobile Sent opens the selected address and submits a new query with pagination', async ({ page }) => {
