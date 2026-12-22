@@ -80,19 +80,40 @@ export function clearCreationGuard(env: Bindings) {
 }
 
 export async function listCreationBlocks(c: AppContext) {
-    const offset = Number(c.req.query('offset') ?? 0);
-    if (!Number.isSafeInteger(offset) || offset < 0) return c.text('Invalid offset', 400);
+    // Sensitive search text travels in a POST body, not in the request URL.
+    const input = c.req.method === 'POST'
+        ? await c.req.json<{ source?: string; query?: string; offset?: number }>()
+        : { source: c.req.query('source'), query: '', offset: Number(c.req.query('offset') ?? 0) };
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return c.text('Invalid block filters', 400);
+    const { source = 'all', query = '', offset = 0 } = input;
+    if (!Number.isSafeInteger(offset) || offset < 0 || !['all', 'ip', 'telegram'].includes(source)
+        || typeof query !== 'string' || query.length > 64) {
+        return c.text('Invalid block filters', 400);
+    }
     const now = Math.floor(Date.now() / 1000);
     const { results } = await c.env.DB.prepare(
-        `SELECT substr(key, ?) AS id, value FROM settings
-         WHERE key GLOB ? AND json_extract(value, '$.source') IS NOT NULL
-           AND json_extract(value, '$.expires') > ?
-         ORDER BY json_extract(value, '$.started') DESC, key LIMIT 21 OFFSET ?`
-    ).bind(prefix.length + 1, prefix + '*', now, offset).all<{ id: string; value: string }>();
+        `WITH matches AS (
+         SELECT substr(key, ?1) AS id, value FROM settings
+         WHERE key GLOB ?2 AND json_extract(value, '$.source') IS NOT NULL
+           AND json_extract(value, '$.expires') > ?3
+           AND (?4 = 'all' OR json_extract(value, '$.source') = ?4)
+           AND (?5 = '' OR instr(lower(json_extract(value, '$.label')), ?5) > 0)
+        ), page AS (
+         SELECT id, value FROM matches
+         ORDER BY json_extract(value, '$.started') DESC, id LIMIT 20 OFFSET ?6
+        )
+        SELECT page.id, page.value, counts.total
+        FROM (SELECT count(*) AS total FROM matches) counts LEFT JOIN page ON true
+        ORDER BY json_extract(value, '$.started') DESC, id`
+    ).bind(prefix.length + 1, prefix + '*', now, source, query.trim().toLowerCase(), offset)
+        .all<{ id: string | null; value: string | null; total: number }>();
+    const total = results[0]?.total ?? 0;
     c.header('Cache-Control', 'no-store');
     return c.json({
-        results: results.slice(0, 20).map(row => ({ id: row.id, ...JSON.parse(row.value) })),
-        hasMore: results.length > 20,
+        results: results.flatMap(row => row.value ? [{ id: row.id, ...JSON.parse(row.value) }] : []),
+        serverTime: now,
+        total,
+        hasMore: offset + results.length < total,
     });
 }
 

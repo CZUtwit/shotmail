@@ -57,6 +57,8 @@ ShotMail is an open-source temporary email service you can host on Cloudflare. G
 
 ## Changelog
 
+**In development** · [Home page motion](assets/home-motion.mp4) supports pausing the ticker and reduced motion. Admins can [search active blocks](assets/creation-guard/demo.mp4) by IP or Telegram user, check time remaining and release a block early. Automatic blocking is off by default.
+
 **v1.4.0** adds inbox search across pages. Type to filter the current page or press Enter to search all messages. With read tracking enabled, filter unread mail and mark a selection as read. Mailbox cards on phones and tablets put credentials, transfer and unlinking under More.
 
 When adding a mailbox, the panel beside the form shows credential tips, password help or a preview of the new address. Phones show the form first. Use the arrow keys to switch tabs. Animations respect your reduced motion setting.
@@ -169,7 +171,7 @@ Dev/backup site → [https://cloudflare-temp-email-4up.pages.dev/](https://cloud
 
 ### Admin Features
 
-- [x] [Optional creation blocks](vitepress-docs/docs/en/guide/feature/admin.md) for bulk requests by IP or Telegram user, with adjustable thresholds, automatic expiry and manual release. [Desktop](assets/creation-guard/desktop.png) · [Mobile](assets/creation-guard/mobile.png)
+- [x] [Optional creation blocks](vitepress-docs/docs/en/guide/feature/admin.md) for bulk requests by IP or Telegram user, with adjustable thresholds, cross-page search, a live expiry countdown and manual release. [Desktop](assets/creation-guard/desktop.png) · [Mobile](assets/creation-guard/mobile.png) · [Motion demo](assets/creation-guard/demo.mp4)
 - [x] Complete admin console
 - [x] Create mailboxes without prefix in `admin` backend
 - [x] Admin user management page with user address viewing feature

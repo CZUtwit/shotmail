@@ -25,6 +25,10 @@ test('guard is opt-in, validates integer bounds and protects admin actions', asy
   expect((await settings(request)).creationGuard).toEqual({ ...guard, enabled: false, maxRequests: 20 });
   const headers = { 'x-test-enforce-admin': 'true' };
   expect((await request.get(url + '/blocks', { headers })).status()).toBe(401);
+  expect((await request.post(url + '/blocks', { headers, data: {} })).status()).toBe(401);
+  for (const data of [{ query: 'a'.repeat(65) }, { query: {} }, { source: 'bot' }, { offset: 0.5 }, []]) {
+    expect((await request.post(url + '/blocks', { data })).status(), JSON.stringify(data)).toBe(400);
+  }
   expect((await request.post(url + '/unblock', { headers, data: {} })).status()).toBe(401);
   expect((await request.post(url + '/unblock', { data: { id: 'ip_blacklist_settings', started: 1 } })).status()).toBe(400);
   expect((await request.get(url + '/blocks?offset=-1')).status()).toBe(400);
@@ -40,6 +44,34 @@ test('guard is opt-in, validates integer bounds and protects admin actions', asy
   const spoof = { 'cf-connecting-ip': 'invalid', 'x-forwarded-for': ip, 'x-real-ip': ip };
   expect((await request.post('/api/new_address', { headers: spoof, data: {} })).status()).toBe(403);
   expect(await list(request)).toEqual([]);
+});
+
+test('admins can filter active blocks across pages with literal, case-insensitive search', async ({ request }) => {
+  await enable(request, { creationGuard: { ...guard, maxRequests: 1 } });
+  for (let n = 0; n <= 20; n++) {
+    const headers = { 'cf-connecting-ip': n === 0 ? '2001:db8::1' : '192.0.2.' + n };
+    const attempt = () => request.post('/api/new_address', { headers, data: { domain: 'invalid.example' } });
+    expect((await attempt()).status()).toBe(400);
+    expect((await attempt()).status()).toBe(429);
+  }
+  const first = await request.get(url + '/blocks?source=ip');
+  expect(first.headers()['cache-control']).toContain('no-store');
+  const { results, total, serverTime, hasMore } = await first.json();
+  expect(results).toHaveLength(20);
+  expect(total).toBe(21);
+  expect(hasMore).toBe(true);
+  const last = await (await request.get(url + '/blocks?offset=20')).json();
+  expect(last).toMatchObject({ total, hasMore: false });
+  expect(last.results).toHaveLength(1);
+  expect(last.results[0].started).toBeLessThanOrEqual(serverTime);
+  expect(results.map(row => row.id)).not.toContain(last.results[0].id);
+  const search = async (query: string, source = 'all', offset = 0) =>
+    (await request.post(url + '/blocks', { data: { query, source, offset } })).json();
+  expect(await search(' DB8:: ')).toMatchObject({ total: 1, results: [{ label: '2001:db8::1' }] });
+  expect(await search('192.0.2.1', 'ip')).toMatchObject({ total: 11 });
+  expect(await search('192.', 'telegram')).toMatchObject({ total: 0, results: [] });
+  expect(await search('%')).toMatchObject({ total: 0, results: [] });
+  expect(await search('192.', 'ip', 20)).toMatchObject({ total: 20, results: [], hasMore: false });
 });
 
 test('parallel requests block only the offending IP and do not affect reading or extend expiry', async ({ request }) => {

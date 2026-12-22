@@ -73,7 +73,8 @@
 - 网页创建、登录后一键创建和首次兑换前缀邮箱共用 Cloudflare 的 `CF-Connecting-IP`。启用后缺少有效 IP 返回 403，不信任客户端转发头。严格白名单命中可跳过 IP 自动封禁，原有限速仍有效。
 - Telegram 的 `/new` 按发送者 ID 计数，不封禁 Webhook 服务器。Mini App 验签后检查访客 IP 和 Telegram ID。
 - 通过前置校验后按申请计数，包括随后因域名或名称不合规而失败的申请。超限请求返回 429 和 `Retry-After`（秒），重试不会续封。管理员创建、已有邮箱收信和查看已兑换结果不受此规则影响。
-- 「当前自动封禁」显示来源、触发次数和解封时间。点击「解封」并确认可提前放行单个来源。关闭并保存会清空全部自动封禁和计数，不改手动名单。
+- 「当前自动封禁」可以按 IP 或 Telegram 来源筛选，也可以输入部分 IP 或用户 ID 跨页搜索。列表显示匹配总数、触发次数、解封时间与剩余时长。倒计时以服务器时间为准，到期或切回页面时自动刷新。点击「刷新」可查看刚触发的封禁。
+- 点击「解封」并确认可提前放行单个来源。「撤销修改」仅还原本次编辑的自动拉黑规则。关闭并保存前需要确认，确认后清空全部自动封禁和计数，手动名单保持不变。
 - 复用 D1 的 `settings` 表。普通计数使用摘要键，仅触发封禁时在记录中保存 IP 或 Telegram ID。到期即失效，Worker 定时任务清理过期数据，未配置定时任务时过期记录可能保留至下次申请或关闭功能。无需新增绑定或迁移。
 
 **管理员接口** 沿用现有后台鉴权。`GET /admin/ip_blacklist/settings` 返回下列 `creationGuard` 字段。保存时将它与其他设置一起提交至 `POST /admin/ip_blacklist/settings`，旧客户端省略该字段时保留已有配置。
@@ -82,7 +83,10 @@
 { "creationGuard": { "enabled": false, "windowMinutes": 10, "maxRequests": 20, "blockMinutes": 60 } }
 ```
 
-`GET /admin/ip_blacklist/blocks?offset=0` 每页返回最多 20 条 `results` 和 `hasMore`。将目标记录的 `id` 和 `started`（Unix 秒）作为 JSON 提交至 `POST /admin/ip_blacklist/unblock`。返回 `removed` 表示是否解封。
+- `GET /admin/ip_blacklist/blocks?source=ip&offset=0` 按来源查看有效封禁。`source` 可选 `all`（默认）、`ip` 或 `telegram`。`offset` 为从 0 开始的非负整数。
+- `POST /admin/ip_blacklist/blocks` 接受 JSON 请求体，例如 `{"source":"ip","query":"2001:db8","offset":0}`。搜索词限 64 个字符，按显示值做不区分大小写的子串匹配。不要把 IP 或用户 ID 放进查询网址。
+- 两个接口均返回 `results`（每页最多 20 条）、`total`（筛选后的总数）、`hasMore` 和 `serverTime`（Unix 秒）。修改筛选条件时请从 0 开始查询。
+- 将目标记录的 `id` 和 `started`（Unix 秒）作为 JSON 提交至 `POST /admin/ip_blacklist/unblock`。返回值 `removed` 表示是否解封。
 
 ### 手动访问控制
 

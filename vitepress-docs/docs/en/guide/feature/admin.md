@@ -78,7 +78,8 @@ With these values, request 21 in any rolling ten minutes blocks further creation
 - Web creation, signed-in quick creation and first-time prefix redemption share the Cloudflare `CF-Connecting-IP` counter. When enabled, an invalid or missing IP returns 403. Forwarding headers are ignored. Strict allowlist matches bypass automatic IP blocks. Other quotas still apply.
 - Telegram `/new` counts by sender ID so the webhook server never gets blocked. The Mini App checks both client IP and verified Telegram ID.
 - Requests count after initial checks, including later name and domain failures. Blocked HTTP requests return 429 and `Retry-After` in seconds. Retries never extend the block. Admin creation, existing mailboxes and retrieving a previous redemption result are unaffected.
-- The active list shows the source, trigger count and expiry. Confirm **Unblock** to release a source. Disabling and saving clears automatic counters and blocks, leaving manual lists intact.
+- Filter active blocks by IP or Telegram, or enter part of an IP address or user ID to search across pages. The list shows the match count, request count, expiry and time remaining. The countdown follows the server clock. The list refreshes on expiry and when you return to the tab. Select **Refresh** to check for new blocks.
+- Confirm **Unblock** to release a single source. **Revert changes** restores only the saved automatic blocking rule. Disabling and saving requires confirmation before clearing all automatic blocks and counters. Manual lists remain intact.
 - The existing D1 `settings` table stores counters under digest keys. Only triggered records include a readable IP or Telegram ID. Blocks expire without a cron trigger. Schedule the Worker to remove stale records, otherwise they may persist until the next request or deactivation. No new bindings or migration required.
 
 **Admin API** uses existing admin authentication. Read `creationGuard` via `GET /admin/ip_blacklist/settings` and include it with the other settings in `POST /admin/ip_blacklist/settings`. Older clients can omit this field to preserve the current policy.
@@ -87,7 +88,10 @@ With these values, request 21 in any rolling ten minutes blocks further creation
 { "creationGuard": { "enabled": false, "windowMinutes": 10, "maxRequests": 20, "blockMinutes": 60 } }
 ```
 
-`GET /admin/ip_blacklist/blocks?offset=0` returns up to 20 entries in `results` and a `hasMore` flag. Send an entry’s `id` and `started` (Unix seconds) as JSON to `POST /admin/ip_blacklist/unblock`. The response includes a boolean `removed`.
+- `GET /admin/ip_blacklist/blocks?source=ip&offset=0` lists active records. Valid sources are `all` (default), `ip` and `telegram`. Use a nonnegative integer for the zero-based `offset`.
+- `POST /admin/ip_blacklist/blocks` accepts a JSON body such as `{"source":"ip","query":"2001:db8","offset":0}`. The query matches a literal substring of the displayed label, ignores case and accepts up to 64 characters. Keep IP addresses and user IDs out of URLs.
+- Both endpoints return `results` (up to 20 entries), `total` (matching records), `hasMore` and `serverTime` (Unix seconds). Reset the offset to zero when changing filters.
+- Send an entry’s `id` and `started` (Unix seconds) as JSON to `POST /admin/ip_blacklist/unblock`. The response includes a boolean `removed`.
 
 ### Manual access controls
 

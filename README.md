@@ -37,6 +37,8 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ## 更新日志
 
+**开发中** · [首页动效](assets/home-motion.mp4)支持暂停滚动和减少动态效果。后台可按 IP 或 Telegram 用户搜索[自动封禁记录](assets/creation-guard/demo.mp4)，查看剩余时间并提前解封。自动拉黑默认关闭。
+
 **v1.4.0** · 输入关键词可即时筛选当前页，按回车搜索收件箱所有页面。开启已读状态后，可叠加「仅未读」并批量标为已读。用户中心在手机和平板上改用邮箱卡片，点「更多」可查看凭证、转移或解绑。
 
 添加邮箱时，右侧会显示凭证说明、密码提示或新地址预览。手机上先显示表单。页签支持方向键切换，动效遵循系统的「减少动态效果」设置。
@@ -151,7 +153,7 @@ ShotMail（闪邮箱）是一款可在 Cloudflare 上自托管的开源临时邮
 
 ### 管理功能
 
-- [x] [批量申请自动拉黑](vitepress-docs/docs/zh/guide/feature/admin.md)（默认关闭）：按 IP 或 Telegram 用户暂停创建，可设置阈值、封禁时长和提前解封。 [电脑端](assets/creation-guard/desktop.png) · [手机端](assets/creation-guard/mobile.png)
+- [x] [批量申请自动拉黑](vitepress-docs/docs/zh/guide/feature/admin.md)（默认关闭）：按 IP 或 Telegram 用户临时暂停创建。管理员可调整阈值和时长、跨页搜索封禁记录、查看解封倒计时并提前解封。 [电脑端](assets/creation-guard/desktop.png) · [手机端](assets/creation-guard/mobile.png) · [动效演示](assets/creation-guard/demo.mp4)
 - [x] 完整的 admin 控制台
 - [x] `admin` 后台创建无前缀邮箱
 - [x] admin 用户管理页面，增加用户地址查看功能

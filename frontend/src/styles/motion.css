@@ -11,33 +11,16 @@
   --nb-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* ---- 1. per-character headline reveal (React Bits style) ---- */
-.nb-char {
-  display: inline-block;
-  white-space: pre;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .nb-char {
-    animation: nb-char-in .45s var(--nb-spring) backwards;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-  @keyframes nb-char-in {
-    from { opacity: 0; transform: translateY(.45em) rotate(4deg); }
-    60% { opacity: 1; }
-    to { opacity: 1; transform: translateY(0) rotate(0); }
-  }
-}
-
-/* ---- 2. border beam on the address card (Libraries.dev style) ---- */
+/* Address card */
 @property --nb-beam-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
-.address-card {
+.mailbox-beam {
   position: relative;
 }
-.address-card::after {
+.mailbox-beam::after {
   content: "";
   position: absolute;
   inset: -3px;
@@ -53,19 +36,19 @@
   mask-composite: exclude;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .address-card::after {
-    animation: nb-beam-spin 4.5s linear infinite;
+  .mailbox-beam::after {
+    animation: nb-beam-spin 2.8s ease-out 1 forwards;
   }
   @keyframes nb-beam-spin {
-    to { --nb-beam-angle: 360deg; }
+    to { --nb-beam-angle: 360deg; opacity: 0; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .address-card::after { display: none; }
+  .mailbox-beam::after { display: none; }
 }
 
-/* ---- 3. mail card spotlight hover (Aceternity style) ---- */
-@media (hover: hover) and (pointer: fine) {
+/* Mail list spotlight */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html.nb-light .mail-list-scroll .n-list-item {
     position: relative;
   }
@@ -79,21 +62,45 @@
   }
 }
 
-/* ---- 4. feature marquee (Motion Primitives style) ---- */
+/* Feature marquee */
 .nb-marquee {
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  border: 3px solid var(--nb-line, #111111);
+  border: 2px solid var(--nb-line, #111111);
   border-radius: 12px;
   background: var(--nb-yellow, #ffd21f);
   box-shadow: var(--nb-shadow-sm, 4px 4px 0 #111111);
   margin-bottom: var(--nb-section-gap, 28px);
+}
+.nb-marquee button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--nb-line);
+  background: var(--nb-surface);
+  cursor: pointer;
+  border: 0;
+  border-left: 2px solid var(--nb-line);
+}
+.nb-marquee button:focus-visible { outline: 3px solid #2457d6; outline-offset: -4px; }
+.nb-marquee-window {
+  overflow: hidden;
+  flex: 1;
   -webkit-mask-image: linear-gradient(90deg, transparent, #fff 4%, #fff 96%, transparent);
   mask-image: linear-gradient(90deg, transparent, #fff 4%, #fff 96%, transparent);
 }
 .nb-marquee-track {
   display: flex;
   width: max-content;
-  padding: 9px 0;
+  min-width: 200%;
+}
+.nb-marquee-group {
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
 }
 .nb-marquee-item {
   display: inline-flex;
@@ -116,20 +123,27 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .nb-marquee-track {
-    animation: nb-marquee-scroll 26s linear infinite;
+    animation: nb-marquee-scroll 36s linear infinite;
   }
-  .nb-marquee:hover .nb-marquee-track {
+  .nb-marquee.paused .nb-marquee-track {
     animation-play-state: paused;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nb-marquee-window:hover .nb-marquee-track { animation-play-state: paused; }
   }
   @keyframes nb-marquee-scroll {
     to { transform: translateX(-50%); }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nb-marquee-track { flex-wrap: wrap; width: auto; }
+  .nb-marquee { display: none; }
 }
 
-/* ---- 5. spring micro-interactions (Animate UI style) ---- */
+html.nb-light .n-button.address-copy.nb-copy-done:not(.n-button--disabled) {
+  background: var(--nb-mint) !important;
+}
+
+/* Spring feedback */
 html.nb-light .n-button {
   transition: background-color 140ms ease, box-shadow 140ms ease,
     transform 220ms var(--nb-spring);
@@ -162,16 +176,16 @@ html.nb-light .n-button {
   }
   @keyframes nb-copy-done {
     0% { transform: scale(1); }
-    35% { transform: scale(1.14) rotate(-2deg); }
+    35% { transform: scale(1.035) rotate(-1deg); }
     70% { transform: scale(.96); }
     100% { transform: scale(1); }
   }
   /* feature / step cards lift with a spring on hover */
   @media (hover: hover) and (pointer: fine) {
-    .step-card, .feature-card, .faq-card {
+    .step-card, .feature-card {
       transition: transform 260ms var(--nb-spring), box-shadow 260ms ease;
     }
-    .step-card:hover, .feature-card:hover, .faq-card:hover {
+    .step-card:hover, .feature-card:hover {
       transform: translate(-2px, -2px);
     }
   }

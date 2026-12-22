@@ -431,7 +431,6 @@ onMounted(async () => {
     font-size: 17px;
     font-weight: 800;
 }
-.guided .entry-form :deep(.n-tabs-bar) { bottom: 0; border-radius: 4px 4px 0 0; }
 .guided .entry-form :deep(.n-form-item-label) { font-size: 16px; font-weight: 750; }
 .guided .entry-form :deep(.n-input__textarea-el) { font-size: 16px; }
 .bind-note {
@@ -474,13 +473,25 @@ onMounted(async () => {
     font-weight: 750;
 }
 
-.entry-form :deep(.n-tabs-bar) {
+/* Anchor the underline to its label so it follows font loading, wrapping
+   and viewport changes without measuring offsets in the tab strip. */
+.entry-form :deep(.n-tabs-bar) { display: none; }
+.entry-form :deep(.n-tabs-tab__label) { position: relative; }
+.entry-form :deep(.n-tabs-tab__label::after) {
+    content: "";
+    position: absolute;
+    inset: auto 0 -7px;
     height: 4px;
     border-radius: 4px;
+    background: var(--nb-line);
+    transform: scaleX(0);
 }
-
 .entry-form :deep(.n-tabs-tab--active .n-tabs-tab__label) {
     background: linear-gradient(transparent 60%, var(--nb-yellow) 60%);
+}
+.entry-form :deep(.n-tabs-tab--active .n-tabs-tab__label::after) { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+    .entry-form :deep(.n-tabs-tab__label::after) { transition: transform .2s var(--nb-spring); }
 }
 
 .entry-form :deep(.n-tabs-tab:focus-visible) {

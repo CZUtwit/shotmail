@@ -120,6 +120,7 @@ api.delete('/admin/redeem_codes/:id', redeem_code_api.deleteRedeemCode)
 
 // IP blacklist settings
 api.get('/admin/ip_blacklist/blocks', listCreationBlocks)
+api.post('/admin/ip_blacklist/blocks', listCreationBlocks)
 api.post('/admin/ip_blacklist/unblock', unblockCreation)
 api.get('/admin/ip_blacklist/settings', ip_blacklist_settings.getIpBlacklistSettings)
 api.post('/admin/ip_blacklist/settings', ip_blacklist_settings.saveIpBlacklistSettings)

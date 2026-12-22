@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { PauseRound, PlayArrowRound } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 
@@ -33,7 +34,8 @@ const marqueeKeys = [
     'featureCodeTitle', 'featureDomainsTitle', 'featurePrivacyTitle',
     'stepsTitle', 'featureTgTitle', 'featuresTitle',
 ]
-const marqueeItems = computed(() => marqueeKeys.map((key) => t(key)))
+const paused = ref(false)
+const marqueeItems = computed(() => [...marqueeKeys, ...marqueeKeys].map(key => t(key)))
 
 const openFaq = ref('')
 const toggleFaq = (key) => {
@@ -43,12 +45,17 @@ const toggleFaq = (key) => {
 
 <template>
     <div class="home-sections">
-        <!-- Feature marquee -->
-        <div class="nb-marquee" aria-hidden="true">
-            <div class="nb-marquee-track">
-                <span v-for="(item, i) in [...marqueeItems, ...marqueeItems]" :key="i"
-                    class="nb-marquee-item">{{ item }}</span>
+        <div class="nb-marquee" :class="{ paused }">
+            <div class="nb-marquee-window" aria-hidden="true">
+                <div class="nb-marquee-track">
+                    <div class="nb-marquee-group" v-for="group in 2" :key="group">
+                        <span v-for="(item, i) in marqueeItems" :key="i" class="nb-marquee-item">{{ item }}</span>
+                    </div>
+                </div>
             </div>
+            <button type="button" :aria-label="paused ? t('play') : t('pause')" @click="paused = !paused">
+                <n-icon size="24" :component="paused ? PlayArrowRound : PauseRound" />
+            </button>
         </div>
         <!-- How it works -->
         <section class="home-section" aria-labelledby="home-how-title">
@@ -80,9 +87,9 @@ const toggleFaq = (key) => {
                         </div>
                         <div class="feature-title">{{ t('featureDomainsTitle') }}</div>
                         <p class="feature-desc">{{ t('featureDomainsDesc') }}</p>
-                        <ul id="home-domains" class="domain-list">
+                        <TransitionGroup name="chip" tag="ul" id="home-domains" class="domain-list">
                             <li v-for="domain in visibleDomains" :key="domain">{{ domain }}</li>
-                        </ul>
+                        </TransitionGroup>
                         <button v-if="domains.length > previewLimit" type="button" class="domain-toggle"
                             aria-controls="home-domains" :aria-expanded="expanded" @click="expanded = !expanded">
                             {{ expanded ? t('collapse') : t('showAll', { count: domains.length }) }}
@@ -132,12 +139,12 @@ const toggleFaq = (key) => {
             <div class="faq-list">
                 <div v-for="faq in faqs" :key="faq.qKey" class="faq-card" :class="{ open: openFaq === faq.qKey }">
                     <button type="button" class="faq-head" :aria-expanded="openFaq === faq.qKey"
-                        @click="toggleFaq(faq.qKey)">
+                        :aria-controls="faq.qKey" @click="toggleFaq(faq.qKey)">
                         <span>{{ t(faq.qKey) }}</span>
                         <span class="faq-plus" aria-hidden="true">+</span>
                     </button>
-                    <div v-if="openFaq === faq.qKey" class="faq-body">
-                        <p class="faq-answer">{{ t(faq.aKey) }}</p>
+                    <div :id="faq.qKey" :aria-hidden="openFaq !== faq.qKey" class="faq-body">
+                        <div><p class="faq-answer">{{ t(faq.aKey) }}</p></div>
                     </div>
                 </div>
             </div>
@@ -384,7 +391,6 @@ const toggleFaq = (key) => {
     font-size: 22px;
     font-weight: 900;
     line-height: 1;
-    transition: transform 0.2s ease;
 }
 
 .faq-head:focus-visible {
@@ -397,12 +403,19 @@ const toggleFaq = (key) => {
     transform: rotate(45deg);
 }
 
-.faq-body {
-    border-top: 3px dashed var(--nb-line, #111111);
-    padding: 14px 18px;
+.faq-body { display: grid; grid-template-rows: 0fr; }
+.faq-body > div { overflow: hidden; min-height: 0; }
+.faq-card.open .faq-body { grid-template-rows: 1fr; }
+@media (prefers-reduced-motion: no-preference) {
+    .faq-body { transition: grid-template-rows .22s ease-out; }
+    .faq-plus { transition: transform .2s ease; }
+    .chip-enter-active { transition: opacity .2s, transform .24s var(--nb-spring); }
+    .chip-enter-from { opacity: 0; transform: translateY(5px); }
 }
 
 .faq-answer {
+    border-top: 2px dashed var(--nb-line);
+    padding: 14px 18px;
     margin: 0;
     font-weight: 600;
     line-height: 1.7;

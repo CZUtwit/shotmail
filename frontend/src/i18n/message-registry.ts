@@ -1690,6 +1690,8 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.HomeSections": {
+    "pause": {"zh": "暂停滚动", "en": "Pause scrolling"},
+    "play": {"zh": "继续滚动", "en": "Resume scrolling"},
     "collapse": {"zh": "收起", "en": "Show less"},
     "showAll": {"zh": "查看全部（{count}）", "en": "Show all ({count})"},
     "stepsTitle": {
@@ -2473,6 +2475,14 @@ export const MESSAGE_REGISTRY = {
     "saved": { "zh": "设置已保存", "en": "Settings saved" },
   },
   "views.admin.IpBlacklistSettings": {
+    "all": {"zh": "全部", "en": "All"},
+    "find": {"zh": "搜索 IP 或用户 ID", "en": "Search IP or user ID"},
+    "remaining": {"zh": "剩余 {time}", "en": "{time} remaining"},
+    "loadFailed": {"zh": "加载失败，请点击刷新重试。", "en": "Couldn’t load blocks. Select Refresh to try again."},
+    "noResults": {"zh": "没有匹配的封禁记录。", "en": "No matching blocks."},
+    "dirty": {"zh": "规则尚未保存", "en": "Unsaved rule changes"},
+    "undo": {"zh": "撤销修改", "en": "Revert changes"},
+    "manualHelp": {"zh": "手动黑白名单与每日限额说明", "en": "About manual lists and daily limits"},
     "guard": {"zh": "自动拉黑批量申请", "en": "Block bulk mailbox requests"},
     "scope": {"zh": "网页按 IP 计数，Telegram 机器人按用户 ID 计数。仅暂停创建新邮箱，现有邮箱可正常使用。", "en": "Web requests count by IP, Telegram bot requests by user ID. Only new mailboxes are blocked. Existing mailboxes keep working."},
     "windowMinutes": {"zh": "统计时长（分钟）", "en": "Window (minutes)"},
